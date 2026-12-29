@@ -1,42 +1,29 @@
 #!/usr/bin/env python3
 """
 studio/tts-worker.py
-Cache-aware multi-speaker Vietnamese neural TTS synthesizer for Explainer Video Studio.
-Reads `projects/<slug>/captions.json`, caches individual line MP3s by SHA-1(voice + text)
-so editing 1 dialogue line only re-fetches that single line, handles Edge TTS 1006 drops
-with retries, uses safe bidirectional silence trimming (zero mid-sentence chopping!),
-and outputs `voice.wav`, updated `captions.json`, and `out/<slug>/<slug>.srt`.
+Cache-aware multi-speaker Vietnamese TTS synthesizer powered by local OmniVoice GGUF Q8_0 + Vulkan.
+Reads `projects/<slug>/captions.json`, caches raw 24kHz WAV clips by SHA-1(engine + ref + text + seed)
+so editing 1 dialogue line only re-synthesizes that line, keeps `tts-server.exe` resident in VRAM with
+all required voices registered once, trims outer silence safely, and outputs `voice.wav`, updated
+`captions.json`, and `out/<slug>/<slug>.srt`.
 """
 
+from __future__ import annotations
+
 import argparse
-import asyncio
 import hashlib
 import json
 import os
+from pathlib import Path
 import subprocess
 import sys
+import time
 
-VOICE_MAP = {
-    "nam": "vi-VN-NamMinhNeural",
-    "nu": "vi-VN-HoaiMyNeural",
-}
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT / "core" / "audio") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "core" / "audio"))
 
-
-def probe_dur(p: str) -> float:
-    out = subprocess.check_output(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "default=noprint_wrappers=1:nokey=1",
-            p,
-        ],
-        text=True,
-    ).strip()
-    return float(out)
+import omnivoice_engine as ov
 
 
 def fmt_srt(sec: float) -> str:
@@ -47,86 +34,105 @@ def fmt_srt(sec: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def resolve_voice(speaker: str, voice_mode: str, explicit_voice: str = "") -> str:
-    if explicit_voice:
-        return explicit_voice
+def resolve_voice_key(speaker: str, voice_mode: str, explicit_voice: str = "") -> str:
+    exp = (explicit_voice or "").strip()
+    # Ignore legacy edge-tts identifiers left inside older captions.json files
+    if exp and not exp.endswith("Neural"):
+        return exp
     if voice_mode == "nam":
-        return VOICE_MAP["nam"]
+        return "nam"
     if voice_mode == "nu":
-        return VOICE_MAP["nu"]
-    # 'doi-thoai' / auto per speaker
+        return "nu"
     sp = (speaker or "nam").lower()
     if sp in ("nu", "nữ", "female", "co", "cô", "cogiao", "b"):
-        return VOICE_MAP["nu"]
-    return VOICE_MAP["nam"]
+        return "nu"
+    return "nam"
 
 
-async def fetch_one(idx: int, text: str, voice: str, cache_dir: str) -> str:
-    import edge_tts
-
-    key = hashlib.sha1(f"{voice}::{text}".encode("utf-8")).hexdigest()[:16]
-    mp3 = os.path.join(cache_dir, f"{key}.mp3")
-    if os.path.exists(mp3) and os.path.getsize(mp3) > 1500:
-        print(f"TTS line {idx} cache hit ({key})", flush=True)
-        return mp3
-
-    last_err = None
-    variants = [text, text.replace("!", "."), text.replace("!", ".").replace(",", "")]
-    for attempt in range(1, 14):
-        try:
-            txt = variants[0] if attempt <= 6 else variants[min(attempt - 6, len(variants) - 1)]
-            comm = edge_tts.Communicate(txt, voice=voice)
-            await comm.save(mp3)
-            if os.path.exists(mp3) and os.path.getsize(mp3) > 1500:
-                print(f"TTS line {idx} OK (try {attempt}, {os.path.getsize(mp3)}B) [{voice}]", flush=True)
-                return mp3
-        except Exception as e:
-            last_err = e
-            print(f"TTS line {idx} retry {attempt}: {type(e).__name__}", flush=True)
-            await asyncio.sleep(0.45 + min(1.5, attempt * 0.12))
-    raise RuntimeError(f"Edge TTS failed on line {idx}: {last_err}")
-
-
-async def run_job(args):
-    proj_dir = os.path.abspath(args.project_dir)
-    out_dir = os.path.abspath(args.out_dir)
-    cap_path = os.path.join(proj_dir, "captions.json")
-    if not os.path.exists(cap_path):
-        print(json.dumps({"ok": False, "error": "captions.json not found"}), flush=True)
+def run_job(args: argparse.Namespace) -> None:
+    proj_dir = Path(args.project_dir).resolve()
+    out_dir = Path(args.out_dir).resolve()
+    cap_path = proj_dir / "captions.json"
+    if not cap_path.is_file():
+        print(json.dumps({"ok": False, "error": "captions.json not found"}, ensure_ascii=False), flush=True)
         sys.exit(1)
 
-    with open(cap_path, "r", encoding="utf-8-sig") as f:
-        data = json.load(f)
-
+    data = json.loads(cap_path.read_text(encoding="utf-8-sig"))
     cues = data.get("cues") or []
     if not cues:
-        print(json.dumps({"ok": True, "duration": float(data.get("duration", 15)), "cues": [], "hasVoice": False}), flush=True)
+        print(
+            json.dumps(
+                {"ok": True, "engine": "omnivoice-vulkan", "duration": float(data.get("duration", 15)), "cues": [], "hasVoice": False},
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
         return
 
-    cache_dir = os.path.join(proj_dir, "tts_clips")
-    os.makedirs(cache_dir, exist_ok=True)
-    os.makedirs(out_dir, exist_ok=True)
+    cfg = ov.get_omnivoice_config()
+    cache_dir = proj_dir / "tts_clips"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    resolved_items = []
+    # Resolve voices & compute cache keys BEFORE starting GPU server (instant hit if all cached!)
+    items = []
+    missing_voices: dict[str, tuple[Path, Path]] = {}
     for i, c in enumerate(cues):
         txt = str(c.get("text") or "").strip()
         if not txt:
             continue
-        voice = resolve_voice(c.get("speaker", "nam"), args.voice_mode, c.get("voice", ""))
-        resolved_items.append((i, c, txt, voice))
+        vkey = resolve_voice_key(c.get("speaker", "nam"), args.voice_mode, str(c.get("voice") or ""))
+        vid, ref_audio, ref_txt = ov.resolve_ref_audio(vkey, cfg)
+        fp = ov.ref_fingerprint(ref_audio, ref_txt)
+        line_seed = cfg["seed"]
+        cache_key = hashlib.sha1(
+            f"omnivoice-q8::{vid}::{fp}::{cfg['lang']}::{cfg['steps']}::{line_seed}::{txt}".encode("utf-8")
+        ).hexdigest()[:16]
+        clip_wav = cache_dir / f"ov-{cache_key}.wav"
+        is_cached = clip_wav.is_file() and clip_wav.stat().st_size > 1500
+        if not is_cached:
+            missing_voices[vid] = (ref_audio, ref_txt)
+        items.append((i, c, txt, vid, clip_wav, is_cached))
 
-    if not resolved_items:
-        print(json.dumps({"ok": True, "duration": float(data.get("duration", 15)), "cues": [], "hasVoice": False}), flush=True)
+    if not items:
+        print(
+            json.dumps(
+                {"ok": True, "engine": "omnivoice-vulkan", "duration": float(data.get("duration", 15)), "cues": [], "hasVoice": False},
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
         return
 
-    mp3s = await asyncio.gather(*(fetch_one(i, txt, voice, cache_dir) for (i, _, txt, voice) in resolved_items))
+    if missing_voices:
+        engine = ov.OmniVoiceVulkanEngine(cfg)
+        try:
+            for vid, (ref_audio, ref_txt) in missing_voices.items():
+                engine.register_voice(vid, ref_audio, ref_txt)
+            for (orig_i, _, txt, vid, clip_wav, is_cached) in items:
+                if is_cached:
+                    print(f"TTS line {orig_i} cache hit ({clip_wav.stem}) [{vid}]", flush=True)
+                    continue
+                t0 = time.perf_counter()
+                dur = engine.synthesize_to_wav(text=txt, voice_id=vid, output_path=clip_wav)
+                elapsed = time.perf_counter() - t0
+                rtf = elapsed / dur if dur > 0 else 0.0
+                print(
+                    f"TTS line {orig_i} OK ({dur:.2f}s audio | {elapsed:.1f}s | RTF={rtf:.2f}) [{vid}]",
+                    flush=True,
+                )
+        finally:
+            engine.close()
+    else:
+        for (orig_i, _, _, vid, clip_wav, _) in items:
+            print(f"TTS line {orig_i} cache hit ({clip_wav.stem}) [{vid}]", flush=True)
 
     cursor = 0.45
     updated_cues = []
     inputs = []
     filter_parts = []
-    for k, ((orig_i, orig_c, txt, voice), mp3) in enumerate(zip(resolved_items, mp3s)):
-        wav = os.path.join(cache_dir, f"norm-{k}.wav")
+    for k, (orig_i, orig_c, txt, vid, clip_wav, _) in enumerate(items):
+        wav = cache_dir / f"norm-{k}.wav"
         subprocess.run(
             [
                 "ffmpeg",
@@ -134,27 +140,27 @@ async def run_job(args):
                 "-v",
                 "error",
                 "-i",
-                mp3,
+                str(clip_wav),
                 "-af",
                 "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
                 "-ar",
                 "48000",
                 "-ac",
                 "1",
-                wav,
+                str(wav),
             ],
             check=True,
         )
-        dur = probe_dur(wav)
+        dur = ov.probe_duration(wav)
         gap = float(orig_c.get("gap", 0.38))
         st = round(cursor, 3)
         en = round(cursor + dur, 3)
         delay_ms = int(round(st * 1000))
-        inputs.extend(["-i", wav])
+        inputs.extend(["-i", str(wav)])
         filter_parts.append(f"[{k}:a]adelay={delay_ms}|{delay_ms}[a{k}]")
 
         nc = dict(orig_c)
-        nc["voice"] = voice
+        nc["voice"] = f"omnivoice-{vid}"
         nc["start"] = st
         nc["end"] = en
         nc["duration"] = round(dur, 3)
@@ -163,10 +169,13 @@ async def run_job(args):
 
     min_dur = float(args.min_duration or data.get("targetDuration") or 0)
     total_dur = round(max(min_dur, cursor + 0.55), 2)
-    labels = "".join(f"[a{k}]" for k in range(len(resolved_items)))
-    fc = ";".join(filter_parts) + f";{labels}amix=inputs={len(resolved_items)}:normalize=0:dropout_transition=0,apad=whole_dur={total_dur}[outa]"
+    labels = "".join(f"[a{k}]" for k in range(len(items)))
+    fc = (
+        ";".join(filter_parts)
+        + f";{labels}amix=inputs={len(items)}:normalize=0:dropout_transition=0,apad=whole_dur={total_dur}[outa]"
+    )
 
-    voice_wav = os.path.join(proj_dir, "voice.wav")
+    voice_wav = proj_dir / "voice.wav"
     subprocess.run(
         [
             "ffmpeg",
@@ -186,18 +195,18 @@ async def run_job(args):
             "1",
             "-c:a",
             "pcm_s16le",
-            voice_wav,
+            str(voice_wav),
         ],
         check=True,
     )
 
+    data["engine"] = "omnivoice-vulkan"
     data["duration"] = total_dur
     data["cues"] = updated_cues
-    with open(cap_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    cap_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    slug = os.path.basename(proj_dir)
-    srt_path = os.path.join(out_dir, f"{slug}.srt")
+    slug = proj_dir.name
+    srt_path = out_dir / f"{slug}.srt"
     srt_blocks = []
     for idx, c in enumerate(updated_cues, 1):
         sp_raw = str(c.get("speaker") or "").lower()
@@ -205,26 +214,39 @@ async def run_job(args):
         if args.voice_mode == "doi-thoai":
             prefix = "Bạn nữ: " if sp_raw in ("nu", "nữ", "female", "co", "cô", "cogiao", "b") else "Bạn nam: "
         srt_blocks.append(f"{idx}\n{fmt_srt(c['start'])} --> {fmt_srt(c['end'])}\n{prefix}{c['text']}\n")
-    with open(srt_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(srt_blocks))
+    srt_path.write_text("\n".join(srt_blocks), encoding="utf-8")
 
     print(
         json.dumps(
-            {"ok": True, "duration": total_dur, "cueCount": len(updated_cues), "hasVoice": True, "voiceWav": voice_wav, "srt": srt_path},
+            {
+                "ok": True,
+                "engine": "omnivoice-vulkan",
+                "device": cfg["device"],
+                "duration": total_dur,
+                "cueCount": len(updated_cues),
+                "hasVoice": True,
+                "voiceWav": str(voice_wav),
+                "srt": str(srt_path),
+            },
             ensure_ascii=False,
         ),
         flush=True,
     )
 
 
-def main():
-    p = argparse.ArgumentParser()
+def main() -> None:
+    p = argparse.ArgumentParser(description="OmniVoice GGUF Q8_0 + Vulkan multi-speaker TTS worker")
     p.add_argument("--project-dir", required=True)
     p.add_argument("--out-dir", required=True)
     p.add_argument("--voice-mode", default="doi-thoai", choices=["nam", "nu", "doi-thoai"])
     p.add_argument("--min-duration", type=float, default=0)
     args = p.parse_args()
-    asyncio.run(run_job(args))
+    try:
+        run_job(args)
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr, flush=True)
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

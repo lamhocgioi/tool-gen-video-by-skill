@@ -82,23 +82,94 @@ const AGY_BIN = resolveAgyBin();
 
 let _cachedModels = null;
 let _modelsFetchedAt = 0;
-function getModels() {
-  if (_cachedModels && Date.now() - _modelsFetchedAt < 5 * 60 * 1000) return _cachedModels;
+let _modelsInFlight = null;
+function parseModelsOutput(text) {
+  const parsed = [];
+  for (const ln of String(text || "").split(/\r?\n/)) {
+    const m = ln.trim().match(/^([a-z0-9][a-z0-9._-]+)\t+(.+)$/i);
+    if (m) parsed.push({ id: m[1].trim(), label: m[2].trim() });
+  }
+  return parsed;
+}
+
+function getModelsAsync({ force = false } = {}) {
+  if (!force && _cachedModels && Date.now() - _modelsFetchedAt < 5 * 60 * 1000) {
+    return Promise.resolve(_cachedModels);
+  }
+  if (_modelsInFlight) return _modelsInFlight;
+  _modelsInFlight = new Promise((resolve) => {
+    const child = spawn(AGY_BIN, ["models"], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => { try { child.kill("SIGTERM"); } catch {} }, 10000);
+    child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
+    child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
+    child.on("error", () => {
+      clearTimeout(timer);
+      _modelsInFlight = null;
+      resolve(_cachedModels || FALLBACK_MODELS);
+    });
+    child.on("close", () => {
+      clearTimeout(timer);
+      _modelsInFlight = null;
+      const parsed = parseModelsOutput(`${stdout}\n${stderr}`);
+      if (parsed.length > 0) {
+        _cachedModels = parsed;
+        _modelsFetchedAt = Date.now();
+        return resolve(parsed);
+      }
+      resolve(_cachedModels || FALLBACK_MODELS);
+    });
+  });
+  return _modelsInFlight;
+}
+
+function readDotEnvMap() {
+  const map = {};
+  const envPath = path.join(REPO_ROOT, ".env");
+  if (!fs.existsSync(envPath)) return map;
   try {
-    const r = spawnSync(AGY_BIN, ["models"], { encoding: "utf8", timeout: 10000, windowsHide: true });
-    const lines = `${r.stdout || ""}\n${r.stderr || ""}`.split(/\r?\n/);
-    const parsed = [];
-    for (const ln of lines) {
-      const m = ln.trim().match(/^([a-z0-9][a-z0-9._-]+)\t+(.+)$/i);
-      if (m) parsed.push({ id: m[1].trim(), label: m[2].trim() });
-    }
-    if (parsed.length > 0) {
-      _cachedModels = parsed;
-      _modelsFetchedAt = Date.now();
-      return parsed;
+    const lines = fs.readFileSync(envPath, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/);
+    for (const raw of lines) {
+      const ln = raw.trim();
+      if (!ln || ln.startsWith("#") || !ln.includes("=")) continue;
+      const idx = ln.indexOf("=");
+      const k = ln.slice(0, idx).trim();
+      const v = ln.slice(idx + 1).trim().replace(/^["']|["']$/g, "");
+      if (k) map[k] = v;
     }
   } catch {}
-  return FALLBACK_MODELS;
+  return map;
+}
+
+function checkOmniVoiceHealth() {
+  const fileEnv = readDotEnvMap();
+  const pick = (k, def) => (process.env[k] || fileEnv[k] || def).trim();
+  const resolveCfgPath = (raw, def) => {
+    const p = raw || def;
+    return path.isAbsolute(p) ? p : path.join(REPO_ROOT, p);
+  };
+  const ovDir = resolveCfgPath(pick("OMNIVOICE_DIR", ""), "E:\\Coding\\tool-create-audio-video-sach\\omnivoice_vulkan");
+  const device = pick("OMNIVOICE_DEVICE", "Vulkan0");
+  const binExt = process.platform === "win32" ? ".exe" : "";
+  const required = [
+    resolveCfgPath(pick("OMNIVOICE_SERVER_BIN", ""), path.join(ovDir, "bin", `tts-server${binExt}`)),
+    resolveCfgPath(pick("OMNIVOICE_TTS_BIN", ""), path.join(ovDir, "bin", `omnivoice-tts${binExt}`)),
+    resolveCfgPath(pick("OMNIVOICE_MODEL_PATH", ""), path.join(ovDir, "models", "omnivoice-base-Q8_0.gguf")),
+    resolveCfgPath(pick("OMNIVOICE_CODEC_PATH", ""), path.join(ovDir, "models", "omnivoice-tokenizer-Q8_0.gguf")),
+    resolveCfgPath(pick("OMNIVOICE_REF_NAM", ""), path.join(REPO_ROOT, "studio", "voices", "nam.wav")),
+    resolveCfgPath(pick("OMNIVOICE_REF_NU", ""), path.join(REPO_ROOT, "studio", "voices", "nu.wav")),
+  ];
+  const namWav = required[4];
+  const nuWav = required[5];
+  required.push(namWav.replace(/\.[^.]+$/, ".txt"), nuWav.replace(/\.[^.]+$/, ".txt"));
+  const missing = required.filter((p) => !fs.existsSync(p));
+  return {
+    ok: missing.length === 0,
+    dir: ovDir,
+    device,
+    missing,
+  };
 }
 
 function getLanUrls() {
@@ -117,6 +188,7 @@ function getLanUrls() {
 
 let _cachedUsage = null;
 let _usageFetchedAt = 0;
+let _usageInFlight = null;
 function parseAgyUsageJson(raw) {
   const data = JSON.parse(raw);
   const groupsRaw = data && data.command && data.command.data && Array.isArray(data.command.data.groups)
@@ -146,28 +218,12 @@ function parseAgyUsageJson(raw) {
   };
 }
 
-function getAgyUsage({ force = false } = {}) {
-  if (!force && _cachedUsage && Date.now() - _usageFetchedAt < 60 * 1000) return _cachedUsage;
-  try {
-    const r = spawnSync(AGY_BIN, ["usage", "--json"], { encoding: "utf8", timeout: 10000, windowsHide: true });
-    if (r.status === 0 && r.stdout && r.stdout.trim()) {
-      const parsed = parseAgyUsageJson(r.stdout.trim());
-      _cachedUsage = parsed;
-      _usageFetchedAt = Date.now();
-      return parsed;
-    }
-    const errText = `${r.stderr || ""} ${r.stdout || ""}`.trim().slice(0, 180);
-    return { ok: false, fetchedAt: new Date().toISOString(), groups: [], error: errText || "Không đọc được hạn mức AGY." };
-  } catch (err) {
-    return { ok: false, fetchedAt: new Date().toISOString(), groups: [], error: err.message || "Lỗi gọi agy usage." };
-  }
-}
-
 function getAgyUsageAsync({ force = false } = {}) {
   if (!force && _cachedUsage && Date.now() - _usageFetchedAt < 60 * 1000) {
     return Promise.resolve(_cachedUsage);
   }
-  return new Promise((resolve) => {
+  if (_usageInFlight && !force) return _usageInFlight;
+  _usageInFlight = new Promise((resolve) => {
     const child = spawn(AGY_BIN, ["usage", "--json"], { windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
@@ -176,10 +232,12 @@ function getAgyUsageAsync({ force = false } = {}) {
     child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
     child.on("error", (err) => {
       clearTimeout(timer);
+      _usageInFlight = null;
       resolve({ ok: false, fetchedAt: new Date().toISOString(), groups: [], error: err.message });
     });
     child.on("close", (code) => {
       clearTimeout(timer);
+      _usageInFlight = null;
       if (code === 0 && stdout.trim()) {
         try {
           const parsed = parseAgyUsageJson(stdout.trim());
@@ -191,6 +249,7 @@ function getAgyUsageAsync({ force = false } = {}) {
       resolve({ ok: false, fetchedAt: new Date().toISOString(), groups: [], error: (stderr || stdout || "Không đọc được hạn mức AGY.").trim().slice(0, 180) });
     });
   });
+  return _usageInFlight;
 }
 
 function countStyleItems(styleDir) {
@@ -812,10 +871,10 @@ function buildCreatePrompt(slug, cfg) {
   const voiceInfo = cfg.voiceMode === "none"
     ? "Người dùng chọn KHÔNG có giọng đọc (chỉ hình ảnh, chữ trên màn hình và nhạc nền/SFX). Đặt `cues: []` trong captions.json."
     : cfg.voiceMode === "nam"
-      ? "Chế độ giọng đọc: 1 giọng Nam (`speaker: \"nam\"`, `vi-VN-NamMinhNeural`). Viết lời thoại tự nhiên, ngắn gọn."
+      ? "Chế độ giọng đọc: 1 giọng Nam (OmniVoice local, `speaker: \"nam\"`). Viết lời thoại tự nhiên, ngắn gọn."
       : cfg.voiceMode === "nu"
-        ? "Chế độ giọng đọc: 1 giọng Nữ (`speaker: \"nu\"`, `vi-VN-HoaiMyNeural`). Viết lời thoại tự nhiên, ngắn gọn."
-        : "Chế độ giọng đọc: Hội thoại 2 nhân vật (`speaker: \"nam\"` cho bạn nam/thầy, `speaker: \"nu\"` cho bạn nữ/cô). Viết đối thoại sinh động, ngắn gọn.";
+        ? "Chế độ giọng đọc: 1 giọng Nữ (OmniVoice local, `speaker: \"nu\"`). Viết lời thoại tự nhiên, ngắn gọn."
+        : "Chế độ giọng đọc: Hội thoại 2 nhân vật (OmniVoice local, `speaker: \"nam\"` cho bạn nam/thầy, `speaker: \"nu\"` cho bạn nữ/cô). Viết đối thoại sinh động, ngắn gọn.";
 
   const presetMap = {
     "cau-do": "Ưu tiên bố cục câu đố trắc nghiệm (`Scenes.cauDo` nếu khung ngang 16:9, hoặc thiết kế dọc tương đương).",
@@ -935,18 +994,19 @@ async function runAudioPipeline(projDir, outDir, { voiceMode, bgm, minDuration, 
   let voiceWav = null;
   if (voiceMode !== "none" && hasCues) {
     startStage(job, "tts");
-    setStep(job, "Đang tạo giọng đọc tiếng Việt (edge-tts)...", 68);
+    setStep(job, "Đang tạo giọng đọc tiếng Việt (OmniVoice GGUF Q8 + Vulkan)...", 68);
     const args = [TTS_WORKER, "--project-dir", projDir, "--out-dir", outDir, "--voice-mode", voiceMode];
     if (minDuration) args.push("--min-duration", String(minDuration));
     const r = await runCommand(PYTHON_BIN, args, {
       onChild: (ch) => { job._child = ch; },
       onLine: (ln) => pushLog(job, `[TTS] ${ln}`),
-      timeoutMs: 180 * 1000,
+      timeoutMs: 300 * 1000,
     });
     if (job.cancelled) { endStage(job, "tts", "cancelled"); throw new Error("CANCELLED"); }
     if (r.code !== 0) {
       endStage(job, "tts", "error");
-      pushLog(job, "Cảnh báo: TTS lỗi, tiếp tục với video chỉ có nhạc nền/SFX.");
+      const errDetail = (r.stderr || r.stdout || "").trim().slice(-400);
+      throw new Error(`Tạo giọng đọc OmniVoice thất bại: ${errDetail || "Kiểm tra OMNIVOICE_DIR và Vulkan/CPU trong .env."}`);
     } else {
       endStage(job, "tts", "done");
       const updated = readJsonSafe(capPath, null);
@@ -1327,19 +1387,24 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/info" && method === "GET") {
+      const [models, usage] = await Promise.all([
+        getModelsAsync({ force: false }),
+        getAgyUsageAsync({ force: false }),
+      ]);
       return sendJson(res, 200, {
         port: PORT,
         localhostUrl: `http://localhost:${PORT}`,
         lanUrls: getLanUrls(),
         styles: getStyles(),
-        models: getModels(),
-        usage: getAgyUsage({ force: false }),
+        models,
+        usage,
+        omniVoice: _omniHealth,
         queueLength: queue.length,
         runningJobId,
         voices: [
-          { id: "doi-thoai", label: "Hội thoại 2 người" },
-          { id: "nu", label: "1 giọng Nữ (HoaiMy)" },
-          { id: "nam", label: "1 giọng Nam (NamMinh)" },
+          { id: "doi-thoai", label: "Hội thoại 2 người (OmniVoice)" },
+          { id: "nu", label: "1 giọng Nữ (OmniVoice)" },
+          { id: "nam", label: "1 giọng Nam (OmniVoice)" },
           { id: "none", label: "Không giọng đọc" },
         ],
         bgms: [
@@ -1512,19 +1577,43 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log("=========================================================");
-  console.log("  EXPLAINER VIDEO STUDIO (TED-Ed Paper-Cut Edition)");
-  console.log("=========================================================");
-  console.log(`  Máy này (Local) : http://localhost:${PORT}`);
-  const lans = getLanUrls();
-  if (lans.length) {
-    for (const u of lans) console.log(`  Cùng Wi-Fi/LAN  : ${u.url}  (${u.iface})`);
-  } else {
-    console.log("  Cùng Wi-Fi/LAN  : (chưa phát hiện IPv4 nội bộ)");
-  }
-  console.log(`  AGY CLI         : ${AGY_BIN}`);
-  console.log(`  Python TTS/Mix  : ${PYTHON_BIN}`);
-  console.log("  Nhấn Ctrl+C để dừng.");
-  console.log("=========================================================");
-});
+let _omniHealth = { ok: false, dir: "", device: "Vulkan0", missing: [] };
+
+async function boot() {
+  const t0 = Date.now();
+  console.log("Đang nạp trước thông tin AGY & kiểm tra OmniVoice...");
+  _omniHealth = checkOmniVoiceHealth();
+  const [models, usage] = await Promise.all([
+    getModelsAsync({ force: true }),
+    getAgyUsageAsync({ force: true }),
+  ]);
+  const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+  const buckets = (usage && usage.ok ? usage.groups.flatMap((g) => g.buckets || []) : [])
+    .map((b) => `${b.window}: ${b.remainingPct}%`).join(" · ");
+
+  server.listen(PORT, HOST, () => {
+    console.log("=========================================================");
+    console.log("  EXPLAINER VIDEO STUDIO (Giấy Cắt · Dạy Học)");
+    console.log("=========================================================");
+    console.log(`  Sẵn sàng sau    : ${elapsed}s (mở trình duyệt không bị khựng)`);
+    console.log(`  Máy này (Local) : http://localhost:${PORT}`);
+    const lans = getLanUrls();
+    if (lans.length) {
+      for (const u of lans) console.log(`  Cùng Wi-Fi/LAN  : ${u.url}  (${u.iface})`);
+    } else {
+      console.log("  Cùng Wi-Fi/LAN  : (chưa phát hiện IPv4 nội bộ)");
+    }
+    console.log(`  AGY CLI         : ${AGY_BIN} (${models.length} models${buckets ? ` | còn ${buckets}` : ""})`);
+    if (_omniHealth.ok) {
+      console.log(`  OmniVoice TTS   : Sẵn sàng (${_omniHealth.device} · nạp theo nhu cầu để tiết kiệm VRAM)`);
+    } else {
+      console.log(`  OmniVoice TTS   : CẢNH BÁO thiếu ${_omniHealth.missing.length} file:`);
+      for (const m of _omniHealth.missing) console.log(`                    - ${m}`);
+    }
+    console.log(`  Python TTS/Mix  : ${PYTHON_BIN}`);
+    console.log("  Nhấn Ctrl+C để dừng.");
+    console.log("=========================================================");
+  });
+}
+
+boot();

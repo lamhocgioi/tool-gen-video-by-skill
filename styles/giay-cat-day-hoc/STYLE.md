@@ -83,4 +83,4 @@ Benchmark metadata points to [What happens if you accidentally eat moldy food?](
 - **Không dùng bong bóng thoại che khung hình**; dùng thanh phụ đề gọn phía dưới ngoài camera (chiều cao tự giãn).
 - Không xếp item thành hàng ngang đều nhau, trừ khi để đếm. Khi học sinh ngồi bàn, bắt buộc có **ghế + mặt bàn đúng góc nghiêng 90°** và thứ tự Z `sau → bàn/mặt bàn → tay trước`.
 - Font tiếng Việt an toàn: `Inter`, `Segoe UI`, `Cambria`, `Palatino Linotype` — **cấm `Georgia`**.
-- **Âm thanh / TTS:** mặc định tạo giọng đọc `edge-tts` (`vi-VN-HoaiMyNeural` / `vi-VN-NamMinhNeural`) + trộn SFX `-14 LUFS` qua `core/build-film.mjs`; nếu chỉ xuất video câm kiểm tra hình thì phải nói rõ.
+- **Âm thanh / TTS:** mặc định tạo giọng đọc local bằng **OmniVoice GGUF `Q8_0` + Vulkan** (`studio/tts-worker.py` / `core/audio/tts_align.py`, dùng giọng mẫu `studio/voices/nam.wav` và `nu.wav` + `.txt`, cấu hình `OMNIVOICE_DIR` trong `.env`) + trộn SFX `-14 LUFS` qua `core/audio/mix_master.py`; nếu chỉ xuất video câm kiểm tra hình thì phải nói rõ.
