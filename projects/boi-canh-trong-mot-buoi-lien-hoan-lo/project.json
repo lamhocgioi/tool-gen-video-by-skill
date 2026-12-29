@@ -1,0 +1,96 @@
+{
+  "slug": "boi-canh-trong-mot-buoi-lien-hoan-lo",
+  "title": "Bí mật hai miếng pizza liên hoan",
+  "style": "giay-cat-day-hoc",
+  "aspect": "16:9",
+  "duration": 30.5,
+  "model": "gemini-helium-medium",
+  "voiceMode": "doi-thoai",
+  "bgm": "editorial_pulse",
+  "preset": "tu-do",
+  "subtitles": true,
+  "prompt": "Bối cảnh trong một buổi liên hoan lớp học tiểu học, trên bàn có hai chiếc bánh pizza giống hệt nhau. Chiếc bánh thứ nhất được cắt thành 2 phần bằng nhau và còn lại 1 phần (một nửa cái bánh). Chiếc bánh thứ hai được cắt thành 4 phần bằng nhau và còn lại 1 phần. Một cậu bé học sinh hớn hở muốn gộp hai phần bánh còn lại để biết cả lớp còn bao nhiêu phần cái bánh, nhưng vừa nhìn vào cậu bé lại khựng lại, gãi đầu bối rối vì hai miếng bánh to nhỏ không giống nhau nên không thể cộng thẳng vào được. Bỗng nhiên, một bóng đèn ý tưởng bật sáng trên đầu cậu bé. Cậu bé cầm dao cắt đôi miếng bánh lớn (nửa cái bánh) ra thành 2 miếng nhỏ bằng đúng kích thước miếng bánh bên kia. Ngay lập tức, hai phần bánh đã trở nên đều nhau tăm tắp, cậu bé reo lên hào hứng và đếm nhanh ra được tổng số phần bánh còn lại trong tiếng vỗ tay thích thú của các bạn.",
+  "inputMode": "idea",
+  "conversationId": "b007fe0b-ebc1-4c9c-9a2a-e02cd531dbf9",
+  "createdAt": "2026-12-29T14:44:56.302Z",
+  "updatedAt": "2026-12-29T14:47:45.777Z",
+  "stats": {
+    "totalDurationMs": 169475,
+    "stages": [
+      {
+        "id": "agy",
+        "label": "AGY dựng kịch bản & HTML",
+        "status": "done",
+        "startedAt": "2026-12-29T14:44:56.303Z",
+        "endedAt": "2026-12-29T14:46:19.971Z",
+        "durationMs": 83668
+      },
+      {
+        "id": "tts",
+        "label": "Tạo giọng đọc TTS",
+        "status": "done",
+        "startedAt": "2026-12-29T14:46:19.971Z",
+        "endedAt": "2026-12-29T14:47:03.676Z",
+        "durationMs": 43705
+      },
+      {
+        "id": "mix",
+        "label": "Trộn nhạc nền & SFX",
+        "status": "done",
+        "startedAt": "2026-12-29T14:47:03.677Z",
+        "endedAt": "2026-12-29T14:47:41.206Z",
+        "durationMs": 37529
+      },
+      {
+        "id": "qa",
+        "label": "Kiểm tra bố cục (QA)",
+        "status": "done",
+        "startedAt": "2026-12-29T14:47:41.207Z",
+        "endedAt": "2026-12-29T14:47:42.951Z",
+        "durationMs": 1744
+      }
+    ],
+    "usage": {
+      "inputTokens": 61207,
+      "outputTokens": 18598,
+      "thinkingTokens": 3305,
+      "cacheReadTokens": 202565,
+      "totalTokens": 79805,
+      "numTurns": 1,
+      "durationSeconds": 79.5782136,
+      "model": "gemini-helium-medium"
+    },
+    "quotaAfter": {
+      "ok": true,
+      "fetchedAt": "2026-12-29T14:47:45.777Z",
+      "groups": [
+        {
+          "name": "Gemini Models",
+          "description": "Models within this group: Gemini Helium, Gemini Hydrogen",
+          "buckets": [
+            {
+              "id": "gemini-weekly",
+              "name": "Weekly Limit Remaining",
+              "window": "weekly",
+              "remainingFraction": 0.8268036246299744,
+              "remainingPct": 82.7,
+              "resetTime": "2027-01-04T15:02:13Z",
+              "description": "You have used some of your weekly limit, it will fully refresh in 6 days."
+            },
+            {
+              "id": "gemini-5h",
+              "name": "Five Hour Limit Remaining",
+              "window": "5h",
+              "remainingFraction": 0.3871086537837982,
+              "remainingPct": 38.7,
+              "resetTime": "2026-12-29T18:38:17Z",
+              "description": "You have used some of your 5-hour limit, it will fully refresh in 3 hours, 50 minutes."
+            }
+          ]
+        }
+      ],
+      "note": "AGY trả về % hạn mức còn lại (không công bố số token tuyệt đối còn lại)."
+    },
+    "updatedAt": "2026-12-29T14:47:45.777Z"
+  }
+}

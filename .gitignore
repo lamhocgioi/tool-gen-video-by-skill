@@ -11,10 +11,7 @@ tmp/
 *.tmp.*
 .env
 
-# Generated project artifacts & audio
-projects/*
-!projects/bon-gio-tao-v2/
-!projects/san-truong-15s/
+# Generated audio & backup artifacts inside projects/
 projects/**/*.wav
 projects/**/*.mp3
 projects/**/tts_clips/

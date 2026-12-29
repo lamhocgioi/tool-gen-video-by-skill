@@ -1,0 +1,67 @@
+{
+  "title": "Bí mật hai miếng pizza liên hoan",
+  "targetDuration": 30.5,
+  "duration": 30.5,
+  "cues": [
+    {
+      "speaker": "nam",
+      "text": "A ha! Liên hoan lớp còn hai miếng pizza, để mình gộp lại đếm nhé!",
+      "bubble": "A ha! Liên hoan lớp còn hai miếng pizza,\nđể mình gộp lại đếm nhé!",
+      "gap": 0.4,
+      "start": 0.45,
+      "end": 5.078,
+      "voice": "vi-VN-NamMinhNeural",
+      "duration": 4.628
+    },
+    {
+      "speaker": "nu",
+      "text": "Bánh một cắt đôi còn một nửa, bánh hai cắt tư còn một phần!",
+      "bubble": "Bánh một cắt đôi còn một nửa,\nbánh hai cắt tư còn một phần!",
+      "gap": 0.4,
+      "start": 5.478,
+      "end": 8.873,
+      "voice": "vi-VN-HoaiMyNeural",
+      "duration": 3.395
+    },
+    {
+      "speaker": "nam",
+      "text": "Ơ kìa… miếng to miếng nhỏ khác nhau, sao cộng thẳng được nhỉ?",
+      "bubble": "Ơ kìa… miếng to miếng nhỏ khác nhau,\nsao cộng thẳng được nhỉ?",
+      "gap": 0.4,
+      "start": 9.273,
+      "end": 12.454,
+      "voice": "vi-VN-NamMinhNeural",
+      "duration": 3.18
+    },
+    {
+      "speaker": "nam",
+      "text": "À ha! Mình biết rồi! Cắt đôi miếng nửa bánh ra thành hai phần nhỏ!",
+      "bubble": "À ha! Mình biết rồi! Cắt đôi miếng\nnửa bánh ra thành hai phần nhỏ!",
+      "gap": 0.4,
+      "start": 12.854,
+      "end": 18.194,
+      "voice": "vi-VN-NamMinhNeural",
+      "duration": 5.34
+    },
+    {
+      "speaker": "nu",
+      "text": "Hay quá! Giờ các miếng đều bằng nhau, đếm một, hai, ba phần tư!",
+      "bubble": "Hay quá! Giờ các miếng đều bằng nhau,\nđếm một, hai, ba phần tư!",
+      "gap": 0.4,
+      "start": 18.594,
+      "end": 23.626,
+      "voice": "vi-VN-HoaiMyNeural",
+      "duration": 5.032
+    },
+    {
+      "speaker": "nam",
+      "text": "Hoan hô! Cả lớp còn đúng ba phần tư cái bánh pizza!",
+      "bubble": "Hoan hô! Cả lớp còn đúng\nba phần tư cái bánh pizza!",
+      "gap": 0.4,
+      "start": 24.026,
+      "end": 27.752,
+      "voice": "vi-VN-NamMinhNeural",
+      "duration": 3.726
+    }
+  ]
+}
