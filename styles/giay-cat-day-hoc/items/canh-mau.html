@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cảnh mẫu Giai đoạn 4 — Đi học &amp; Lớp học Toán 5 − 2</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script src="/styles/giay-cat-day-hoc/items/item.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/shots.js"></script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+
+const CUTS = [0, 3.8, 6.0, 9.6, 13.4, 18.2];
+const DUR = 22.0;
+
+const stage = new ExplainerStage({
+  id: "canh-mau-giai-doan-4",
+  title: "Cảnh mẫu — Đi bộ đến trường & Lớp học 5 − 2",
+  duration: DUR,
+  fps: 30,
+  bg: "#A4B8AC",
+  events: [
+    { t: 1.5, sfx: "whoosh", gain: 0.34 },
+    { t: 3.8, sfx: "paper_flip", gain: 0.38 },
+    { t: 6.0, sfx: "paper_flip", gain: 0.42 },
+    { t: 9.6, sfx: "click", gain: 0.36 },
+    { t: 10.6, sfx: "marker", gain: 0.40 },
+    { t: 13.4, sfx: "paper_flip", gain: 0.40 },
+    { t: 14.5, sfx: "pop", gain: 0.42 },
+    { t: 16.1, sfx: "pop", gain: 0.42 },
+    { t: 18.2, sfx: "paper_flip", gain: 0.38 },
+    { t: 19.9, sfx: "chime", gain: 0.65 },
+  ],
+});
+
+const I = window.Items;
+const K = I.kit;
+const S = window.Shots;
+const FONT_MAIN = 'Inter, "Segoe UI", Arial, sans-serif';
+const FONT_SERIF = 'Cambria, "Palatino Linotype", "Times New Roman", serif';
+
+// Editorial paper-cut little bird (matches demo/index.html swallow charm!)
+function drawPaperBird(c, x, y, s, t, tilt = 0) {
+  const flap = Math.sin(t * 14.5);
+  c.save();
+  c.translate(x, y);
+  c.rotate(tilt);
+  c.scale(s, s);
+  // Far wing behind body
+  c.save();
+  c.translate(-6, -4);
+  c.rotate(-0.45 + flap * 0.68);
+  K.shape("M0 0Q-22 -30 -54 -44Q-26 -28 -6 -10Q8 -2 0 0Z", "#4A4E74", K.INK.hero, 1.8);
+  c.restore();
+  // Forked tail
+  K.shape("M-26 2L-58 -6L-44 6L-56 18L-22 10Z", "#272849", K.INK.hero, 1.8);
+  // Body + cream belly + terracotta chest patch
+  K.shape("M-32 4Q-10 -14 20 -12Q36 -10 42 4Q28 20 -6 18Q-26 16 -32 4Z", "#272849", K.INK.hero, 2.0);
+  K.shape("M-28 6Q-8 14 24 8Q32 4 38 4Q24 20 -6 18Q-24 16 -28 6Z", "#FFF5D8", null, 0);
+  K.shape("M18 -10Q32 -6 38 4L24 8Q14 2 18 -10Z", "#D76343", null, 0);
+  // Crisp beak & blinking eye
+  K.poly([[39, -1], [54, 2], [38, 6]], "#F3AF45", K.INK.hero, 1.6);
+  const bPhase = ((t * 1.1) % 3.2 + 3.2) % 3.2;
+  const open = 1 - 0.9 * K.smoothstep(0.12, 0.02, Math.abs(bPhase - 2.6));
+  K.oval(28, -2, 3.4, Math.max(0.7, 3.6 * open), "#FFF5D8", K.INK.hero, 1.2);
+  if (open > 0.25) K.oval(29, -2, 1.6, 2.0, "#38282B", null, 0);
+  // Near wing hinging cleanly
+  c.save();
+  c.translate(-2, 4);
+  c.rotate(0.28 - flap * 0.78);
+  K.shape("M10 0Q-14 -14 -48 -38Q-30 -6 -10 10Q4 10 10 0Z", "#35395E", K.INK.hero, 1.9);
+  K.strokeLine(-10, -2, -36, -28, "#8A8DAA", 1.5);
+  c.restore();
+  c.restore();
+}
+
+// Small clean corner label drawn strictly OUTSIDE camera transform
+function drawSceneChip(c, text, x = 36, y = 26, accent = "#D44738") {
+  c.save();
+  c.font = `800 16px ${FONT_MAIN}`;
+  const tw = Math.ceil(c.measureText(text.normalize("NFC")).width);
+  const pw = tw + 40;
+  K.roundRect(x + 2, y + 3, pw, 34, 10, "rgba(56,40,43,0.14)", null, 0);
+  K.roundRect(x, y, pw, 34, 10, "#FFF8E6", "#5E4D45", 1.8);
+  K.oval(x + 17, y + 17, 5, 5, accent, null, 0);
+  K.drawText(text, x + 29, y + 17, {
+    size: 16, weight: 800, font: FONT_MAIN, color: "#272849", align: "left",
+  });
+  c.restore();
+}
+
+// Clean floating numeric pill OUTSIDE camera (for apple count & final answer!)
+function drawHighlightPill(c, label, sub, x, y, scale = 1, bg = "#C55551") {
+  if (scale <= 0.02) return;
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  const w = sub ? 270 : 180;
+  const h = sub ? 94 : 66;
+  K.roundRect(-w / 2 + 4, -h / 2 + 6, w, h, 18, "rgba(56,40,43,0.16)", null, 0);
+  K.roundRect(-w / 2, -h / 2, w, h, 18, bg, "#FFF8E6", 3.0);
+  K.drawText(label, 0, sub ? -12 : 0, {
+    size: sub ? 44 : 34, weight: 800, font: FONT_SERIF, color: "#FFF8E6",
+  });
+  if (sub) {
+    K.drawText(sub, 0, 26, {
+      size: 18, weight: 800, font: FONT_MAIN, color: "#FFE6A8",
+    });
+  }
+  c.restore();
+}
+
+stage.start((t, st) => {
+  const c = st.ctx;
+  const shot = K.cutShot(t, CUTS);
+  const local = shot.local;
+
+  c.save();
+  c.scale(st.W / 1200, st.H / 675);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  S.bind(c, t);
+
+  if (shot.index === 0) {
+    // --- SHOT 1 (0.0 - 3.8s): Đi bộ đến trường · TOÀN (0.1s zero-slip walk + chim bay qua) ---
+    const walkDist = t * 135; // world travel distance locking feet to ground 1:1!
+    const birdU = K.clamp((t - 1.35) / 2.6, 0, 1);
+    const birdVisible = t >= 1.35 && t <= 4.1;
+    const [birdX, birdY] = K.cubicBezier(
+      [[-80, 240], [340, 118], [820, 198], [1310, 128]],
+      birdU
+    );
+    // Staggered reactions: bird enters (1.35s) -> head/eyes track (1.60s) -> smile (1.82s)
+    const lookBlend = K.smoothstep(1.55, 1.85, t);
+    const smileNow = t >= 1.82;
+    const cam = {
+      x: K.lerp(-18, 30, K.smoothstep(0, 3.8, local)),
+      y: 0,
+      zoom: K.lerp(1.0, 1.045, K.smoothstep(0.5, 3.6, local)),
+    };
+    const lookTarget = lookBlend > 0.05 && birdVisible
+      ? [K.lerp(900, birdX, lookBlend), K.lerp(420, birdY, lookBlend)]
+      : undefined;
+
+    S.duongDiHoc.toan(t, {
+      walkDist,
+      cam,
+      boyX: 430,
+      boyOpts: {
+        bieuCam: smileNow ? "vui" : "binhThuong",
+        lookAtWorld: lookTarget,
+        eyeSparkle: smileNow ? 0.5 : 0,
+      },
+      onMainOverlay: () => {
+        if (birdVisible) {
+          drawPaperBird(c, birdX, birdY + Math.sin(t * 5) * 6, 0.78, t, -0.08 + Math.cos(birdU * Math.PI) * -0.06);
+        }
+        // Subtle breeze ribbon drifting past
+        const bx = 1320 - ((t * 210) % 1600);
+        K.drawBreeze(bx, 184, 0.68, "rgba(255,250,232,0.52)");
+      },
+    });
+  } else if (shot.index === 1) {
+    // --- SHOT 2 (3.8 - 6.0s): Đi bộ đến trường · CẬN MẶT (mắt dõi chim & mỉm cười) ---
+    const u = local / 2.2;
+    const birdX = K.lerp(360, 1340, K.smoothstep(0, 1, u));
+    const birdY = 128 - Math.sin(u * Math.PI) * 34;
+    const cam = {
+      x: K.lerp(-12, 14, K.smoothstep(0, 2.2, local)),
+      y: 0,
+      zoom: 1.04 - 0.04 * K.smoothstep(0, 2.2, local),
+    };
+    S.duongDiHoc.canMat(t, {
+      cam,
+      expr: local > 0.3 ? "vui" : "ngacNhien",
+      eyeSparkle: K.lerp(0.35, 0.9, K.smoothstep(0.15, 0.65, local)),
+      gazeX: K.lerp(-4, 17, K.smoothstep(0, 1.0, u)),
+      gazeY: K.lerp(-6, -12, K.smoothstep(0, 0.6, u)),
+      headTilt: K.lerp(-0.07, 0.03, K.smoothstep(0.1, 1.5, local)),
+    });
+    // Tiny bird gliding across background sky upper right
+    K.withCamera(cam, () => {
+      if (u < 0.95) drawPaperBird(c, birdX, birdY, 0.56, t, -0.14);
+    }, { parallax: 0.4 });
+  } else if (shot.index === 2) {
+    // --- SHOT 3 (6.0 - 9.6s): Lớp học · TOÀN (cô giáo cạnh bảng, học sinh ngồi bàn ghế chuẩn) ---
+    const greet = K.smoothstep(0.45, 0.95, local);
+    const studentsReact = local >= 0.72; // +0.27s staggered reaction after teacher nods
+    const cam = {
+      x: K.lerp(-14, 16, K.smoothstep(0, 3.6, local)),
+      y: 0,
+      zoom: K.lerp(1.0, 1.04, K.smoothstep(0.3, 3.4, local)),
+    };
+    S.lopHoc.toan(t, {
+      cam,
+      boardSub: "TOÁN LỚP 1",
+      boardText: "5 − 2 = ?",
+      teacherOpts: {
+        bieuCam: "vui",
+        noi: local > 0.45 && local < 3.1,
+        rHandWorld: [K.lerp(852, 838, greet), K.lerp(416, 388, greet)],
+        lookAtWorld: greet > 0.4 ? [420, 480] : [677, 250],
+      },
+      studentOpts: {
+        bieuCam: studentsReact ? "vui" : "binhThuong",
+      },
+    });
+  } else if (shot.index === 3) {
+    // --- SHOT 4 (9.6 - 13.4s): Lớp học · TRUNG (cô giáo chỉ trúng phép tính 5 − 2 trên bảng) ---
+    // Event at local = 0.45s: pencil glides directly onto "5 − 2" (target [534, 288])
+    const ptProg = K.smoothstep(0.45, 1.15, local);
+    const underlineProg = K.smoothstep(0.9, 1.75, local);
+    const cam = {
+      x: K.lerp(18, -14, K.smoothstep(0.3, 3.2, local)),
+      y: 0,
+      zoom: K.lerp(1.0, 1.045, K.smoothstep(0.3, 3.2, local)),
+    };
+    S.lopHoc.gocBang(t, {
+      cam,
+      eqMain: "5 − 2 = ?",
+      targetPt: [534, 288],
+      pointProgress: ptProg,
+      speaking: local > 0.55 && local < 3.3,
+      teacherOpts: {
+        bieuCam: local > 1.0 ? "tuHao" : "vui",
+        lookAtWorld: local > 1.8 ? [340, 420] : [480, 264],
+      },
+    });
+    // Dynamically measure exact bounds of "5 − 2" inside "5 − 2 = ?" so box hugs glyphs cleanly!
+    if (underlineProg > 0.05) {
+      K.withCamera(cam, () => {
+        c.save();
+        c.font = `800 118px ${FONT_SERIF}`;
+        const fullW = c.measureText("5 − 2 = ?").width;
+        const partW = c.measureText("5 − 2").width;
+        const startX = 480 - fullW * 0.5;
+        c.globalAlpha = underlineProg * 0.85;
+        K.roundRect(startX - 18, 198, partW + 34, 126, 18, null, "#F6CB72", 4.5);
+        c.restore();
+      }, { parallax: 0.44, zoomParallax: 0.55 });
+    }
+  } else if (shot.index === 4) {
+    // --- SHOT 5 (13.4 - 18.2s): Lớp học · CẬN ĐỒ VẬT (5 táo trên bàn, tay lấy đi 2 quả) ---
+    const grab1 = K.smoothstep(0.8, 2.1, local);  // 14.2 -> 15.5s (apple 5 leaves right)
+    const grab2 = K.smoothstep(2.4, 3.7, local);  // 15.8 -> 17.1s (apple 4 leaves right)
+    const cam = {
+      x: K.lerp(12, -12, K.smoothstep(0.2, 4.4, local)),
+      y: 0,
+      zoom: K.lerp(1.0, 1.038, K.smoothstep(0.2, 4.4, local)),
+    };
+    // Keep hand approaching cleanly before grab1 and sliding out smoothly after grab2
+    let handTarget = null;
+    if (local >= 0.25 && local < 0.8) {
+      const enter = K.smoothstep(0.25, 0.8, local);
+      handTarget = [K.lerp(1240, 947, enter), K.lerp(420, 482, enter)];
+    } else if (local >= 2.1 && local < 2.4) {
+      const back = K.smoothstep(2.1, 2.4, local);
+      handTarget = [K.lerp(1240, 787, back), K.lerp(420, 472, back)];
+    }
+    S.lopHoc.matBan(t, {
+      cam,
+      grab1,
+      grab2,
+      handTarget,
+      handPinch: local < 0.8 ? 0.35 : 0.4,
+    });
+  } else {
+    // --- SHOT 6 (18.2 - 22.0s): Lớp học · CẬN MẶT (suy nghĩ -> mắt sáng lên & mỉm cười) ---
+    const aha = K.smoothstep(1.45, 1.95, local);          // 19.65 -> 20.15s
+    const dropHand = 1 - K.smoothstep(1.3, 1.65, local);  // hand drops slightly before sparkle (+0.15s stagger!)
+    const sparkle = K.smoothstep(1.55, 2.0, local);       // eyes light up!
+    const smile = local >= 1.72;                          // grin follows +0.17s!
+    const cam = {
+      x: 0,
+      y: K.lerp(4, -6, K.smoothstep(1.2, 3.5, local)),
+      zoom: K.lerp(1.0, 1.055, K.smoothstep(1.2, 3.5, local)),
+    };
+    S.lopHoc.canMat(t, {
+      cam,
+      expr: smile ? "vui" : "suyNghi",
+      eyeSparkle: sparkle,
+      thinkingHand: dropHand,
+      gazeX: K.lerp(-6, 8, aha),
+      gazeY: K.lerp(-8, 0, aha),
+      headTilt: K.lerp(-0.055, 0.025, aha),
+    });
+  }
+
+  // --- STATIONARY OVERLAYS & SINGLE PAPER GRAIN (strictly OUTSIDE camera!) ---
+  K.withScreenOverlay(() => {
+    K.applyPaperGrain(c, 1200, 675, 0.34, 0.10);
+
+    // Subtle top-left location/angle chip
+    const labels = [
+      "Đường đến trường · Toàn cảnh",
+      "Đường đến trường · Cận mặt",
+      "Lớp học · Toàn cảnh",
+      "Lớp học · Góc bảng",
+      "Trên bàn · Cận đồ vật",
+      "Bạn nam · Cận mặt",
+    ];
+    drawSceneChip(c, labels[shot.index] || "", 32, 24, shot.index < 2 ? "#5FB7A5" : "#D44738");
+
+    // Counting pill during tabletop shot (5 -> 4 -> 3)
+    if (shot.index === 4) {
+      const count = local >= 2.95 ? 3 : local >= 1.35 ? 4 : 5;
+      const bounceT = count === 3 ? local - 2.95 : count === 4 ? local - 1.35 : local;
+      const pop = 1 + 0.14 * (1 - K.spring(bounceT, { stiffness: 220, damping: 14 })) * (bounceT < 0.5 ? 1 : 0);
+      drawHighlightPill(c, `${count} quả`, count === 3 ? "Còn lại trên bàn!" : "Bớt đi 2 quả táo", 1018, 92, pop, count === 3 ? "#4C6353" : "#C55551");
+    }
+
+    // Answer reveal pill during close-up finale (never obscures face!)
+    if (shot.index === 5 && local >= 1.95) {
+      const sc = K.spring(local - 1.95, { stiffness: 190, damping: 13 });
+      drawHighlightPill(c, "5 − 2 = 3", "Hiểu rồi!", 980, 492, sc, "#D44738");
+    }
+  });
+
+  c.restore();
+});
+</script>
+</body>
+</html>

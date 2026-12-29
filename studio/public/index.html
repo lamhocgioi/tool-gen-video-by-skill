@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xưởng Video Giấy Cắt · Explainer Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="paper-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div>
+        <h1>Xưởng Video Giấy Cắt</h1>
+        <p class="subtitle">Tạo video hoạt hình bằng tiếng Việt · chỉ cần nhập ý tưởng</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="quotaBadge" class="quota-badge" title="Hạn mức còn lại lấy trực tiếp từ lệnh agy usage --json">
+        <span id="quotaText">⚡ Hạn mức: đang tải...</span>
+        <button id="btnRefreshQuota" class="quota-refresh" type="button" title="Làm mới hạn mức AGY">↻</button>
+      </div>
+      <span id="queuePill" class="pill pill-sage hidden">Đang chờ lượt: 0</span>
+      <button id="btnShareLan" class="btn btn-cream" type="button">
+        <span>📶 Chia sẻ Wi-Fi</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="create" role="tab" type="button">1. Tạo video mới</button>
+    <button class="tab" data-tab="library" role="tab" type="button">2. Thư viện dự án <span id="libCount" class="badge">0</span></button>
+    <button class="tab" data-tab="items" role="tab" type="button">3. Kho hình có sẵn</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CREATE NEW VIDEO -->
+    <section id="tab-create" class="tab-panel active">
+      <div class="studio-grid">
+        <!-- Left: Friendly Form -->
+        <div class="card">
+          <div class="card-head">
+            <h2>Mô tả video của bạn</h2>
+            <button id="btnClearDraft" class="link-btn" type="button">Xoá nháp</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Chế độ nhập">
+            <button class="seg active" data-input-mode="idea" type="button">Từ ý tưởng ngắn (AI tự viết lời)</button>
+            <button class="seg" data-input-mode="script" type="button">Dán sẵn kịch bản</button>
+          </div>
+
+          <label class="field">
+            <span>Tên video (không bắt buộc)</span>
+            <input id="inTitle" type="text" placeholder="Ví dụ: Giờ ra chơi trên sân trường" maxlength="80" />
+          </label>
+
+          <label class="field">
+            <span id="lblPrompt">Ý tưởng của bạn</span>
+            <textarea id="inPrompt" rows="5" placeholder="Ví dụ: Hai học sinh đi dạo dưới sân trường giờ ra chơi, bạn nam chia quả táo đỏ cho bạn nữ và rủ ra ghế đá ôn bài..."></textarea>
+          </label>
+
+          <div class="form-row">
+            <label class="field">
+              <span>Phong cách hình ảnh</span>
+              <select id="inStyle"></select>
+            </label>
+            <label class="field">
+              <span>Mẫu bố cục gợi ý</span>
+              <select id="inPreset"></select>
+            </label>
+          </div>
+
+          <div class="field">
+            <span>Khung hình video</span>
+            <div class="aspect-grid">
+              <button class="choice-card active" data-aspect="9:16" type="button">
+                <div class="aspect-icon portrait"></div>
+                <div>
+                  <strong>Dọc 9:16</strong>
+                  <small>TikTok · Reels · Shorts</small>
+                </div>
+              </button>
+              <button class="choice-card" data-aspect="16:9" type="button">
+                <div class="aspect-icon landscape"></div>
+                <div>
+                  <strong>Ngang 16:9</strong>
+                  <small>YouTube · TV · Bài giảng</small>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Thời lượng video</span>
+            <div class="chips" id="durationChips">
+              <button class="chip active" data-dur="auto" type="button">AI tự quyết định</button>
+              <button class="chip" data-dur="15" type="button">15 giây</button>
+              <button class="chip" data-dur="30" type="button">30 giây</button>
+              <button class="chip" data-dur="45" type="button">45 giây</button>
+              <button class="chip" data-dur="60" type="button">60 giây</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span>Giọng đọc tiếng Việt</span>
+              <select id="inVoice"></select>
+            </label>
+            <label class="field">
+              <span>Nhạc nền nhẹ</span>
+              <select id="inBgm"></select>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span>AI Model (AGY)</span>
+              <select id="inModel"></select>
+            </label>
+            <label class="field checkbox-wrap">
+              <input id="inSubtitles" type="checkbox" checked />
+              <span>Hiện phụ đề ở cuối video</span>
+            </label>
+          </div>
+
+          <button id="btnGenerate" class="btn btn-primary btn-lg" type="button">
+            ✨ Tạo bản xem trước HTML ngay
+          </button>
+          <p class="hint">Hệ thống tự chạy 1 mạch (AI dựng cảnh → tạo giọng đọc → kiểm tra lỗi chữ) rồi mở khung xem trước ngay bên cạnh. Ưng ý mới bấm xuất MP4.</p>
+        </div>
+
+        <!-- Right Column: 2 INDEPENDENT cards (1. Tiến trình & Hàng đợi, 2. Bản xem trước video) -->
+        <div class="right-col">
+          <!-- CARD A: Tiến trình & Hàng đợi -->
+          <div id="jobsCard" class="card jobs-card">
+            <div class="card-head">
+              <div>
+                <h2>Tiến trình &amp; Hàng đợi</h2>
+                <p class="muted" id="jobsSubtitle">Tự động khôi phục khi F5 · dừng được bất cứ lúc nào.</p>
+              </div>
+              <button id="btnClearFinished" class="link-btn hidden" type="button">Ẩn tác vụ đã xong</button>
+            </div>
+            <div id="jobsEmpty" class="jobs-empty">Hiện chưa có tiến trình nào đang chạy.</div>
+            <div id="jobsList" class="jobs-list"></div>
+          </div>
+
+          <!-- CARD B: Bản xem trước video -->
+          <div class="card stage-card">
+            <div class="card-head">
+              <div>
+                <h2 id="previewTitle">Bản xem trước video</h2>
+                <div class="stage-meta" id="previewMeta"></div>
+                <div class="preview-stats hidden" id="previewStats"></div>
+              </div>
+              <button id="btnClosePreview" class="btn btn-sm btn-cream hidden" type="button" title="Đóng video đang mở">✕ Đóng video</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="previewEmpty" class="empty-stage">
+              <div class="empty-illu">🎬</div>
+              <h3>Chưa có video đang mở</h3>
+              <p>Khi tiến trình tạo xong, hoặc khi bạn chọn một video ở tab <strong>Thư viện dự án</strong>, khung xem trước sẽ mở tại đây.</p>
+            </div>
+
+            <!-- Active Preview Panel -->
+            <div id="previewActive" class="hidden">
+              <div class="preview-switcher">
+                <button id="btnModeHtml" class="mini-tab active" type="button">Bản xem trước HTML</button>
+                <button id="btnModeMp4" class="mini-tab hidden" type="button">Video MP4 đã xuất</button>
+                <div class="spacer"></div>
+                <button id="btnReloadPreview" class="btn btn-sm btn-cream" type="button" title="Tải lại từ đầu">↻ Phát lại</button>
+                <a id="btnOpenNewTab" class="btn btn-sm btn-cream" href="#" target="_blank" rel="noopener">↗ Mở toàn màn</a>
+              </div>
+
+              <div id="frameShell" class="frame-shell ratio-9-16">
+                <iframe id="previewIframe" title="Xem trước video HTML"></iframe>
+                <video id="previewVideo" class="hidden" controls playsinline></video>
+              </div>
+
+              <!-- External HTML Player Bar (BELOW frame -> zero overlap, synced with mix.wav audio!) -->
+              <div id="htmlPlayerBar" class="player-bar">
+                <button id="btnPlayPause" class="btn btn-sm btn-primary" type="button">▶ Phát</button>
+                <input id="playerScrub" class="player-scrub" type="range" min="0" max="15" step="0.05" value="0" aria-label="Tua thời gian video" />
+                <span id="playerTime" class="player-time">0:00.0 / 0:15.0</span>
+                <button id="btnMute" class="btn btn-sm btn-cream" type="button" title="Bật/tắt âm thanh">🔊</button>
+              </div>
+              <audio id="previewAudio" preload="auto" class="hidden"></audio>
+
+              <!-- Export & Download Bar -->
+              <div class="export-bar">
+                <div class="export-group">
+                  <select id="inQuality" class="select-sm" title="Chất lượng xuất MP4">
+                    <option value="1080p">Đẹp chuẩn (1080p · 30fps)</option>
+                    <option value="720p">Nhanh gọn (720p · 24fps)</option>
+                  </select>
+                  <button id="btnRenderMp4" class="btn btn-teal" type="button">⬇ Xuất video MP4</button>
+                </div>
+                <div class="download-group" id="downloadLinks">
+                  <a id="dlMp4" class="btn btn-primary btn-sm hidden" href="#">Tải MP4</a>
+                  <a id="dlSrt" class="btn btn-cream btn-sm hidden" href="#">Tải SRT</a>
+                  <a id="dlPoster" class="btn btn-cream btn-sm hidden" href="#">Tải ảnh bìa</a>
+                </div>
+              </div>
+
+              <!-- Quick Edit by Prompt -->
+              <div class="edit-box">
+                <div class="edit-head">
+                  <strong>Sửa nhanh video này bằng câu lệnh</strong>
+                  <div class="version-wrap hidden" id="versionWrap">
+                    <select id="inVersion" class="select-sm"></select>
+                    <button id="btnRestoreVer" class="btn btn-sm btn-cream" type="button">↶ Quay lại bản này</button>
+                  </div>
+                </div>
+                <div class="edit-row">
+                  <input id="inEditPrompt" type="text" placeholder="Ví dụ: Đổi sang buổi chiều có mưa, cho chữ tiêu đề to hơn, hoặc sửa câu 2 thành..." />
+                  <button id="btnApplyEdit" class="btn btn-gold" type="button">Sửa ngay</button>
+                </div>
+                <div class="quick-prompts">
+                  <button class="q-chip" data-q="Đổi bối cảnh sang buổi chiều hoàng hôn ấm áp" type="button">+ Hoàng hôn</button>
+                  <button class="q-chip" data-q="Đổi sang buổi tối ấm cúng có đèn sáng" type="button">+ Buổi tối</button>
+                  <button class="q-chip" data-q="Thêm hiệu ứng trời mưa nhẹ" type="button">+ Thêm mưa</button>
+                  <button class="q-chip" data-q="Cho chữ trên màn hình và bong bóng thoại to rõ hơn một chút" type="button">+ Chữ to hơn</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROJECT LIBRARY -->
+    <section id="tab-library" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Thư viện dự án cũ</h2>
+            <p class="muted">Xem lại, tải xuống, sửa tiếp bằng prompt hoặc xoá dự án không dùng nữa.</p>
+          </div>
+          <div class="lib-controls">
+            <input id="libSearch" type="search" placeholder="Tìm theo tên video..." />
+            <button id="btnRefreshLib" class="btn btn-cream" type="button">↻ Làm mới</button>
+          </div>
+        </div>
+        <div id="libraryGrid" class="library-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ITEM CATALOG -->
+    <section id="tab-items" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="itemsHeading">Kho hình vẽ sẵn (Giấy Cắt · Dạy Học)</h2>
+            <p class="muted">Xem trước nhân vật, hành động, biểu cảm và bối cảnh có thể nhắc trong kịch bản.</p>
+          </div>
+          <a id="itemsOpenLink" class="btn btn-cream" href="/styles/giay-cat-day-hoc/items/xem-item.html" target="_blank" rel="noopener">↗ Mở riêng</a>
+        </div>
+        <iframe class="items-frame" src="/styles/giay-cat-day-hoc/items/xem-item.html" title="Kho hình vẽ sẵn"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <!-- Share Wi-Fi Modal -->
+  <div id="modalShare" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="shareTitle">Chia sẻ qua mạng Wi-Fi</h3>
+        <button class="close-btn" data-close="modalShare" type="button">✕</button>
+      </div>
+      <p class="muted">Gửi link này cho điện thoại hoặc máy tính khác đang kết nối <strong>cùng Wi-Fi</strong> để mở và tạo video chung.</p>
+      <div id="lanUrlList" class="lan-list"></div>
+      <p class="hint">Mẹo: nếu thiết bị khác không mở được, hãy cho phép cổng <strong id="lanPortHint">4321</strong> trong Windows Defender Firewall (mạng Private).</p>
+    </div>
+  </div>
+
+  <!-- Safe 2-level Delete Modal -->
+  <div id="modalDelete" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="delTitle">Xoá dự án</h3>
+        <button class="close-btn" data-close="modalDelete" type="button">✕</button>
+      </div>
+      <p>Bạn muốn xoá dự án <strong id="delProjectName"></strong> theo mức nào?</p>
+      <label class="radio-card">
+        <input type="radio" name="delScope" value="out" checked />
+        <div>
+          <strong>Chỉ xoá file video đã xuất (out/)</strong>
+          <small>Nhẹ dung lượng, vẫn giữ bản nháp HTML &amp; giọng đọc để sửa hoặc xuất lại sau.</small>
+        </div>
+      </label>
+      <label class="radio-card danger">
+        <input type="radio" name="delScope" value="all" />
+        <div>
+          <strong>Xoá hoàn toàn cả project</strong>
+          <small>Xoá vĩnh viễn mã nguồn HTML, giọng đọc, bản sao lưu và file MP4 (không khôi phục được).</small>
+        </div>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-cream" data-close="modalDelete" type="button">Huỷ</button>
+        <button id="btnConfirmDelete" class="btn btn-danger" type="button">Xác nhận xoá</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

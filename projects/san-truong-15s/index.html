@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giờ ra chơi trên sân trường (15s dọc)</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script src="/styles/giay-cat-day-hoc/items/item.js"></script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { lerp, smoothstep, createRng } from "/core/runtime/motion.js";
+
+// Cue timestamps synced EXACTLY to generated edge-tts voice.wav durations!
+const CUES = [
+  { speaker: "nam", start: 0.45,  end: 2.633, bubble: "Này, giờ ra chơi hôm nay\ntrời mát ghê!", caption: "Này, giờ ra chơi hôm nay trời mát ghê!" },
+  { speaker: "nu",  start: 3.053, end: 5.678, bubble: "Ừ, ra ghế đá dưới\ntán cây ôn bài đi!", caption: "Ừ, ra ghế đá dưới tán cây ôn bài đi!" },
+  { speaker: "nam", start: 6.098, end: 9.718, bubble: "Khoan đã! Mình có mang\ntáo nè, chia đôi nhé!", caption: "Khoan đã! Mình có mang táo nè, chia đôi nhé!" },
+  { speaker: "nu",  start: 10.098, end: 13.236, bubble: "Tuyệt quá! Vừa học\nvừa ăn là nhất luôn!", caption: "Tuyệt quá! Vừa học vừa ăn là nhất luôn!" },
+];
+
+const DUR = 15.0;
+
+const stage = new ExplainerStage({
+  id: "san-truong-15s",
+  title: "Giờ ra chơi trên sân trường",
+  duration: DUR,
+  fps: 30,
+  bg: "#A4B8B0",
+  events: [
+    { t: 0.40, sfx: "whoosh", gain: 0.45 },
+    { t: 3.05, sfx: "pop", gain: 0.50 },
+    { t: 6.05, sfx: "chime", gain: 0.60 },
+    { t: 6.75, sfx: "pop", gain: 0.50 },
+    { t: 10.08, sfx: "chime", gain: 0.72 },
+  ],
+});
+
+const I = window.Items;
+const K = I.kit;
+const INK = K.INK;
+const PAL = K.PAL;
+
+// Draw drifting cutout paper leaves deterministically
+function drawFallingLeaves(c, t, W, H) {
+  const r = createRng(521);
+  const cols = ["#8FA364", "#D7B458", "#C87051", "#A8B872"];
+  for (let i = 0; i < 9; i++) {
+    const baseX = r() * (W + 180) - 90;
+    const speedY = 26 + r() * 24;
+    const drift = 42 + r() * 34;
+    const ph = r() * 6.28;
+    const x = ((baseX + t * drift * 0.55 + Math.sin(t * 1.4 + ph) * 28) % (W + 140)) - 70;
+    const y = ((r() * H + t * speedY) % (H + 80)) - 40;
+    const rot = Math.sin(t * 2.1 + ph) * 0.9 + t * 0.35;
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    K.shape("M-12 0Q0 -9 14 0Q0 9 -12 0Z", cols[i % cols.length], "rgba(62,82,54,0.45)", 1.1);
+    c.restore();
+  }
+}
+
+// Native 9:16 editorial paper-cut schoolyard (1080 × 1920 coordinate space)
+function drawVerticalSchoolyard(c, t, W, H, scrollX) {
+  // 1. Soft watercolor sky wash (ZERO harsh outlines!)
+  K.washBackdrop(0, 0, W, 1180, "#9FB6B0", "#DCE3CC", 0.52);
+
+  // Subtle glowing warm sun + delicate halo ring
+  K.oval(860, 290, 96, 96, "rgba(250,214,126,0.22)", null, 0);
+  K.oval(860, 290, 68, 68, "rgba(248,208,118,0.92)", null, 0);
+
+  // Soft uninked drifting clouds + curly breeze ribbons (TED-Ed demo craft!)
+  K.drawSoftCloud(((240 - t * 14) % 1360 + 1360) % 1360 - 140, 260, 1.15, "#FFFBE8");
+  K.drawSoftCloud(((740 - t * 9) % 1360 + 1360) % 1360 - 140, 415, 0.85, "rgba(255,251,232,0.88)");
+  K.drawSoftCloud(((50 - t * 11) % 1360 + 1360) % 1360 - 140, 560, 0.65, "rgba(255,251,232,0.78)");
+  K.drawBreeze(330 + Math.sin(t * 0.9) * 18, 495, 1.15, "rgba(255,248,222,0.78)");
+  K.drawBreeze(820 - Math.sin(t * 0.7) * 16, 630, 0.95, "rgba(255,248,222,0.68)");
+
+  // 2. Soft uninked distant hill wash behind school
+  const hillShift = -scrollX * 0.14;
+  c.save();
+  c.translate(hillShift, 0);
+  K.shape("M-260 980Q80 830 440 940Q800 800 1320 960L1320 1280L-260 1280Z", "#AAB586", null, 0);
+  c.restore();
+
+  // 3. School building (soft cream + terracotta tile roof + delicate wood windows)
+  const bldShift = -scrollX * 0.34;
+  c.save();
+  c.translate(bldShift, 0);
+  // Left wing & main roof
+  K.roundRect(120, 860, 840, 290, 4, "#F6EBCE", INK.cream, 2.2);
+  K.poly([[78, 860], [540, 710], [1002, 860]], "#C65F46", INK.terra, 2.4);
+  for (let rx = 180; rx <= 900; rx += 80) {
+    K.strokeLine(rx, 856, lerp(rx, 540, 0.48), 782, "rgba(120,62,53,0.22)", 1.6);
+  }
+  // Nameplate
+  K.roundRect(350, 882, 380, 56, 8, PAL.navy, PAL.gold, 2.0);
+  K.drawText("TRƯỜNG TIỂU HỌC", 540, 911, { size: 22, weight: 800, font: K.FONT_SANS, color: PAL.gold });
+  // Arch doorway
+  K.roundRect(464, 996, 152, 154, 12, "#8B5E42", INK.wood, 2.0);
+  K.drawWoodGrain(472, 1004, 136, 138, "rgba(56,40,43,0.26)", 61, 6, true);
+  // Windows
+  for (const wx of [196, 318, 690, 812]) {
+    K.roundRect(wx, 976, 82, 98, 4, "#B8D6DB", INK.wood, 1.8);
+    K.strokeLine(wx + 41, 976, wx + 41, 1074, INK.wood, 1.4);
+    K.strokeLine(wx, 1025, wx + 82, 1025, INK.wood, 1.3);
+  }
+  // Flagpole waving gently in breeze
+  K.strokeLine(196, 610, 196, 1175, "#9A968D", 7.5);
+  K.oval(196, 608, 9, 9, PAL.gold, INK.wood, 1.5);
+  const wave = Math.sin(t * 4.2) * 8;
+  K.shape(`M200 622Q272 ${622 + wave} 340 ${628 + wave}L340 ${712 + wave}Q272 ${704 + wave} 200 712Z`, "#C94E3E", INK.terra, 1.8);
+  I.ngoiSao(270, 667 + wave * 0.45, { s: 0.62, mau: PAL.gold });
+  c.restore();
+
+  // 4. Midground lush courtyard ground + soft paved walkway
+  K.washBackdrop(0, 1135, W, 785, "#A5AF77", "#8D9B60", 0.34);
+  // Distant fence posts for subtle depth
+  const fShift = -scrollX * 0.48;
+  c.save();
+  c.translate(fShift, 0);
+  K.roundRect(-220, 1126, 1520, 12, 2, "#875B43", INK.wood, 1.4);
+  for (let fx = -160; fx <= 1260; fx += 96) {
+    K.roundRect(fx, 1106, 14, 52, 2, "#754C36", INK.wood, 1.3);
+  }
+  c.restore();
+
+  // Sunlit stone walkway where students stroll
+  K.washBackdrop(0, 1295, W, 310, "#E7D9B4", "#D8C69B", 0.28);
+  K.strokeLine(0, 1295, W, 1295, "rgba(120,96,66,0.28)", 2.2);
+  K.strokeLine(0, 1605, W, 1605, "rgba(92,109,69,0.30)", 2.2);
+  // Subtle paving seam joints sliding smoothly during walk
+  const tileShift = ((-scrollX * 0.9) % 150 + 150) % 150;
+  for (let tx = -150 + tileShift; tx < W + 150; tx += 150) {
+    K.strokeLine(tx, 1295, tx - 36, 1605, "rgba(120,96,66,0.16)", 1.5);
+  }
+
+  // 5. Foreground left tree edge + Right-hand SHADE TREE & STONE BENCH (visual parity for dialogue!)
+  const fgShift = -scrollX * 0.85;
+  c.save();
+  c.translate(fgShift, 0);
+  // Far-left tree framing start of walk
+  K.oval(75, 1300, 92, 16, "rgba(56,40,43,0.12)", null, 0);
+  K.shape("M48 1300Q62 1100 50 900L96 900Q88 1100 108 1300Z", "#75513E", INK.wood, 2.0);
+  K.drawWoodGrain(56, 920, 38, 360, "rgba(56,40,43,0.26)", 19, 3, true);
+  K.drawScallopedCrown(70, 825, 165, 118, "#829858", "#425834", 31);
+  K.drawScallopedCrown(185, 875, 108, 76, "#91A567", "#4D6438", 47);
+
+  // Target right-side big shade tree + cozy stone bench
+  const bx = 945;
+  K.oval(bx + 10, 1315, 165, 22, "rgba(56,40,43,0.15)", null, 0);
+  K.shape(`M${bx - 28} 1310Q${bx - 16} 1080 ${bx - 22} 860L${bx + 24} 860Q${bx + 18} 1080 ${bx + 36} 1310Z`, "#75513E", INK.wood, 2.2);
+  K.drawWoodGrain(bx - 18, 880, 42, 410, "rgba(56,40,43,0.28)", 73, 4, true);
+  // Swaying scalloped canopy overhead
+  const sway = Math.sin(t * 1.4) * 5;
+  K.drawScallopedCrown(bx - 40 + sway, 780, 215, 138, "#7B9250", "#3D5231", 81);
+  K.drawScallopedCrown(bx + 70 + sway * 0.7, 840, 145, 98, "#8FA364", "#4A6136", 97);
+  // Red apple peeking on the tree? Subtle charm!
+  I.tao(bx - 120 + sway, 828, { s: 0.42 });
+  I.tao(bx + 42 + sway, 800, { s: 0.38 });
+
+  // Stone bench underneath shade tree (`ghế đá`)
+  K.oval(bx - 88, 1352, 128, 16, "rgba(56,40,43,0.14)", null, 0);
+  K.roundRect(bx - 178, 1282, 22, 68, 4, "#A7A298", INK.soft, 1.8);
+  K.roundRect(bx - 26, 1282, 22, 68, 4, "#A7A298", INK.soft, 1.8);
+  K.roundRect(bx - 196, 1258, 212, 28, 6, "#DED9CE", INK.soft, 2.0);
+  K.roundRect(bx - 196, 1206, 212, 24, 6, "#CFCAC0", INK.soft, 1.8);
+  K.strokeLine(bx - 172, 1230, bx - 172, 1258, "#9E998F", 6);
+  K.strokeLine(bx - 18, 1230, bx - 18, 1258, "#9E998F", 6);
+  c.restore();
+
+  // 6. Soft uninked meadow tufts & wildflowers on foreground grass (zero harsh borders!)
+  const rr = createRng(808);
+  for (let i = 0; i < 24; i++) {
+    const gx = ((rr() * 1400 - scrollX * 0.95) % 1340 + 1340) % 1340 - 130;
+    const gy = 1635 + rr() * 240;
+    K.shape(`M${gx - 7} ${gy}L${gx - 2} ${gy - 14}M${gx} ${gy}L${gx + 3} ${gy - 18}M${gx + 7} ${gy}L${gx + 13} ${gy - 12}`, null, "rgba(62,82,54,0.42)", 1.9);
+    if (i % 4 === 0) {
+      I.hoa(gx + 14, gy - 8, { s: 0.28, cuong: false, mau: i % 8 === 0 ? "#F6CBC0" : "#FFF5D8" });
+    }
+  }
+  // Soft warm diagonal sunbeam shafts across upper-right canopy
+  K.poly([[720, 0], [1080, 0], [1080, 1480], [260, 1480]], "rgba(255,249,224,0.09)", null, 0);
+}
+
+stage.start((t, st) => {
+  const c = st.ctx;
+  const W = st.W; // 1080
+  const H = st.H; // 1920
+
+  // Smooth continuous camera pan during Beat 1 stroll, then gentle breathing push-in
+  const walkU = smoothstep(0.0, 3.00, t);
+  const scrollX = lerp(0, 210, walkU);
+  let zoom = 1.0;
+  let camY = 0;
+  if (t < 3.0) {
+    zoom = lerp(1.0, 1.03, smoothstep(0, 3.0, t));
+  } else if (t < 6.0) {
+    zoom = lerp(1.03, 1.06, smoothstep(3.0, 6.0, t));
+    camY = lerp(0, -18, smoothstep(3.0, 4.4, t));
+  } else if (t < 10.0) {
+    zoom = lerp(1.06, 1.08, smoothstep(6.0, 10.0, t));
+    camY = -18;
+  } else {
+    zoom = lerp(1.08, 1.03, smoothstep(10.0, 15.0, t));
+    camY = lerp(-18, 0, smoothstep(10.0, 11.8, t));
+  }
+
+  // Active cue (keep closing bubble subtly until 13.65s)
+  const activeCue = CUES.find((q) => t >= q.start && t <= q.end + 0.30) || null;
+  const talkingNam = !!(activeCue && activeCue.speaker === "nam" && t <= activeCue.end);
+  const talkingNu = !!(activeCue && activeCue.speaker === "nu" && t <= activeCue.end);
+
+  c.fillStyle = PAL.sage;
+  c.fillRect(0, 0, W, H);
+
+  st.useCamera({ x: 0, y: camY, zoom }, () => {
+    I.begin(c, t);
+    drawVerticalSchoolyard(c, t, W, H, scrollX);
+
+    // Gentle drifting courtyard leaves behind characters & bubbles so text/faces stay 100% crisp!
+    drawFallingLeaves(c, t, W, H);
+
+    // Character staging (anchored cleanly on walkway y = 1520 -> feet grounded!)
+    const walkPhase = t < 2.95;
+    const baseY = 1518;
+    const namX = walkPhase ? lerp(255, 365, walkU) : 365;
+    const nuX  = walkPhase ? lerp(555, 705, walkU) : 705;
+
+    let namAction = "di", namExpr = "vui", namView = "ngang", namCam = null;
+    let nuAction = "di", nuExpr = "vui", nuView = "ngang", nuFlip = false;
+
+    if (t >= 2.95 && t < 5.95) {
+      namAction = "dung"; namExpr = "binhThuong"; namView = "cheo";
+      nuAction = "chiTay"; nuExpr = "vui"; nuView = "cheo"; nuFlip = true;
+    } else if (t >= 5.95 && t < 9.95) {
+      namAction = "camDo"; namExpr = "tuHao"; namView = "cheo"; namCam = "tao";
+      nuAction = "dung"; nuExpr = "ngacNhien"; nuView = "cheo"; nuFlip = true;
+    } else if (t >= 9.95) {
+      namAction = "reoMung"; namExpr = "vui"; namView = "thang"; namCam = "tao";
+      nuAction = "vayTay"; nuExpr = "tuHao"; nuView = "thang"; nuFlip = false;
+    }
+
+    // Draw students larger & vivid so they are the unmistakable heroes of 9:16!
+    I.banNam(namX, baseY, {
+      s: 2.38,
+      huong: namView,
+      hanhDong: namAction,
+      bieuCam: namExpr,
+      noi: talkingNam,
+      capSach: true,
+      cam: namCam,
+    });
+    I.banNu(nuX, baseY, {
+      s: 2.38,
+      huong: nuView,
+      flip: nuFlip,
+      hanhDong: nuAction,
+      bieuCam: nuExpr,
+      noi: talkingNu,
+      capSach: true,
+    });
+
+    // Idea bulb pops cleanly when he remembers the apple!
+    if (t >= 5.95 && t < 7.8) {
+      const bulbAlpha = smoothstep(5.95, 6.25, t) * (1 - smoothstep(7.3, 7.8, t));
+      I.bongDen(namX + 55, 945, { s: 0.92, sang: true, alpha: bulbAlpha });
+    }
+
+    // Crisp sparkle star floating cleanly BESIDE the apple (never covering the fruit!)
+    if (t >= 6.1 && t < 10.0) {
+      I.ngoiSao(namX + 168, 1126, { s: 0.34, lapLanh: true, mau: PAL.gold });
+    }
+
+    // No speech bubbles — clean open sky & schoolyard framing (subtitles sit cleanly below!)
+
+    // Gentle confetti bursts cleanly above roof & right of flagpole (flag stays 100% clear!)
+    if (t >= 10.0) {
+      const cp = Math.min(1, (t - 10.0) / 3.4);
+      I.phaoGiay(440, 480, { s: 1.55, tienDo: cp, seed: 301 });
+      I.phaoGiay(880, 520, { s: 1.55, tienDo: cp, seed: 402 });
+    }
+  });
+
+  // Stationary paper texture OUTSIDE camera zoom/pan!
+  K.applyPaperGrain(c, W, H, 0.36, 0.14);
+
+  // Subtle top title chip registered for readcheck (safe inside vertical margins!)
+  st.drawChip("GIỜ RA CHƠI · SÂN TRƯỜNG", W / 2 - 220, 118, {
+    size: 26,
+    weight: 800,
+    bg: "#FFF8E6",
+    border: "#6B574E",
+    color: PAL.navy,
+    dotColor: "#C55551",
+  });
+
+    // Clean Vietnamese subtitle bar (NO speech bubble clutter! Dynamic height + zero pill overlap!)
+    if (activeCue) {
+      const label = activeCue.speaker === "nam" ? "Bạn nam" : "Bạn nữ";
+      const accent = activeCue.speaker === "nam" ? "#3C678F" : "#C55551";
+      const lines = K.wrapTextLines(activeCue.caption, W - 208, { size: 33, weight: 800, font: K.FONT_SANS });
+      const lh = 44;
+      const boxW = W - 128;
+      const boxX = 64;
+      const boxH = 88 + lines.length * lh;
+      const boxBottom = H - 88;
+      const boxY = boxBottom - boxH;
+
+      c.save();
+      K.roundRect(boxX + 4, boxY + 6, boxW, boxH, 22, "rgba(56,40,43,0.12)", null, 0);
+      K.roundRect(boxX, boxY, boxW, boxH, 22, "#FFF8E6", "#6B574E", 2.2);
+      K.roundRect(boxX + 26, boxY + 18, 146, 38, 12, accent, null, 0);
+      K.drawText(label, boxX + 99, boxY + 37, { size: 21, weight: 800, font: K.FONT_SANS, color: PAL.milk });
+      c.restore();
+
+      const textStartY = boxY + 76 + lh * 0.42;
+      lines.forEach((ln, i) => {
+        st.drawText(ln, W / 2, textStartY + i * lh, {
+          size: 33, weight: 800, font: K.FONT_SANS, color: PAL.ink, align: "center",
+        });
+      });
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+node_modules
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+out
+out/
+renders/
+tmp/
+*.tmp.*
+.env
+
+# Generated project artifacts & audio
+projects/*
+!projects/bon-gio-tao-v2/
+!projects/san-truong-15s/
+projects/**/*.wav
+projects/**/*.mp3
+projects/**/tts_clips/
+projects/**/versions/

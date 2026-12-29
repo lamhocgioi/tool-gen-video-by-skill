@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xem Item — giay-cat-day-hoc</title>
+<style>
+  :root {
+    --ink: #38282B;
+    --paper: #F7ECD0;
+    --cream: #FFF5D8;
+    --sage: #A5AF9D;
+    --terra: #D76343;
+    --teal: #5FB7A5;
+    --gold: #F3AF45;
+    --navy: #272849;
+    --red: #D44738;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    padding: 18px 24px 48px;
+    max-width: 1440px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  }
+  body.sheet-mode {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #F2E2BA;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid var(--ink);
+    margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-family: Cambria, "Palatino Linotype", "Times New Roman", serif;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="search"], select, input[type="text"] {
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--ink);
+    padding: 6px 10px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  input[type="search"] {
+    min-width: 250px;
+  }
+  button {
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--gold);
+    color: var(--ink);
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.secondary { background: var(--cream); }
+  button.active { background: var(--teal); color: var(--cream); }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .panel {
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 18px;
+  }
+  .tester-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+    align-items: start;
+  }
+  .tester-layout > div {
+    min-width: 0;
+  }
+  @media (max-width: 980px) {
+    .tester-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: #F2E2BA;
+  }
+  #previewCanvas {
+    width: 100%;
+    max-width: min(100%, 1060px);
+    max-height: calc(100vh - 250px);
+    margin: 0 auto;
+  }
+  .panel > canvas:not(#previewCanvas) {
+    width: 100%;
+    max-width: min(100%, 1200px);
+    max-height: calc(100vh - 190px);
+    margin: 0 auto;
+  }
+  .card canvas {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 360 / 202;
+  }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .ctrl-row label {
+    font-weight: 700;
+    min-width: 82px;
+  }
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .chip {
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.on {
+    background: var(--terra);
+    color: var(--cream);
+  }
+  pre.code {
+    background: var(--navy);
+    color: var(--cream);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    overflow-x: auto;
+    margin: 8px 0 0;
+    border: 2px solid var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .group-title {
+    margin: 18px 0 10px;
+    font-family: Cambria, "Palatino Linotype", "Times New Roman", serif;
+    font-size: 20px;
+    border-left: 5px solid var(--terra);
+    padding-left: 10px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 11px;
+    background: var(--sage);
+    color: var(--ink);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+  }
+  .meta {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .meta strong { color: var(--navy); }
+  .sheet-mode header, .sheet-mode .tabs, .sheet-mode #normalContent { display: none; }
+  .sheet-mode { padding: 0; background: #F2E2BA; }
+  #sheetWrap { display: none; }
+  .sheet-mode #sheetWrap { display: block; }
+  #sheetCanvas { border: none; border-radius: 0; width: 1200px; height: 675px; max-width: none; max-height: none; aspect-ratio: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Thư viện Item — giay-cat-day-hoc</h1>
+    <div class="sub">Đợt 1–5+: 126 item (A–F, 14 bối cảnh) + 5 mẫu cảnh khởi động Scenes.js (G) · Khung 1200×675 (16:9)</div>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="searchInput" placeholder="Tìm theo tên, nhóm, tham số...">
+    <button id="playBtn" class="secondary">⏸ Dừng</button>
+    <button id="btnCopyMissing" class="secondary">Thử item thiếu</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabBar">
+  <button class="active" data-tab="catalog">Danh mục &amp; Thử nhanh</button>
+  <button data-tab="chars">Bảng Nhóm A (8 nhân vật)</button>
+  <button data-tab="groupb">Bảng Nhóm B (18 tương tác)</button>
+  <button data-tab="groupc1">Bảng Nhóm C · 3a (Toán đếm)</button>
+  <button data-tab="groupc2">Bảng Nhóm C · 3b (Hình &amp; Đo)</button>
+  <button data-tab="groupc3">Bảng Nhóm C · 3c (Phân số &amp; Biểu đồ)</button>
+  <button data-tab="groupd1">Bảng Nhóm D · 4a (Công nghệ)</button>
+  <button data-tab="groupd2">Bảng Nhóm D · 4b (Điện &amp; Cơ khí)</button>
+  <button data-tab="groupd3">Bảng Nhóm D · 4c (Năng lượng &amp; Giao thông)</button>
+  <button data-tab="groupe1">Bảng Nhóm E · 4d (Tin học 1)</button>
+  <button data-tab="groupe2">Bảng Nhóm E · 4e (Tin học 2)</button>
+  <button data-tab="groupf">Bảng Nhóm F (14 bối cảnh)</button>
+  <button data-tab="groupg">Mẫu cảnh G (scenes.js)</button>
+  <button data-tab="huong">Bảng 3 hướng (0°/45°/90°)</button>
+  <button data-tab="actions">Bảng 15 hành động</button>
+  <button data-tab="expr">Bảng 8 biểu cảm</button>
+  <button data-tab="props">Bảng Đồ vật &amp; Bối cảnh</button>
+</div>
+
+<div id="normalContent">
+  <div id="tab-catalog">
+    <div class="panel">
+      <div class="tester-layout">
+        <div>
+          <canvas id="previewCanvas" width="1200" height="675"></canvas>
+          <pre class="code" id="sampleCode"></pre>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:16px;">Thử nhân vật Nhóm A</h3>
+          <div class="ctrl-row">
+            <label>Nhân vật</label>
+            <select id="optChar">
+              <option value="banNam">banNam</option>
+              <option value="banNu">banNu</option>
+              <option value="coGiao">coGiao</option>
+              <option value="thayGiao">thayGiao</option>
+              <option value="trauCon">trauCon</option>
+              <option value="roBot">roBot</option>
+              <option value="cho">cho</option>
+              <option value="meo">meo</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <label>Thời gian t</label>
+            <input type="range" id="tSlider" min="0" max="6" step="0.05" value="0.4" style="flex:1">
+            <span id="tVal" style="width:40px;text-align:right;font-weight:700">0.40s</span>
+          </div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Hành động (15)</div>
+          <div class="chip-group" id="actionChips"></div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Hướng cơ thể (<code>huong</code>)</div>
+          <div class="chip-group" id="huongChips"></div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Biểu cảm (8)</div>
+          <div class="chip-group" id="exprChips"></div>
+          <div class="ctrl-row">
+            <label><input type="checkbox" id="optNoi"> Đang nói</label>
+            <label><input type="checkbox" id="optKinh"> Kính</label>
+            <label><input type="checkbox" id="optCap"> Cặp sách</label>
+            <label><input type="checkbox" id="optFlip"> Lật</label>
+          </div>
+          <div class="ctrl-row">
+            <label>Đồ cầm</label>
+            <select id="optCam">
+              <option value="">(không)</option>
+              <option value="tao">tao</option>
+              <option value="sach">sach</option>
+              <option value="but">but</option>
+              <option value="cup">cup</option>
+            </select>
+          </div>
+          <hr style="border:none;border-top:1.5px solid var(--ink);margin:10px 0;">
+          <h3 style="margin:0 0 8px;font-size:15px;">Thử đồng hồ / táo / bối cảnh</h3>
+          <div class="ctrl-row">
+            <label>Giờ : Phút</label>
+            <input type="number" id="optGio" min="0" max="23" value="8" style="width:62px">
+            <input type="number" id="optPhut" min="0" max="59" value="15" style="width:62px">
+            <select id="optMatSo">
+              <option value="dayDu">Đủ số</option>
+              <option value="true">12-3-6-9</option>
+              <option value="false">Không số</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <label>Táo</label>
+            <label><input type="checkbox" id="optGachBot"> Gạch bớt</label>
+            <select id="optMauTao">
+              <option value="#D44738">Đỏ</option>
+              <option value="#8EA16A">Xanh lá</option>
+              <option value="#F3AF45">Vàng</option>
+            </select>
+          </div>
+          <div class="ctrl-row">
+            <label>Lớp học</label>
+            <select id="optThoiGian">
+              <option value="ngay">Ngày</option>
+              <option value="hoangHon">Hoàng hôn</option>
+              <option value="toi">Tối</option>
+            </select>
+            <label><input type="checkbox" id="optMua"> Mưa</label>
+          </div>
+          <button id="copyCodeBtn" style="width:100%;">Sao chép lệnh gọi mẫu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="catalogGroups"></div>
+  </div>
+
+  <div id="tab-chars" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasChars" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupb" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupB" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupc1" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupC1" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupc2" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupC2" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupc3" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupC3" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupd1" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupD1" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupd2" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupD2" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupd3" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupD3" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupe1" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupE1" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupe2" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupE2" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupf" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasGroupF" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-groupg" style="display:none;">
+    <div class="panel">
+      <div class="ctrl-row" style="margin-bottom:10px;">
+        <label>Mẫu cảnh</label>
+        <select id="optSceneName">
+          <option value="cauDo">cauDo (Câu đố)</option>
+          <option value="tinhHuong">tinhHuong (Tình huống)</option>
+          <option value="demNhanh">demNhanh (Đếm nhanh)</option>
+          <option value="dungSai">dungSai (Đúng / Sai)</option>
+          <option value="vanDong">vanDong (Vận động)</option>
+        </select>
+        <label>Thời điểm t</label>
+        <input type="range" id="sceneTSlider" min="0" max="12" step="0.1" value="5.0" style="width:220px">
+        <span id="sceneTVal" style="font-weight:700;">5.0s</span>
+      </div>
+      <canvas id="canvasGroupG" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-actions" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasActions" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-expr" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasExpr" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-huong" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasHuong" width="1200" height="675"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-props" style="display:none;">
+    <div class="panel">
+      <canvas id="canvasProps" width="1200" height="675"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="sheetWrap">
+  <canvas id="sheetCanvas" width="1200" height="675"></canvas>
+</div>
+
+<script src="./item.js"></script>
+<script src="./scenes.js"></script>
+<script>
+(function () {
+  "use strict";
+  const K = Items.kit;
+  const params = new URLSearchParams(location.search);
+  const viewMode = params.get("view") || "";
+  const fixedT = params.has("t") ? Number(params.get("t")) : null;
+
+  const state = {
+    charName: "banNam",
+    action: "vayTay",
+    expr: "vui",
+    huong: "auto",
+    noi: false,
+    kinh: false,
+    capSach: true,
+    flip: false,
+    cam: "",
+    gio: 8,
+    phut: 15,
+    matSo: "dayDu",
+    gachBot: false,
+    mauTao: "#D44738",
+    thoiGian: "ngay",
+    mua: false,
+    showMissing: false,
+    playing: fixedT === null,
+    t: fixedT !== null ? fixedT : 0.4,
+    activeTab: "catalog",
+  };
+
+  function drawActionsSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra 15 hành động — banNam (khung xương IK chung)", 600, 30, {
+      size: 24, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cols = 5, rows = 3;
+    const cellW = 1140 / cols;
+    const cellH = 595 / rows;
+    K.ACTIONS.forEach((act, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cx = 30 + col * cellW + cellW / 2;
+      const baseY = 62 + row * cellH + cellH - 28;
+      K.roundRect(30 + col * cellW + 6, 62 + row * cellH + 6, cellW - 12, cellH - 12, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      // Ground reference line
+      K.strokeLine(30 + col * cellW + 26, baseY, 30 + col * cellW + cellW - 26, baseY, K.PAL.sageDark, 1.5);
+      Items.banNam(cx, baseY, {
+        s: 0.56,
+        hanhDong: act,
+        bieuCam: act === "suyNghi" ? "thacMac" : act === "reoMung" ? "vui" : "binhThuong",
+        capSach: act === "di" || act === "chay",
+        cam: act === "camDo" ? "sach" : "",
+      });
+      K.drawText(act, cx, baseY + 15, {
+        size: 13, weight: 700, font: K.FONT_SANS, color: K.PAL.navy,
+      });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawExprSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra 8 biểu cảm + Đang nói + Kính + Cặp sách + Đồ cầm", 600, 32, {
+      size: 24, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    // Row 1 & 2: 8 expressions zoomed in (crop head/upper body)
+    const cols = 4, cellW = 285, cellH = 195;
+    K.EXPRESSIONS.forEach((ex, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x0 = 30 + col * cellW;
+      const y0 = 60 + row * cellH;
+      K.roundRect(x0 + 6, y0 + 6, cellW - 12, cellH - 12, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0 + 8, y0 + 8, cellW - 16, cellH - 40);
+      ctx.clip();
+      Items.banNam(x0 + cellW / 2, y0 + 285, {
+        s: 1.25,
+        hanhDong: "dung",
+        bieuCam: ex,
+        noi: i % 2 === 1,
+        kinh: i === 6,
+      });
+      ctx.restore();
+      K.drawText(`${ex}${i % 2 === 1 ? " (+nói)" : ""}${i === 6 ? " (+kính)" : ""}`, x0 + cellW / 2, y0 + cellH - 22, {
+        size: 13, weight: 700, font: K.FONT_SANS, color: K.PAL.navy,
+      });
+    });
+
+    // Row 3: Custom outfits, held props & missing item test
+    const demos = [
+      { label: "Đồ cầm: tao + cặp", opts: { s: 0.72, hanhDong: "camDo", cam: "tao", capSach: true, mauCap: K.PAL.terra } },
+      { label: "Đồ cầm: cup + tự hào", opts: { s: 0.72, hanhDong: "camDo", cam: "cup", bieuCam: "tuHao", mauAo: K.PAL.powder } },
+      { label: "Viết bảng: but + kính", opts: { s: 0.72, hanhDong: "vietBang", kinh: true, khanQuang: false, mauAo: K.PAL.gold } },
+      { label: "Lật (flip) + toc nganGon", opts: { s: 0.72, hanhDong: "vayTay", flip: true, toc: "nganGon", mauDa: K.PAL.skinWarm, bieuCam: "vui" } },
+    ];
+    demos.forEach((d, i) => {
+      const x0 = 30 + i * cellW;
+      const y0 = 456;
+      K.roundRect(x0 + 6, y0 + 6, cellW - 12, 198, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      Items.banNam(x0 + cellW / 2, y0 + 168, d.opts);
+      K.drawText(d.label, x0 + cellW / 2, y0 + 186, {
+        size: 12, weight: 700, font: K.FONT_SANS, color: K.PAL.navy,
+      });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawPropsSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra tao · dongHo (kim chính xác) · lopHoc · Item thiếu", 600, 30, {
+      size: 24, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+
+    // Top row: Apples + Missing item + Clocks
+    K.roundRect(24, 58, 430, 210, 10, K.PAL.cream, K.PAL.ink, 2.0);
+    K.drawText("tao (màu, gạch bớt, không lá)", 239, 80, { size: 15, weight: 700, color: K.PAL.navy });
+    Items.tao(95, 168, { s: 1.05 });
+    Items.tao(190, 168, { s: 1.05, gachBot: true });
+    Items.tao(285, 168, { s: 1.05, mau: K.PAL.oliveLight });
+    Items.tao(380, 168, { s: 1.05, mau: K.PAL.gold, la: false });
+    // Missing item demo
+    Items.khongTonTai(239, 238, { s: 0.72 });
+
+    // Clocks panel
+    K.roundRect(474, 58, 702, 210, 10, K.PAL.cream, K.PAL.ink, 2.0);
+    K.drawText("dongHo (kiểm tra góc kim giờ & kim phút chính xác)", 825, 80, { size: 15, weight: 700, color: K.PAL.navy });
+    const clocks = [
+      { x: 575, gio: 3, phut: 0, matSo: "dayDu", label: "3:00 (đủ số)" },
+      { x: 742, gio: 8, phut: 15, matSo: "dayDu", label: "8:15 (giờ nhích ¼)" },
+      { x: 909, gio: 10, phut: 30, matSo: true, label: "10:30 (giữa 10 & 11)" },
+      { x: 1076, gio: 6, phut: 45, giay: 10, matSo: false, label: "6:45:10 (không số)" },
+    ];
+    clocks.forEach((ck) => {
+      Items.dongHo(ck.x, 160, { s: 0.85, gio: ck.gio, phut: ck.phut, giay: ck.giay, matSo: ck.matSo });
+      K.drawText(ck.label, ck.x, 246, { size: 12, weight: 700, color: K.PAL.ink });
+    });
+
+    // Bottom row: 3 Classroom variants scaled down cleanly
+    const bgs = [
+      { x: 212, thoiGian: "ngay", mua: false, title: "5 − 2 = ?", label: "lopHoc: ngày (có bàn ghế)" },
+      { x: 600, thoiGian: "hoangHon", mua: true, title: "TRỜI MƯA CHIỀU", label: "lopHoc: hoàng hôn + mưa" },
+      { x: 988, thoiGian: "toi", mua: false, title: "BUỔI TỐI ẤM ÁP", label: "lopHoc: tối + đèn" },
+    ];
+    bgs.forEach((b) => {
+      K.roundRect(b.x - 190, 290, 380, 260, 10, K.PAL.cream, K.PAL.ink, 2.0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(b.x - 180, 302, 360, 202.5);
+      ctx.clip();
+      Items.lopHoc(b.x, 403.25, { s: 0.3, thoiGian: b.thoiGian, mua: b.mua, tieuDeBang: b.title });
+      ctx.restore();
+      K.roundRect(b.x - 180, 302, 360, 202.5, 0, null, K.PAL.ink, 1.8);
+      K.drawText(b.label, b.x, 526, { size: 13, weight: 700, color: K.PAL.navy });
+    });
+
+    // Bottom bar: Vietnamese font sanity check + zero-arg call check
+    K.roundRect(24, 570, 1152, 86, 10, K.PAL.cream, K.PAL.ink, 2.0);
+    K.drawText("Kiểm tra tiếng Việt (không dùng Georgia): Ấ Ắ Ẩ Ẫ Ậ · Ế Ề Ể Ễ Ệ · Ố Ồ Ổ Ỗ Ộ · Ớ Ờ Ở Ỡ Ợ · Ứ Ừ Ử Ữ Ự · Đ đ", 600, 600, {
+      size: 18, weight: 700, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    K.drawText("Năng suất gấp đôi · Đếm nhanh cùng lớp Một · Khởi động đầu tiết Toán, Công nghệ, Tin học!", 600, 632, {
+      size: 16, weight: 700, font: K.FONT_SANS, color: K.PAL.terraDark,
+    });
+
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawHuongSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra hướng cơ thể: thẳng (0°) · chéo (45°) · ngang (90°)", 600, 30, {
+      size: 24, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+
+    // Row 1: Same character rotated 0° / 45° / 90° / -90° + di/chay in true profile
+    const row1 = [
+      { label: "dung · thang (0°)", opts: { hanhDong: "dung", huong: "thang", capSach: true } },
+      { label: "dung · cheo (45°)", opts: { hanhDong: "dung", huong: "cheo", capSach: true } },
+      { label: "dung · ngang (90°)", opts: { hanhDong: "dung", huong: "ngang", capSach: true } },
+      { label: "dung · ngang + flip", opts: { hanhDong: "dung", huong: "ngang", flip: true, capSach: true } },
+      { label: "di · ngang (90°)", opts: { hanhDong: "di", huong: "ngang", capSach: true } },
+      { label: "chay · ngang (90°)", opts: { hanhDong: "chay", huong: "ngang", capSach: true } },
+    ];
+    const w1 = 1140 / row1.length;
+    row1.forEach((d, i) => {
+      const x0 = 30 + i * w1;
+      const y0 = 56;
+      K.roundRect(x0 + 5, y0 + 4, w1 - 10, 198, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      K.strokeLine(x0 + 22, y0 + 174, x0 + w1 - 22, y0 + 174, K.PAL.sageDark, 1.4);
+      Items.banNam(x0 + w1 / 2, y0 + 174, Object.assign({ s: 0.62, bieuCam: "binhThuong" }, d.opts));
+      K.drawText(d.label, x0 + w1 / 2, y0 + 190, { size: 12, weight: 700, color: K.PAL.navy });
+    });
+
+    // Row 2: Actions using auto natural orientation
+    const row2 = [
+      { label: "ngoi (auto→ngang)", opts: { hanhDong: "ngoi" } },
+      { label: "goPhim (auto→ngang)", opts: { hanhDong: "goPhim" } },
+      { label: "vietBang (auto→ngang)", opts: { hanhDong: "vietBang" } },
+      { label: "chiTay (auto→cheo)", opts: { hanhDong: "chiTay" } },
+      { label: "suyNghi (auto→cheo)", opts: { hanhDong: "suyNghi", bieuCam: "thacMac" } },
+      { label: "camDo: sách (cheo)", opts: { hanhDong: "camDo", cam: "sach" } },
+    ];
+    row2.forEach((d, i) => {
+      const x0 = 30 + i * w1;
+      const y0 = 266;
+      K.roundRect(x0 + 5, y0 + 4, w1 - 10, 198, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      K.strokeLine(x0 + 22, y0 + 174, x0 + w1 - 22, y0 + 174, K.PAL.sageDark, 1.4);
+      Items.banNam(x0 + w1 / 2, y0 + 174, Object.assign({ s: 0.62, bieuCam: "binhThuong" }, d.opts));
+      K.drawText(d.label, x0 + w1 / 2, y0 + 190, { size: 12, weight: 700, color: K.PAL.navy });
+    });
+
+    // Row 3: All 8 expressions zoomed in true side profile (90°)
+    const w3 = 1140 / 8;
+    K.EXPRESSIONS.forEach((ex, i) => {
+      const x0 = 30 + i * w3;
+      const y0 = 476;
+      K.roundRect(x0 + 4, y0 + 4, w3 - 8, 178, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0 + 6, y0 + 6, w3 - 12, 142);
+      ctx.clip();
+      Items.banNam(x0 + w3 / 2 - 4, y0 + 292, {
+        s: 1.25,
+        hanhDong: "dung",
+        huong: "ngang",
+        bieuCam: ex,
+        noi: i % 2 === 1,
+        kinh: i === 6,
+      });
+      ctx.restore();
+      K.drawText(ex + (i === 6 ? " +kính" : i % 2 === 1 ? " +nói" : ""), x0 + w3 / 2, y0 + 165, {
+        size: 11, weight: 700, color: K.PAL.navy,
+      });
+    });
+
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawCharsSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm A — 8 nhân vật (thẳng, ngang, hành động, tỉ lệ người lớn/học sinh)", 600, 28, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const list = [
+      { name: "banNam", label: "banNam (thẳng)", opts: { s: 0.48, hanhDong: "vayTay", bieuCam: "vui", capSach: true } },
+      { name: "banNu", label: "banNu (váy + khăn đỏ)", opts: { s: 0.48, hanhDong: "gioTay", bieuCam: "vui", capSach: true } },
+      { name: "coGiao", label: "coGiao (áo dài)", opts: { s: 0.44, hanhDong: "gioiThieu", bieuCam: "vui" } },
+      { name: "thayGiao", label: "thayGiao (cà vạt + kính)", opts: { s: 0.44, hanhDong: "chiTay", bieuCam: "tuHao" } },
+      { name: "banNu", label: "banNu (ngang 90° đi)", opts: { s: 0.48, hanhDong: "di", huong: "ngang", capSach: true } },
+      { name: "coGiao", label: "coGiao (ngang viết bảng)", opts: { s: 0.44, hanhDong: "vietBang", huong: "ngang" } },
+      { name: "thayGiao", label: "thayGiao (ngang đi)", opts: { s: 0.44, hanhDong: "di", huong: "ngang" } },
+      { name: "banNu", label: "banNu (đuôi ngựa ngồi)", opts: { s: 0.48, hanhDong: "ngoi", toc: "duoiNgua", bieuCam: "thacMac" } },
+      { name: "trauCon", label: "trauCon (vẫy tay)", opts: { s: 0.56, hanhDong: "vayTay", bieuCam: "vui" } },
+      { name: "trauCon", label: "trauCon (ngang đi)", opts: { s: 0.56, hanhDong: "di", huong: "ngang", bieuCam: "tuHao" } },
+      { name: "roBot", label: "roBot (reo mừng)", opts: { s: 0.50, hanhDong: "reoMung", bieuCam: "vui" } },
+      { name: "roBot", label: "roBot (ngang suy nghĩ)", opts: { s: 0.50, hanhDong: "suyNghi", huong: "ngang", bieuCam: "thacMac" } },
+      { name: "cho", label: "cho (ngồi vui)", opts: { s: 0.84, hanhDong: "ngoi" } },
+      { name: "cho", label: "cho (chạy)", opts: { s: 0.84, hanhDong: "chay" } },
+      { name: "meo", label: "meo (vẫy tay)", opts: { s: 0.84, hanhDong: "vayTay" } },
+      { name: "meo", label: "meo (đi)", opts: { s: 0.84, hanhDong: "di" } },
+    ];
+    const cols = 4, rows = 4, cellW = 1140 / cols, cellH = 595 / rows;
+    list.forEach((it, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x0 = 30 + col * cellW, y0 = 56 + row * cellH;
+      const baseY = y0 + cellH - 28;
+      K.roundRect(x0 + 6, y0 + 5, cellW - 12, cellH - 10, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      K.strokeLine(x0 + 22, baseY, x0 + cellW - 22, baseY, K.PAL.sageDark, 1.4);
+      Items[it.name](x0 + cellW / 2, baseY, it.opts);
+      K.drawText(it.label, x0 + cellW / 2, y0 + cellH - 16, { size: 12, weight: 700, color: K.PAL.navy });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupBSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm B — 18 item tương tác cho tiết học khởi động", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 13, { size: 11, weight: 700, color: K.PAL.navy });
+    };
+    // Row 1: bubbles & counters
+    cell(22, 50, 250, 146, "bongBongThoai (tự xuống dòng)", (cx, cy) => Items.bongBongThoai(cx, cy - 8, { s: 0.78, noiDung: "Các bạn ơi! 5 bớt đi 2 còn lại mấy quả táo?" }));
+    cell(282, 50, 224, 146, "bongBongSuyNghi", (cx, cy) => Items.bongBongSuyNghi(cx, cy - 12, { s: 0.74, noiDung: "Mình đếm thử nhé..." }));
+    cell(516, 50, 126, 146, "dauHoi", (cx, cy) => Items.dauHoi(cx, cy, { s: 0.95 }));
+    cell(652, 50, 146, 146, "demNguoc", (cx, cy) => Items.demNguoc(cx, cy, { s: 0.88, tu: 5, so: 3 }));
+    cell(808, 50, 146, 146, "dongHoCat (45%)", (cx, cy) => Items.dongHoCat(cx, cy, { s: 0.84, tienDo: 0.45 }));
+    cell(964, 50, 214, 146, "dauDung · dauSai", (cx, cy) => {
+      Items.dauDung(cx - 46, cy, { s: 0.92 });
+      Items.dauSai(cx + 46, cy, { s: 0.92 });
+    });
+    // Row 2: answer cards & reward items
+    cell(22, 206, 360, 152, "theDapAn (thuong / dung / sai)", (cx, cy) => {
+      Items.theDapAn(cx, cy - 42, { s: 0.64, nhan: "A", noiDung: "2 quả táo", trangThai: "thuong", rong: 340, cao: 50 });
+      Items.theDapAn(cx, cy - 2, { s: 0.64, nhan: "B", noiDung: "3 quả táo", trangThai: "dung", rong: 340, cao: 50 });
+      Items.theDapAn(cx, cy + 38, { s: 0.64, nhan: "C", noiDung: "4 quả táo", trangThai: "sai", rong: 340, cao: 50 });
+    });
+    cell(392, 206, 208, 152, "hopQua (đóng / mở)", (cx, cy) => {
+      Items.hopQua(cx - 46, cy + 12, { s: 0.66, mo: 0 });
+      Items.hopQua(cx + 46, cy + 14, { s: 0.66, mo: 0.9 });
+    });
+    cell(610, 206, 140, 152, "ngoiSao", (cx, cy) => Items.ngoiSao(cx, cy, { s: 1.0, lapLanh: true }));
+    cell(760, 206, 208, 152, "phaoGiay (t=0.45)", (cx, cy) => Items.phaoGiay(cx, cy, { s: 0.76, tienDo: 0.45 }));
+    cell(978, 206, 200, 152, "bongDen (bật / tắt)", (cx, cy) => {
+      Items.bongDen(cx - 44, cy + 4, { s: 0.66, sang: true });
+      Items.bongDen(cx + 44, cy + 4, { s: 0.66, sang: false });
+    });
+    // Row 3: cup, speaker, arrows, scoreboard, title banner, chalkboard
+    cell(22, 368, 138, 140, "cup", (cx, cy) => Items.cup(cx, cy, { s: 0.95 }));
+    cell(170, 368, 150, 140, "loa (phát)", (cx, cy) => Items.loa(cx - 8, cy, { s: 0.88, phat: true }));
+    cell(330, 368, 226, 140, "muiTen (4 hướng)", (cx, cy) => {
+      Items.muiTen(cx - 34, cy - 18, { s: 0.68, huong: "phai", nhan: "ĐI" });
+      Items.muiTen(cx + 58, cy, { s: 0.56, huong: "len", mau: K.PAL.teal });
+      Items.muiTen(cx - 34, cy + 26, { s: 0.68, huong: "trai", mau: K.PAL.coatBlue, nhan: "VỀ" });
+    });
+    cell(566, 368, 300, 140, "bangDiem (đội A dẫn)", (cx, cy) => Items.bangDiem(cx, cy + 4, { s: 0.78, tenA: "ĐỘI XANH", diemA: 30, tenB: "ĐỘI CAM", diemB: 20 }));
+    cell(876, 368, 302, 140, "bangTenBai", (cx, cy) => Items.bangTenBai(cx, cy, { s: 0.52, mon: "Toán lớp 1", tieuDe: "PHÉP TRỪ TRONG PHẠM VI 5" }));
+    // Row 4: full wide chalkboard + note
+    cell(22, 518, 1156, 142, "bangLop (tự viết nhiều dòng, tự xuống dòng tiếng Việt)", (cx, cy) => {
+      Items.bangLop(cx - 280, cy - 2, { s: 0.48, tieuDe: "CÂU ĐỐ NHANH", dong: ["Lan có 5 quả táo.", "Lan cho bạn 2 quả.", "Hỏi còn lại mấy quả?"] });
+      Items.bangLop(cx + 280, cy - 2, { s: 0.48, tieuDe: "GHI NHỚ", noiDung: "5 − 2 = 3 · Đọc là: năm trừ hai bằng ba.", coChu: 26 });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupC1Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm C (Đợt 3a) — Số học, que tính, khối trăm-chục-đơn vị & nhóm đồ vật đếm", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 13, { size: 11, weight: 700, color: K.PAL.navy });
+    };
+    // Row 1: digits, expression card, compare
+    cell(22, 52, 420, 134, "chuSo (số và dấu)", (cx, cy) => {
+      ["5", "−", "2", "=", "3", "?"].forEach((ch, i) => {
+        Items.chuSo(cx - 160 + i * 64, cy, { s: 0.82, kyTu: ch, mau: i % 2 === 1 ? K.PAL.terraDark : K.PAL.navy, mauNen: i === 5 ? K.PAL.gold : K.PAL.milk });
+      });
+    });
+    cell(454, 52, 420, 134, "thePhepTinh (ẩn / hiện kết quả)", (cx, cy) => {
+      Items.thePhepTinh(cx - 102, cy, { s: 0.52, a: 5, dau: "−", b: 2, hienKetQua: false });
+      Items.thePhepTinh(cx + 102, cy, { s: 0.52, a: 5, dau: "−", b: 2, hienKetQua: true });
+    });
+    cell(886, 52, 292, 134, "soSanh (tự chọn > / =)", (cx, cy) => {
+      Items.soSanh(cx, cy - 26, { s: 0.52, trai: 7, phai: 4 });
+      Items.soSanh(cx, cy + 28, { s: 0.52, trai: 5, phai: 5 });
+    });
+    // Row 2: counting sticks (exact 10 per bundle!) & base-10 blocks (exact 10x10!)
+    cell(22, 198, 560, 186, "queTinh: 2 bó chục (đúng 10 que/bó) + 4 que lẻ = 24", (cx, cy) => {
+      Items.queTinh(cx, cy - 4, { s: 1.05, boChuc: 2, donVi: 4 });
+    });
+    cell(594, 198, 584, 186, "khoiSo: 1 trăm (10×10) + 2 chục (10) + 3 đơn vị = 123", (cx, cy) => {
+      Items.khoiSo(cx, cy - 2, { s: 1.06, tram: 1, chuc: 2, donVi: 3 });
+    });
+    // Row 3: 5 new countable objects
+    cell(22, 396, 224, 120, "keo (thường / gạch bớt)", (cx, cy) => {
+      Items.keo(cx - 50, cy, { s: 0.85 });
+      Items.keo(cx + 50, cy, { s: 0.85, mau: K.PAL.teal, gachBot: true });
+    });
+    cell(256, 396, 224, 120, "ca", (cx, cy) => {
+      Items.ca(cx - 50, cy, { s: 0.85 });
+      Items.ca(cx + 50, cy, { s: 0.85, mau: K.PAL.coatBlue, flip: true });
+    });
+    cell(490, 396, 224, 120, "hoa", (cx, cy) => {
+      Items.hoa(cx - 48, cy, { s: 0.9 });
+      Items.hoa(cx + 48, cy, { s: 0.9, mau: K.PAL.gold, mauNhuy: K.PAL.terra });
+    });
+    cell(724, 396, 224, 120, "bong", (cx, cy) => {
+      Items.bong(cx - 48, cy, { s: 0.92 });
+      Items.bong(cx + 48, cy, { s: 0.92, mau: K.PAL.teal, mauPhu: K.PAL.terra });
+    });
+    cell(958, 396, 220, 120, "banh", (cx, cy) => {
+      Items.banh(cx - 48, cy, { s: 0.92 });
+      Items.banh(cx + 48, cy, { s: 0.92, mau: K.PAL.powder, gachBot: true });
+    });
+    // Row 4: nhomDem with subtraction cross-out!
+    cell(22, 528, 566, 132, "nhomDem: 5 quả táo, gạch bớt 2 → còn 3", (cx, cy) => {
+      Items.nhomDem(cx, cy - 2, { loai: "tao", tong: 5, gachBot: 2, cot: 5, khung: true, gapX: 84, coMon: 0.78 });
+    });
+    cell(600, 528, 578, 132, "nhomDem: 6 viên kẹo, gạch bớt 1 → còn 5", (cx, cy) => {
+      Items.nhomDem(cx, cy - 2, { loai: "keo", tong: 6, gachBot: 1, cot: 6, khung: true, gapX: 78, coMon: 0.68, mau: K.PAL.peach });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupC2Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm C (Đợt 3b) — Hình phẳng, hình khối, dụng cụ đo & cân chính xác", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 13, { size: 11, weight: 700, color: K.PAL.navy });
+    };
+    // Row 1: 7 flat shapes
+    cell(22, 52, 1156, 150, "hinhPhang: tròn · vuông · chữ nhật · tam giác · bình hành · thoi · thang", (cx, cy) => {
+      const types = [
+        ["tron", "Tròn", K.PAL.teal], ["vuong", "Vuông", K.PAL.gold], ["chuNhat", "C.Nhật", K.PAL.coatBlue],
+        ["tamGiac", "Tam giác", K.PAL.terra], ["binhHanh", "B.Hành", K.PAL.oliveLight], ["thoi", "Thoi", K.PAL.peach], ["thang", "Thang", K.PAL.powder],
+      ];
+      types.forEach(([loai, nhan, mau], i) => {
+        Items.hinhPhang(108 + i * 164, cy, { s: 1.0, loai, nhan, mau });
+      });
+    });
+    // Row 2: 5 3D solids
+    cell(22, 214, 1156, 152, "hinhKhoi (không gradient, nét khuất tùy chọn): lập phương · hộp chữ nhật · trụ · cầu · nón", (cx, cy) => {
+      const solids = [
+        ["lapPhuong", K.PAL.coatBlue, true], ["hopChuNhat", K.PAL.terra, false],
+        ["tru", K.PAL.teal, false], ["cau", K.PAL.gold, false], ["non", K.PAL.peach, true],
+      ];
+      solids.forEach(([loai, mau, netDut], i) => {
+        Items.hinhKhoi(145 + i * 228, cy + 4, { s: 1.12, loai, mau, netDut });
+      });
+    });
+    // Row 3: ruler, set square, protractor, compass
+    cell(22, 378, 360, 138, "thuocKe (10 cm)", (cx, cy) => Items.thuocKe(cx, cy, { s: 1.25, dai: 10 }));
+    cell(394, 378, 224, 138, "eke (90°)", (cx, cy) => Items.eke(cx, cy, { s: 0.96 }));
+    cell(630, 378, 308, 138, "thuocDoGoc (60°)", (cx, cy) => Items.thuocDoGoc(cx, cy + 12, { s: 1.1, goc: 60 }));
+    cell(950, 378, 228, 138, "comPa", (cx, cy) => Items.comPa(cx, cy + 4, { s: 0.85, mo: 0.45 }));
+    // Row 4: balance scale (equal vs unequal!), dial scale, water bottles
+    cell(22, 526, 430, 136, "canThangBang (bằng nhau = nằm ngang!)", (cx, cy) => {
+      Items.canThangBang(cx - 102, cy + 2, { s: 0.78, trai: 2, phai: 2 });
+      Items.canThangBang(cx + 104, cy + 2, { s: 0.78, trai: 1, phai: 4 });
+    });
+    cell(464, 526, 336, 136, "canDongHo (1 kg · 3 kg / 5 kg)", (cx, cy) => {
+      Items.canDongHo(cx - 82, cy + 2, { s: 0.82, giaTri: 1, toiDa: 5 });
+      Items.canDongHo(cx + 82, cy + 2, { s: 0.82, giaTri: 3, toiDa: 5, mau: K.PAL.coatBlue });
+    });
+    cell(812, 526, 366, 136, "chaiNuoc (25% · 50% · 90%)", (cx, cy) => {
+      Items.chaiNuoc(cx - 98, cy + 2, { s: 0.8, muc: 0.25, nhan: "¼" });
+      Items.chaiNuoc(cx, cy + 2, { s: 0.8, muc: 0.5, nhan: "½" });
+      Items.chaiNuoc(cx + 98, cy + 2, { s: 0.8, muc: 0.9, mauNuoc: K.PAL.teal, nhan: "90%" });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupC3Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm C (Đợt 3c) — Phân số, tia số, bàn tính, xúc xắc, tiền, lịch & biểu đồ cột", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 13, { size: 11, weight: 700, color: K.PAL.navy });
+    };
+    // Row 1: fractions (circle & strip)
+    cell(22, 52, 460, 168, "phanSoTron (1/4 · 3/8 · 2/3)", (cx, cy) => {
+      Items.phanSoTron(cx - 140, cy - 8, { s: 0.92, tu: 1, mau: 4 });
+      Items.phanSoTron(cx, cy - 8, { s: 0.92, tu: 3, mau: 8, mauTo: K.PAL.teal });
+      Items.phanSoTron(cx + 140, cy - 8, { s: 0.92, tu: 2, mau: 3, mauTo: K.PAL.gold });
+    });
+    cell(494, 52, 684, 168, "phanSoBang (3/4 · 2/5)", (cx, cy) => {
+      Items.phanSoBang(cx - 165, cy, { s: 1.25, tu: 3, mau: 4, mauTo: K.PAL.teal });
+      Items.phanSoBang(cx + 165, cy, { s: 1.25, tu: 2, mau: 5, mauTo: K.PAL.terra });
+    });
+    // Row 2: number line with jump arcs & abacus
+    cell(22, 232, 700, 152, "tiaSo (0→6, bước nhảy +2 rồi −1)", (cx, cy) => {
+      Items.tiaSo(cx, cy - 4, {
+        s: 1.15, tu: 0, den: 6, rong: 430,
+        buocNhay: [{ tu: 1, den: 3, nhan: "+2", mau: K.PAL.tealDark }, { tu: 5, den: 4, nhan: "−1", mau: K.PAL.terraDark }],
+      });
+    });
+    cell(734, 232, 444, 152, "banTinh (3 · 5 · 2 hạt/hàng 10)", (cx, cy) => {
+      Items.banTinh(cx, cy, { s: 1.06, hang: [3, 5, 2] });
+    });
+    // Row 3: calculator, dice 1..6
+    cell(22, 396, 178, 156, "mayTinh", (cx, cy) => Items.mayTinh(cx, cy, { s: 0.96, manHinh: "5 − 2 = 3" }));
+    cell(212, 396, 510, 156, "xucXac (chuẩn bố cục chấm 1..6)", (cx, cy) => {
+      for (let i = 1; i <= 6; i++) Items.xucXac(cx - 200 + (i - 1) * 80, cy, { s: 0.88, so: i });
+    });
+    cell(734, 396, 444, 266, "bieuDoCot (tỉ lệ chính xác)", (cx, cy) => {
+      Items.bieuDoCot(cx, cy, {
+        s: 1.42, tieuDe: "Số quả trong rổ",
+        duLieu: [{ nhan: "Táo", giaTri: 5, mau: K.PAL.red }, { nhan: "Cam", giaTri: 3, mau: K.PAL.gold }, { nhan: "Lê", giaTri: 4, mau: K.PAL.teal }, { nhan: "Xoài", giaTri: 2, mau: K.PAL.oliveLight }],
+      });
+    });
+    // Row 4: money & calendar
+    cell(22, 562, 480, 100, "tien (1.000 · 10.000 · 50.000 đ)", (cx, cy) => {
+      Items.tien(cx - 148, cy, { s: 0.92, menhGia: 1000 });
+      Items.tien(cx, cy, { s: 0.92, menhGia: 10000 });
+      Items.tien(cx + 148, cy, { s: 0.92, menhGia: 50000 });
+    });
+    cell(514, 562, 208, 100, "toLich", (cx, cy) => {
+      Items.toLich(cx, cy + 1, { s: 0.58, ngay: 5, thang: 9, nam: 2026, thu: "THỨ BẢY" });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupD1Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm D (Đợt 4a) — Dụng cụ thủ công & thiết bị điện gia dụng", 600, 28, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const list = [
+      { label: "butChi", fn: (cx, cy) => Items.butChi(cx, cy, { s: 1.25 }) },
+      { label: "keoCat (mở)", fn: (cx, cy) => Items.keoCat(cx, cy, { s: 1.2, mo: 0.28 }) },
+      { label: "hoDan", fn: (cx, cy) => Items.hoDan(cx, cy, { s: 1.2 }) },
+      { label: "giayMau", fn: (cx, cy) => Items.giayMau(cx, cy, { s: 1.3 }) },
+      { label: "denHoc (bật / tắt)", fn: (cx, cy) => { Items.denHoc(cx - 48, cy, { s: 0.96, bat: true }); Items.denHoc(cx + 48, cy, { s: 0.96, bat: false }); } },
+      { label: "quatDien (quay)", fn: (cx, cy) => Items.quatDien(cx, cy + 4, { s: 1.15, quay: true }) },
+      { label: "mayThuThanh", fn: (cx, cy) => Items.mayThuThanh(cx, cy + 10, { s: 1.25, phat: true }) },
+      { label: "mayThuHinh (TV)", fn: (cx, cy) => Items.mayThuHinh(cx, cy + 4, { s: 1.25, noiDung: "CHÀO EM!" }) },
+      { label: "tuLanh (đóng / mở)", fn: (cx, cy) => { Items.tuLanh(cx - 48, cy, { s: 0.98, mo: 0 }); Items.tuLanh(cx + 48, cy, { s: 0.98, mo: 0.85 }); } },
+      { label: "noiComDien (đang nấu)", fn: (cx, cy) => Items.noiComDien(cx, cy + 10, { s: 1.25, nau: true }) },
+    ];
+    const cols = 5, rows = 2, cellW = 1148 / cols, cellH = 584 / rows;
+    list.forEach((it, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x0 = 26 + col * cellW, y0 = 60 + row * cellH;
+      K.roundRect(x0 + 6, y0 + 6, cellW - 12, cellH - 12, 10, K.PAL.cream, K.PAL.ink, 1.8);
+      it.fn(x0 + cellW / 2, y0 + cellH / 2 - 10);
+      K.drawText(it.label, x0 + cellW / 2, y0 + cellH - 22, { size: 13, weight: 700, color: K.PAL.navy });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupD2Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm D (Đợt 4b) — Điện, cơ khí & bộ lắp ghép kỹ thuật", 600, 28, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const list = [
+      { label: "mayGiat (đang giặt)", fn: (cx, cy) => Items.mayGiat(cx, cy, { s: 1.15, chay: true }) },
+      { label: "phichCam (rút / cắm)", fn: (cx, cy) => { Items.phichCam(cx, cy - 38, { s: 0.72, cam: false }); Items.phichCam(cx, cy + 38, { s: 0.72, cam: true }); } },
+      { label: "pin (+ / −)", fn: (cx, cy) => Items.pin(cx, cy, { s: 1.35 }) },
+      { label: "machDien (đóng / mở)", fn: (cx, cy) => { Items.machDien(cx, cy - 46, { s: 0.66, dong: true }); Items.machDien(cx, cy + 44, { s: 0.66, dong: false }); } },
+      { label: "banhRang (ăn khớp)", fn: (cx, cy) => { Items.banhRang(cx - 28, cy, { s: 0.78, soRang: 8, chieu: 1 }); Items.banhRang(cx + 38, cy, { s: 0.78, soRang: 8, chieu: -1, mau: K.PAL.terra }); } },
+      { label: "tuaVit", fn: (cx, cy) => Items.tuaVit(cx, cy, { s: 1.3 }) },
+      { label: "coLe", fn: (cx, cy) => Items.coLe(cx, cy, { s: 1.3 }) },
+      { label: "thanhLapGhep (5 lỗ)", fn: (cx, cy) => Items.thanhLapGhep(cx, cy, { s: 1.25, soLo: 5 }) },
+      { label: "xeDoChoi", fn: (cx, cy) => Items.xeDoChoi(cx, cy + 8, { s: 1.25, chay: true }) },
+      { label: "tuaBinGio (quay)", fn: (cx, cy) => Items.tuaBinGio(cx, cy + 10, { s: 1.2, quay: true }) },
+    ];
+    const cols = 5, rows = 2, cellW = 1148 / cols, cellH = 584 / rows;
+    list.forEach((it, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x0 = 26 + col * cellW, y0 = 60 + row * cellH;
+      K.roundRect(x0 + 6, y0 + 6, cellW - 12, cellH - 12, 10, K.PAL.cream, K.PAL.ink, 1.8);
+      it.fn(x0 + cellW / 2, y0 + cellH / 2 - 10);
+      K.drawText(it.label, x0 + cellW / 2, y0 + cellH - 22, { size: 13, weight: 700, color: K.PAL.navy });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupD3Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm D (Đợt 4c) — Năng lượng, đồ chơi, cây trồng, đèn giao thông & 5 biển báo", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 13, { size: 11, weight: 700, color: K.PAL.navy });
+    };
+    // Row 1: solar, pinwheel, kite, star lantern
+    cell(22, 52, 280, 180, "pinMatTroi", (cx, cy) => Items.pinMatTroi(cx, cy + 8, { s: 1.15 }));
+    cell(314, 52, 280, 180, "chongChong (quay)", (cx, cy) => Items.chongChong(cx, cy + 4, { s: 1.05, quay: true }));
+    cell(606, 52, 280, 180, "dieu", (cx, cy) => Items.dieu(cx, cy - 8, { s: 0.92 }));
+    cell(898, 52, 280, 180, "denOngSao", (cx, cy) => Items.denOngSao(cx, cy + 4, { s: 0.98 }));
+    // Row 2: growing plant (4 stages) & watering can
+    cell(22, 244, 720, 188, "chauCay (lớn dần: 0.1 → 0.3 → 0.65 → 1.0)", (cx, cy) => {
+      [0.1, 0.3, 0.65, 1.0].forEach((m, i) => Items.chauCay(cx - 240 + i * 160, cy + 16, { s: 1.0, muc: m }));
+    });
+    cell(754, 244, 424, 188, "binhTuoi (tưới cây)", (cx, cy) => {
+      Items.binhTuoi(cx, cy, { s: 1.45, tuoi: true });
+    });
+    // Row 3: traffic light (RED = ped GREEN, GREEN = ped RED!) + 5 required signs
+    cell(22, 444, 380, 214, "denGiaoThong (xe ĐỎ→đi bộ XANH · xe XANH→đi bộ ĐỎ)", (cx, cy) => {
+      Items.denGiaoThong(cx - 90, cy + 8, { s: 1.12, den: "do", nguoiDiBo: true });
+      Items.denGiaoThong(cx + 80, cy + 8, { s: 1.12, den: "xanh", nguoiDiBo: true });
+    });
+    cell(414, 444, 764, 214, "bienBao: cấm ngược chiều · người đi bộ · cấm xe đạp · đèn tín hiệu · nguy hiểm điện", (cx, cy) => {
+      const signs = ["camNguocChieu", "nguoiDiBo", "camXeDap", "denTinHieu", "nguyHiemDien"];
+      signs.forEach((loai, i) => Items.bienBao(cx - 296 + i * 148, cy + 10, { s: 1.12, loai }));
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupE1Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm E (Đợt 4d) — Phần cứng & thiết bị Tin học tiểu học", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 13, { size: 11, weight: 700, color: K.PAL.navy });
+    };
+    cell(22, 52, 340, 190, "mayTinhBan (trọn bộ)", (cx, cy) => Items.mayTinhBan(cx - 10, cy - 4, { s: 1.18, noiDung: "LỚP 3A" }));
+    cell(374, 52, 260, 190, "manHinh", (cx, cy) => Items.manHinh(cx, cy + 4, { s: 1.32, noiDung: "WORD" }));
+    cell(646, 52, 190, 190, "thanMay", (cx, cy) => Items.thanMay(cx, cy + 4, { s: 1.18 }));
+    cell(848, 52, 330, 190, "banPhim", (cx, cy) => Items.banPhim(cx, cy + 4, { s: 1.7 }));
+
+    cell(22, 254, 300, 192, "chuotMayTinh (nhấn trái / phải)", (cx, cy) => {
+      Items.chuotMayTinh(cx - 58, cy + 8, { s: 1.25, nhan: "trai" });
+      Items.chuotMayTinh(cx + 58, cy + 8, { s: 1.25, nhan: "phai" });
+    });
+    cell(334, 254, 320, 192, "laptop", (cx, cy) => Items.laptop(cx, cy + 4, { s: 1.42, noiDung: "SCRATCH" }));
+    cell(666, 254, 260, 192, "mayTinhBang", (cx, cy) => Items.mayTinhBang(cx, cy + 4, { s: 1.14, noiDung: "APP" }));
+    cell(938, 254, 240, 192, "dienThoai", (cx, cy) => Items.dienThoai(cx, cy + 4, { s: 1.2, noiDung: "08:30" }));
+
+    cell(22, 458, 380, 200, "loaMayTinh (đang phát)", (cx, cy) => Items.loaMayTinh(cx, cy, { s: 1.42, phat: true }));
+    cell(414, 458, 370, 200, "taiNghe", (cx, cy) => Items.taiNghe(cx, cy + 6, { s: 1.38 }));
+    cell(796, 458, 382, 200, "mayIn (đang in)", (cx, cy) => Items.mayIn(cx, cy - 4, { s: 1.25, in: true }));
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupE2Sheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm E (Đợt 4e) — Lưu trữ, mạng, tệp tin, trình duyệt, an toàn & lập trình khối", 600, 26, {
+      size: 22, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const cell = (x, y, w, h, label, fn) => {
+      K.roundRect(x, y, w, h, 8, K.PAL.cream, K.PAL.ink, 1.8);
+      fn(x + w / 2, y + h / 2 - 8);
+      K.drawText(label, x + w / 2, y + h - 12, { size: 10.5, weight: 700, color: K.PAL.navy });
+    };
+    // Row 1
+    cell(22, 50, 160, 134, "usb", (cx, cy) => Items.usb(cx, cy, { s: 1.05 }));
+    cell(194, 50, 178, 134, "boPhatWifi", (cx, cy) => Items.boPhatWifi(cx, cy + 16, { s: 0.96 }));
+    cell(384, 50, 160, 134, "songWifi (2/3)", (cx, cy) => Items.songWifi(cx, cy + 4, { s: 0.95, muc: 2 }));
+    cell(556, 50, 224, 134, "thuMuc (đóng / mở)", (cx, cy) => {
+      Items.thuMuc(cx - 52, cy, { s: 0.85, nhan: "Toán" });
+      Items.thuMuc(cx + 52, cy, { s: 0.85, mo: true, nhan: "Ảnh" });
+    });
+    cell(792, 50, 386, 134, "tepTin: văn bản · ảnh · âm thanh · phim", (cx, cy) => {
+      ["vanBan", "anh", "amThanh", "phim"].forEach((loai, i) => Items.tepTin(cx - 135 + i * 90, cy, { s: 0.9, loai }));
+    });
+    // Row 2
+    cell(22, 196, 276, 162, "cuaSoTrinhDuyet", (cx, cy) => Items.cuaSoTrinhDuyet(cx, cy + 2, { s: 0.84, noiDung: "HỌC VUI MỖI NGÀY" }));
+    cell(310, 196, 272, 162, "thanhTimKiem (gõ dần)", (cx, cy) => Items.thanhTimKiem(cx, cy, { s: 0.98, tuKhoa: "Cách copy trong Word", hienHet: true }));
+    cell(594, 196, 136, 162, "conTroChuot", (cx, cy) => Items.conTroChuot(cx, cy + 2, { s: 1.25, nhan: true }));
+    cell(742, 196, 186, 162, "thuDienTu", (cx, cy) => Items.thuDienTu(cx - 4, cy + 4, { s: 1.1 }));
+    cell(940, 196, 238, 162, "oKhoa (đóng / mở)", (cx, cy) => {
+      Items.oKhoa(cx - 54, cy + 8, { s: 0.92, mo: false });
+      Items.oKhoa(cx + 54, cy + 8, { s: 0.92, mo: true });
+    });
+    // Row 3
+    cell(22, 370, 290, 126, "oMatKhau (ẩn / hiện)", (cx, cy) => {
+      Items.oMatKhau(cx, cy - 22, { s: 0.88, che: true });
+      Items.oMatKhau(cx, cy + 26, { s: 0.88, che: false });
+    });
+    cell(324, 370, 258, 126, "thanhTienTrinh (72%)", (cx, cy) => Items.thanhTienTrinh(cx, cy, { s: 0.95, tienDo: 0.72 }));
+    cell(594, 370, 270, 126, "khoiLenh", (cx, cy) => {
+      Items.khoiLenh(cx, cy - 22, { s: 0.95, loai: "suKien", nhan: "Khi bắt đầu" });
+      Items.khoiLenh(cx, cy + 24, { s: 0.95, loai: "dieuKhien", nhan: "Lặp lại 4 lần" });
+    });
+    cell(876, 370, 302, 288, "hsNgoiMay (đúng tư thế)", (cx, cy) => {
+      Items.hsNgoiMay(cx - 32, cy + 92, { s: 1.24, gioiTinh: "nu", noiDung: "WORD" });
+    });
+    // Row 4
+    cell(22, 508, 410, 150, "chuongTrinhKhoi (xếp khớp)", (cx, cy) => Items.chuongTrinhKhoi(cx, cy + 2, { s: 0.86, rong: 220 }));
+    cell(444, 508, 420, 150, "trangTrinhChieu (slide)", (cx, cy) => Items.trangTrinhChieu(cx, cy, { s: 0.96, rong: 240, tieuDe: "CÔNG CỤ COPY" }));
+    K.applyPaperGrain(ctx, 1200, 675, 0.35, 0.16);
+  }
+
+  function drawGroupFSheet(ctx, t) {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    K.roundRect(0, 0, 1200, 675, 0, K.PAL.paper, null, 0);
+    K.drawText("Kiểm tra Nhóm F — 14 bối cảnh phủ kín khung (ngày / hoàng hôn / tối / mưa)", 600, 24, {
+      size: 21, weight: 800, font: K.FONT_SERIF, color: K.PAL.ink,
+    });
+    const list = [
+      { name: "lopHoc", label: "lopHoc", opts: { thoiGian: "ngay", tieuDeBang: "LỚP HỌC" } },
+      { name: "phongMayTinh", label: "phongMayTinh", opts: { thoiGian: "ngay" } },
+      { name: "gocCongNghe", label: "gocCongNghe (hoàng hôn)", opts: { thoiGian: "hoangHon" } },
+      { name: "sanTruong", label: "sanTruong (mưa)", opts: { thoiGian: "ngay", mua: true } },
+      { name: "trongNha", label: "trongNha (tối)", opts: { thoiGian: "toi" } },
+      { name: "duongPho", label: "duongPho (hoàng hôn)", opts: { thoiGian: "hoangHon" } },
+      { name: "langQue", label: "langQue", opts: { thoiGian: "ngay" } },
+      { name: "vuTru", label: "vuTru (tối)", opts: { thoiGian: "toi" } },
+      { name: "phongHocOnha", label: "phongHocOnha (tối)", opts: { thoiGian: "toi" } },
+      { name: "thuVien", label: "thuVien", opts: { thoiGian: "ngay" } },
+      { name: "choNho", label: "choNho", opts: { thoiGian: "ngay" } },
+      { name: "congVien", label: "congVien (mưa)", opts: { thoiGian: "ngay", mua: true } },
+      { name: "ngaTu", label: "ngaTu (đèn đỏ→đi bộ xanh)", opts: { thoiGian: "ngay", den: "do" } },
+      { name: "bepGiaDinh", label: "bepGiaDinh (hoàng hôn)", opts: { thoiGian: "hoangHon" } },
+    ];
+    const cols = 4, cw = 224, ch = 126, gapX = 36, gapY = 26;
+    list.forEach((b, i) => {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x0 = 98 + col * (cw + gapX), y0 = 46 + row * (ch + gapY + 4);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, y0, cw, ch); ctx.clip();
+      Items[b.name](x0 + cw / 2, y0 + ch / 2, Object.assign({ s: cw / 1200 }, b.opts));
+      ctx.restore();
+      K.roundRect(x0, y0, cw, ch, 0, null, K.PAL.ink, 1.8);
+      K.drawText(b.label, x0 + cw / 2, y0 + ch + 12, { size: 11, weight: 800, color: K.PAL.navy });
+    });
+    K.applyPaperGrain(ctx, 1200, 675, 0.28, 0.12);
+  }
+
+  function drawGroupGSheet(ctx, t, sceneName = "cauDo") {
+    ctx.clearRect(0, 0, 1200, 675);
+    Items.begin(ctx, t);
+    if (sceneName === "cauDo") {
+      Scenes.cauDo(t, {
+        mon: "Toán lớp 1", tieuDe: "CÂU ĐỐ NHANH",
+        cauHoi: "5 quả táo, gạch bớt 2 quả. Còn lại mấy quả?",
+        luaChon: ["2 quả", "3 quả", "4 quả", "5 quả"], dapAnDung: 1,
+      });
+    } else if (sceneName === "tinhHuong") {
+      Scenes.tinhHuong(t, {});
+    } else if (sceneName === "demNhanh") {
+      Scenes.demNhanh(t, { loai: "tao", tong: 5, gachBot: 2 });
+    } else if (sceneName === "dungSai") {
+      Scenes.dungSai(t, { dapAn: false });
+    } else {
+      Scenes.vanDong(t, {});
+    }
+  }
+
+  // Headless sheet mode for automated screenshot QA
+  if (viewMode === "sheet-actions" || viewMode === "sheet-expr" || viewMode === "sheet-props" || viewMode === "sheet-huong" || viewMode === "sheet-chars" || viewMode === "sheet-b" || viewMode === "sheet-c1" || viewMode === "sheet-c2" || viewMode === "sheet-c3" || viewMode === "sheet-d1" || viewMode === "sheet-d2" || viewMode === "sheet-d3" || viewMode === "sheet-e1" || viewMode === "sheet-e2" || viewMode === "sheet-f" || viewMode.startsWith("sheet-g-")) {
+    document.body.classList.add("sheet-mode");
+    const sc = document.getElementById("sheetCanvas");
+    const sctx = sc.getContext("2d");
+    const draw = () => {
+      if (viewMode === "sheet-actions") drawActionsSheet(sctx, state.t);
+      else if (viewMode === "sheet-expr") drawExprSheet(sctx, state.t);
+      else if (viewMode === "sheet-huong") drawHuongSheet(sctx, state.t);
+      else if (viewMode === "sheet-chars") drawCharsSheet(sctx, state.t);
+      else if (viewMode === "sheet-b") drawGroupBSheet(sctx, state.t);
+      else if (viewMode === "sheet-c1") drawGroupC1Sheet(sctx, state.t);
+      else if (viewMode === "sheet-c2") drawGroupC2Sheet(sctx, state.t);
+      else if (viewMode === "sheet-c3") drawGroupC3Sheet(sctx, state.t);
+      else if (viewMode === "sheet-d1") drawGroupD1Sheet(sctx, state.t);
+      else if (viewMode === "sheet-d2") drawGroupD2Sheet(sctx, state.t);
+      else if (viewMode === "sheet-d3") drawGroupD3Sheet(sctx, state.t);
+      else if (viewMode === "sheet-e1") drawGroupE1Sheet(sctx, state.t);
+      else if (viewMode === "sheet-e2") drawGroupE2Sheet(sctx, state.t);
+      else if (viewMode === "sheet-f") drawGroupFSheet(sctx, state.t);
+      else if (viewMode.startsWith("sheet-g-")) drawGroupGSheet(sctx, state.t, viewMode.slice(8));
+      else drawPropsSheet(sctx, state.t);
+    };
+    draw();
+    window.__setSheetTime = (t) => { state.t = t; draw(); };
+    return;
+  }
+
+  // Interactive Mode
+  const previewCanvas = document.getElementById("previewCanvas");
+  const pctx = previewCanvas.getContext("2d");
+  const canvasChars = document.getElementById("canvasChars");
+  const canvasGroupB = document.getElementById("canvasGroupB");
+  const canvasGroupC1 = document.getElementById("canvasGroupC1");
+  const canvasGroupC2 = document.getElementById("canvasGroupC2");
+  const canvasGroupC3 = document.getElementById("canvasGroupC3");
+  const canvasGroupD1 = document.getElementById("canvasGroupD1");
+  const canvasGroupD2 = document.getElementById("canvasGroupD2");
+  const canvasGroupD3 = document.getElementById("canvasGroupD3");
+  const canvasGroupE1 = document.getElementById("canvasGroupE1");
+  const canvasGroupE2 = document.getElementById("canvasGroupE2");
+  const canvasGroupF = document.getElementById("canvasGroupF");
+  const canvasGroupG = document.getElementById("canvasGroupG");
+  const canvasActions = document.getElementById("canvasActions");
+  const canvasExpr = document.getElementById("canvasExpr");
+  const canvasHuong = document.getElementById("canvasHuong");
+  const canvasProps = document.getElementById("canvasProps");
+  const sampleCode = document.getElementById("sampleCode");
+
+  function buildSnippet() {
+    const parts = [`hanhDong: '${state.action}'`, `bieuCam: '${state.expr}'`];
+    if (state.huong !== "auto") parts.push(`huong: '${state.huong}'`);
+    if (state.noi) parts.push("noi: true");
+    if (state.kinh) parts.push("kinh: true");
+    if (state.capSach) parts.push("capSach: true");
+    if (state.flip) parts.push("flip: true");
+    if (state.cam) parts.push(`cam: '${state.cam}'`);
+    const lines = [
+      `Items.begin(ctx, t);`,
+      `Items.lopHoc(600, 337.5, { thoiGian: '${state.thoiGian}'${state.mua ? ", mua: true" : ""}, tieuDeBang: '5 − 2 = ?' });`,
+      `Items.dongHo(1045, 145, { gio: ${state.gio}, phut: ${state.phut}, chayGiay: true, matSo: ${state.matSo === "dayDu" ? "'dayDu'" : state.matSo} });`,
+      `Items.${state.charName}(310, 560, { s: 1.35, ${parts.join(", ")} });`,
+      `Items.tao(690, 390, { s: 0.95, mau: '${state.mauTao}'${state.gachBot ? ", gachBot: true" : ""} });`,
+    ];
+    if (state.showMissing) lines.push(`Items.khongTonTai(960, 420); // minh họa lỗi thiếu item`);
+    return lines.join("\n");
+  }
+
+  function renderPreview() {
+    pctx.clearRect(0, 0, 1200, 675);
+    Items.begin(pctx, state.t);
+    Items.lopHoc(600, 337.5, {
+      thoiGian: state.thoiGian,
+      mua: state.mua,
+      tieuDeBang: "KHỞI ĐỘNG: 5 − 2 = ?",
+    });
+    Items.dongHo(1096, 148, {
+      s: 0.82,
+      gio: state.gio,
+      phut: state.phut,
+      chayGiay: true,
+      matSo: state.matSo === "dayDu" ? "dayDu" : state.matSo === "true",
+    });
+    Items[state.charName](310, 575, {
+      s: state.charName === "cho" || state.charName === "meo" ? 1.55 : 1.32,
+      hanhDong: state.action,
+      bieuCam: state.expr,
+      huong: state.huong,
+      noi: state.noi,
+      kinh: state.kinh,
+      capSach: state.capSach,
+      flip: state.flip,
+      cam: state.cam,
+    });
+    Items.tao(660, 390, { s: 0.95, mau: state.mauTao, gachBot: state.gachBot });
+    Items.tao(750, 390, { s: 0.95, mau: state.mauTao, gachBot: false });
+    if (state.showMissing) {
+      Items.khongTonTai(960, 405, { s: 1.0 });
+    }
+    K.applyPaperGrain(pctx, 1200, 675, 0.48, 0.2);
+    sampleCode.textContent = buildSnippet();
+  }
+
+  function renderActive() {
+    if (state.activeTab === "catalog") renderPreview();
+    else if (state.activeTab === "chars") drawCharsSheet(canvasChars.getContext("2d"), state.t);
+    else if (state.activeTab === "groupb") drawGroupBSheet(canvasGroupB.getContext("2d"), state.t);
+    else if (state.activeTab === "groupc1") drawGroupC1Sheet(canvasGroupC1.getContext("2d"), state.t);
+    else if (state.activeTab === "groupc2") drawGroupC2Sheet(canvasGroupC2.getContext("2d"), state.t);
+    else if (state.activeTab === "groupc3") drawGroupC3Sheet(canvasGroupC3.getContext("2d"), state.t);
+    else if (state.activeTab === "groupd1") drawGroupD1Sheet(canvasGroupD1.getContext("2d"), state.t);
+    else if (state.activeTab === "groupd2") drawGroupD2Sheet(canvasGroupD2.getContext("2d"), state.t);
+    else if (state.activeTab === "groupd3") drawGroupD3Sheet(canvasGroupD3.getContext("2d"), state.t);
+    else if (state.activeTab === "groupe1") drawGroupE1Sheet(canvasGroupE1.getContext("2d"), state.t);
+    else if (state.activeTab === "groupe2") drawGroupE2Sheet(canvasGroupE2.getContext("2d"), state.t);
+    else if (state.activeTab === "groupf") drawGroupFSheet(canvasGroupF.getContext("2d"), state.t);
+    else if (state.activeTab === "groupg") drawGroupGSheet(canvasGroupG.getContext("2d"), Number(document.getElementById("sceneTSlider").value), document.getElementById("optSceneName").value);
+    else if (state.activeTab === "actions") drawActionsSheet(canvasActions.getContext("2d"), state.t);
+    else if (state.activeTab === "expr") drawExprSheet(canvasExpr.getContext("2d"), state.t);
+    else if (state.activeTab === "huong") drawHuongSheet(canvasHuong.getContext("2d"), state.t);
+    else if (state.activeTab === "props") drawPropsSheet(canvasProps.getContext("2d"), state.t);
+  }
+
+  // Chips for actions & expressions
+  const actionChips = document.getElementById("actionChips");
+  K.ACTIONS.forEach((act) => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (act === state.action ? " on" : "");
+    btn.textContent = act;
+    btn.onclick = () => {
+      state.action = act;
+      actionChips.querySelectorAll(".chip").forEach((b) => b.classList.toggle("on", b.textContent === act));
+      renderActive();
+    };
+    actionChips.appendChild(btn);
+  });
+
+  const huongChips = document.getElementById("huongChips");
+  K.VIEWS.forEach((v) => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (v === state.huong ? " on" : "");
+    btn.textContent = v;
+    btn.onclick = () => {
+      state.huong = v;
+      huongChips.querySelectorAll(".chip").forEach((b) => b.classList.toggle("on", b.textContent === v));
+      renderActive();
+    };
+    huongChips.appendChild(btn);
+  });
+
+  const exprChips = document.getElementById("exprChips");
+  K.EXPRESSIONS.forEach((ex) => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (ex === state.expr ? " on" : "");
+    btn.textContent = ex;
+    btn.onclick = () => {
+      state.expr = ex;
+      exprChips.querySelectorAll(".chip").forEach((b) => b.classList.toggle("on", b.textContent === ex));
+      renderActive();
+    };
+    exprChips.appendChild(btn);
+  });
+
+  // Bind controls
+  const bind = (id, fn) => document.getElementById(id).addEventListener("input", fn);
+  bind("optSceneName", () => renderActive());
+  bind("sceneTSlider", (e) => {
+    document.getElementById("sceneTVal").textContent = Number(e.target.value).toFixed(1) + "s";
+    renderActive();
+  });
+  bind("optChar", (e) => { state.charName = e.target.value; renderActive(); });
+  bind("tSlider", (e) => {
+    state.t = Number(e.target.value);
+    state.playing = false;
+    document.getElementById("playBtn").textContent = "▶ Chạy";
+    document.getElementById("tVal").textContent = state.t.toFixed(2) + "s";
+    renderActive();
+  });
+  bind("optNoi", (e) => { state.noi = e.target.checked; renderActive(); });
+  bind("optKinh", (e) => { state.kinh = e.target.checked; renderActive(); });
+  bind("optCap", (e) => { state.capSach = e.target.checked; renderActive(); });
+  bind("optFlip", (e) => { state.flip = e.target.checked; renderActive(); });
+  bind("optCam", (e) => { state.cam = e.target.value; renderActive(); });
+  bind("optGio", (e) => { state.gio = Number(e.target.value) || 0; renderActive(); });
+  bind("optPhut", (e) => { state.phut = Number(e.target.value) || 0; renderActive(); });
+  bind("optMatSo", (e) => { state.matSo = e.target.value; renderActive(); });
+  bind("optGachBot", (e) => { state.gachBot = e.target.checked; renderActive(); });
+  bind("optMauTao", (e) => { state.mauTao = e.target.value; renderActive(); });
+  bind("optThoiGian", (e) => { state.thoiGian = e.target.value; renderActive(); });
+  bind("optMua", (e) => { state.mua = e.target.checked; renderActive(); });
+
+  document.getElementById("btnCopyMissing").onclick = (e) => {
+    state.showMissing = !state.showMissing;
+    e.target.classList.toggle("active", state.showMissing);
+    renderActive();
+  };
+  document.getElementById("playBtn").onclick = (e) => {
+    state.playing = !state.playing;
+    e.target.textContent = state.playing ? "⏸ Dừng" : "▶ Chạy";
+  };
+  document.getElementById("copyCodeBtn").onclick = () => {
+    navigator.clipboard && navigator.clipboard.writeText(buildSnippet());
+    const btn = document.getElementById("copyCodeBtn");
+    btn.textContent = "Đã sao chép!";
+    setTimeout(() => { btn.textContent = "Sao chép lệnh gọi mẫu"; }, 1200);
+  };
+
+  // Tabs
+  document.querySelectorAll("#tabBar button").forEach((btn) => {
+    btn.onclick = () => {
+      state.activeTab = btn.dataset.tab;
+      document.querySelectorAll("#tabBar button").forEach((b) => b.classList.toggle("active", b === btn));
+      ["catalog", "chars", "groupb", "groupc1", "groupc2", "groupc3", "groupd1", "groupd2", "groupd3", "groupe1", "groupe2", "groupf", "groupg", "actions", "expr", "huong", "props"].forEach((id) => {
+        document.getElementById("tab-" + id).style.display = id === state.activeTab ? "block" : "none";
+      });
+      renderActive();
+    };
+  });
+
+  // Render catalog cards grouped by `group`
+  const catalogGroups = document.getElementById("catalogGroups");
+  function renderCatalog(filterText = "") {
+    const q = filterText.trim().toLowerCase();
+    catalogGroups.innerHTML = "";
+    const grouped = new Map();
+    K.CATALOG.forEach((item) => {
+      const hay = `${item.name} ${item.group} ${item.params} ${item.when}`.toLowerCase();
+      if (q && !hay.includes(q)) return;
+      if (!grouped.has(item.group)) grouped.set(item.group, []);
+      grouped.get(item.group).push(item);
+    });
+    if (grouped.size === 0) {
+      catalogGroups.innerHTML = `<div class="panel">Không tìm thấy item khớp "<strong>${q}</strong>".</div>`;
+      return;
+    }
+    grouped.forEach((items, groupName) => {
+      const h2 = document.createElement("h2");
+      h2.className = "group-title";
+      h2.textContent = groupName;
+      catalogGroups.appendChild(h2);
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      items.forEach((it) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3><span>Items.${it.name}</span><span class="badge">${it.size}</span></h3>
+          <canvas width="360" height="202" data-item="${it.name}"></canvas>
+          <div class="meta"><strong>Điểm đặt:</strong> ${it.anchor}</div>
+          <div class="meta"><strong>Tham số:</strong> ${it.params}</div>
+          <div class="meta"><strong>Dùng khi:</strong> ${it.when}</div>
+          <pre class="code">Items.${it.name}(${it.name === "lopHoc" ? "600, 337.5, { thoiGian: 'ngay' }" : "600, 420"});</pre>
+        `;
+        grid.appendChild(card);
+        const cv = card.querySelector("canvas");
+        const cctx = cv.getContext("2d");
+        Items.begin(cctx, state.t);
+        K.roundRect(0, 0, 360, 202, 0, K.PAL.paper, null, 0);
+        if (it.name === "banNam" || it.name === "banNu") Items[it.name](180, 188, { s: 0.78, hanhDong: "vayTay", bieuCam: "vui", capSach: true });
+        else if (it.name === "coGiao" || it.name === "thayGiao") Items[it.name](180, 190, { s: 0.68, hanhDong: "gioiThieu", bieuCam: "vui" });
+        else if (it.name === "trauCon" || it.name === "roBot") Items[it.name](180, 186, { s: 0.82, hanhDong: "vayTay", bieuCam: "vui" });
+        else if (it.name === "cho" || it.name === "meo") Items[it.name](180, 168, { s: 1.25, hanhDong: it.name === "cho" ? "ngoi" : "vayTay" });
+        else if (it.name === "bangLop") Items.bangLop(180, 102, { s: 0.62, tieuDe: "BẢNG LỚP", noiDung: "5 − 2 = ?" });
+        else if (it.name === "bangTenBai") Items.bangTenBai(180, 102, { s: 0.62, mon: "Toán", tieuDe: "KHỞI ĐỘNG" });
+        else if (it.name === "bangDiem") Items.bangDiem(180, 102, { s: 0.82, diemA: 20, diemB: 10 });
+        else if (it.name === "bongBongThoai") Items.bongBongThoai(180, 96, { s: 0.9, noiDung: "Xin chào!" });
+        else if (it.name === "bongBongSuyNghi") Items.bongBongSuyNghi(180, 92, { s: 0.86, noiDung: "Nghĩ xem..." });
+        else if (it.name === "theDapAn") Items.theDapAn(180, 102, { s: 0.95, nhan: "A", noiDung: "3 quả", trangThai: "dung" });
+        else if (it.name === "hopQua") Items.hopQua(180, 114, { s: 1.0, mo: 0.7 });
+        else if (it.name === "thePhepTinh") Items.thePhepTinh(180, 102, { s: 0.78, a: 5, dau: "−", b: 2 });
+        else if (it.name === "soSanh") Items.soSanh(180, 102, { s: 0.96, trai: 7, phai: 4 });
+        else if (it.name === "queTinh") Items.queTinh(180, 96, { s: 1.0, boChuc: 1, donVi: 3 });
+        else if (it.name === "khoiSo") Items.khoiSo(180, 96, { s: 0.9, tram: 1, chuc: 2, donVi: 3 });
+        else if (it.name === "nhomDem") Items.nhomDem(180, 102, { s: 0.76, loai: "tao", tong: 5, gachBot: 2, cot: 5, khung: true });
+        else if (it.name === "thuocKe") Items.thuocKe(180, 102, { s: 1.25, dai: 10 });
+        else if (it.name === "canThangBang") Items.canThangBang(180, 102, { s: 0.96, trai: 2, phai: 3 });
+        else if (it.name === "thuocDoGoc") Items.thuocDoGoc(180, 114, { s: 1.2, goc: 60 });
+        else if (it.name === "tiaSo") Items.tiaSo(180, 108, { s: 0.85, buocNhay: [{ tu: 1, den: 3, nhan: "+2" }] });
+        else if (it.name === "phanSoBang") Items.phanSoBang(180, 96, { s: 1.1 });
+        else if (it.name === "bieuDoCot") Items.bieuDoCot(180, 102, { s: 1.05 });
+        else if (it.name === "hsNgoiMay") Items.hsNgoiMay(150, 178, { s: 0.78, gioiTinh: "nu" });
+        else if (it.name === "tao" || it.name === "keo" || it.name === "ca" || it.name === "hoa" || it.name === "bong" || it.name === "banh") Items[it.name](180, 102, { s: 1.4 });
+        else if (it.name === "dongHo") Items.dongHo(180, 102, { s: 0.98, gio: 8, phut: 15, matSo: "dayDu" });
+        else if (["lopHoc", "phongMayTinh", "gocCongNghe", "sanTruong", "trongNha", "duongPho", "langQue", "vuTru", "phongHocOnha", "thuVien", "choNho", "congVien", "ngaTu", "bepGiaDinh"].includes(it.name)) Items[it.name](180, 101, { s: 0.3, thoiGian: it.name === "vuTru" ? "toi" : "ngay" });
+        else Items[it.name](180, 104, { s: 1.1 });
+        K.applyPaperGrain(cctx, 360, 202, 0.25, 0.12);
+      });
+      catalogGroups.appendChild(grid);
+    });
+  }
+  bind("searchInput", (e) => renderCatalog(e.target.value));
+  renderCatalog();
+
+  // Playback loop (preview UI only; library itself never uses Date or setTimeout)
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (state.playing) {
+      state.t = (state.t + dt) % 6;
+      document.getElementById("tSlider").value = state.t.toFixed(2);
+      document.getElementById("tVal").textContent = state.t.toFixed(2) + "s";
+      renderActive();
+    }
+    requestAnimationFrame(tick);
+  }
+  renderActive();
+  if (fixedT === null) requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

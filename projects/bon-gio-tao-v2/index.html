@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bốn giỏ táo và phép nhân diệu kỳ (Bản v2 — Nghiệm thu Giai đoạn 6)</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script src="/styles/giay-cat-day-hoc/items/item.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/shots.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/scenes.js"></script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+
+/*STUDIO_CUES_START*/
+const CUES = [
+  { speaker: "nam", start: 0.45,  end: 4.35,  caption: "Một, hai, ba… Ui, bốn giỏ táo, mỗi giỏ ba quả, đếm từng quả mệt quá!" },
+  { speaker: "nu",  start: 4.77,  end: 8.80,  caption: "Cậu đừng đếm lẻ thế, thử xếp chúng thành hàng rồi nghĩ cách nhanh hơn xem!" },
+  { speaker: "nam", start: 9.25,  end: 13.00, caption: "À ha! Mình có ý tưởng rồi! Bốn nhóm, mỗi nhóm đều có ba quả táo!" },
+  { speaker: "nam", start: 13.40, end: 17.20, caption: "Để mình hô biến, xếp bốn chiếc giỏ thành một hàng ngay ngắn nhé!" },
+  { speaker: "nam", start: 17.62, end: 22.15, caption: "Ba cộng ba cộng ba cộng ba… chính là ba nhân bốn bằng mười hai quả táo!" },
+  { speaker: "nu",  start: 22.55, end: 26.20, caption: "Giỏi quá! Nhẩm bằng phép nhân vừa nhanh vừa chính xác! Hoan hô!" },
+];
+const DUR = 28.0;
+/*STUDIO_CUES_END*/
+
+// 7 hard-cut shots — adjacent shots ALWAYS change camera angle!
+// Toàn -> Trung -> Cận mặt -> Cận đồ vật (yên) -> Trung góc bảng (yên) -> Cận mặt nữ -> Toàn
+const CUTS = [0, 4.5, 9.0, 13.2, 17.4, 22.3, 25.0];
+
+const stage = new ExplainerStage({
+  id: "bon-gio-tao-v2",
+  title: "Bốn giỏ táo và phép nhân diệu kỳ (v2)",
+  duration: DUR,
+  fps: 30,
+  bg: "#EAE0C8",
+  events: [
+    { t: 4.5, sfx: "paper_flip", gain: 0.35 },
+    { t: 9.0, sfx: "click", gain: 0.32 },
+    { t: 9.35, sfx: "chime", gain: 0.55 },
+    { t: 13.2, sfx: "paper_flip", gain: 0.36 },
+    { t: 17.4, sfx: "click", gain: 0.35 },
+    { t: 22.3, sfx: "paper_flip", gain: 0.34 },
+    { t: 25.0, sfx: "chime", gain: 0.62 },
+  ],
+});
+
+const I = window.Items;
+const K = I.kit;
+const S = window.Shots;
+const P = S.LOCATIONS.lopHoc;
+const FONT_MAIN = 'Inter, "Segoe UI", Arial, sans-serif';
+const FONT_SERIF = 'Cambria, "Palatino Linotype", "Times New Roman", serif';
+
+// Grounded mini desk table in classroom center (supports split back/front!)
+function drawCenterTable(c, tx, ty, w, h, lop = "all") {
+  const showSau = lop === "all" || lop === "sau";
+  const showTruoc = lop === "all" || lop === "truoc";
+  if (showSau) {
+    K.oval(tx, ty + 2, w * 0.48, 11, "rgba(56,40,43,0.18)", null, 0);
+    K.roundRect(tx - w * 0.44, ty - h + 12, 15, h - 12, 3, K.shadeHex(P.deskLeg, -0.14), K.INK.wood, 1.8);
+    K.roundRect(tx + w * 0.44 - 15, ty - h + 12, 15, h - 12, 3, K.shadeHex(P.deskLeg, -0.14), K.INK.wood, 1.8);
+    K.roundRect(tx - w * 0.4, ty - 28, w * 0.8, 10, 2, K.shadeHex(P.deskLeg, -0.2), K.INK.wood, 1.4);
+  }
+  if (showTruoc) {
+    K.roundRect(tx - w * 0.47, ty - h + 12, w * 0.94, 20, 3, K.shadeHex(P.deskTop, -0.16), K.INK.wood, 1.7);
+    K.roundRect(tx - w * 0.5, ty - h, w, 16, 5, P.deskTop, K.INK.wood, 2.0);
+    K.roundRect(tx - w * 0.48, ty - h + 2, w * 0.96, 6, 3, P.deskTopLight, null, 0);
+    K.drawWoodGrain(tx - w * 0.46, ty - h + 2, w * 0.92, 12, "rgba(76,55,43,0.22)", 61, 5);
+  }
+}
+
+// Draw cute close-up girl portrait (two pigtails + red bows matching banNu!)
+function drawGirlCloseup(c, t, opts = {}) {
+  const cx = opts.x ?? 580;
+  const cy = opts.y ?? 316;
+  const bow = "#D44738";
+  const hair = P.girlHair;
+  const swing = Math.sin(t * 3.8) * 6;
+  // Two braided pigtails behind face BEFORE calling drawCloseupPortrait!
+  c.save();
+  c.translate(cx, cy);
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(side * 182, 34 + side * swing * 0.3);
+    c.rotate(side * -0.26);
+    K.oval(0, 82, 48, 92, hair, K.INK.hero, 2.8);
+    K.shape("M-18 26Q0 38 18 26M-22 76Q0 90 22 76", null, "#5C4748", 2.2);
+    // Red hair bow clearly peeking beside the ear
+    K.shape("M0 -6Q-38 -32 -48 -2Q-38 24 0 6Z", bow, K.INK.terra, 2.4);
+    K.shape("M0 -6Q38 -32 48 -2Q38 24 0 6Z", bow, K.INK.terra, 2.4);
+    K.oval(0, 0, 12, 12, "#B83529", K.INK.terra, 2.0);
+    c.restore();
+  }
+  c.restore();
+  S.drawCloseupPortrait(c, t, {
+    x: cx,
+    y: cy,
+    faceRx: 152,
+    faceRy: 174,
+    hair,
+    skin: P.boySkin,
+    shirt: P.boyShirt,
+    scarf: P.scarf,
+    noSpike: true,
+    expr: opts.expr || "vui",
+    eyeSparkle: opts.eyeSparkle ?? 0.85,
+    gazeX: opts.gazeX ?? -4,
+    gazeY: opts.gazeY ?? -2,
+    headTilt: opts.headTilt ?? 0.03,
+    speaking: opts.speaking,
+    thinkingHand: 0,
+  });
+}
+
+// Clean dynamic subtitle bar strictly OUTSIDE camera (ZERO speech bubbles!)
+function drawSubtitle(c, activeCue) {
+  if (!activeCue) return;
+  const label = activeCue.speaker === "nam" ? "Bạn nam" : "Bạn nữ";
+  const accent = activeCue.speaker === "nam" ? "#3C678F" : "#C55551";
+  const maxW = 960;
+  const lines = K.wrapTextLines(activeCue.caption, maxW - 148, { size: 21, weight: 800, font: FONT_MAIN });
+  const lh = 26;
+  const boxW = maxW;
+  const boxH = Math.max(60, 24 + lines.length * lh + 16);
+  const bx = 600 - boxW / 2;
+  const by = 666 - boxH;
+  K.roundRect(bx + 3, by + 3, boxW, boxH, 13, "rgba(56,40,43,0.14)", null, 0);
+  K.roundRect(bx, by, boxW, boxH, 13, "#FFF8E6", "#5E4D45", 2.0);
+  K.roundRect(bx + 16, by + (boxH - 28) / 2, 106, 28, 8, accent, null, 0);
+  K.drawText(label, bx + 69, by + boxH / 2, { size: 14.5, weight: 800, font: FONT_MAIN, color: "#FFF8E6" });
+  const startY = by + (boxH - (lines.length - 1) * lh) / 2;
+  lines.forEach((ln, i) => {
+    K.drawText(ln, bx + 138 + (boxW - 156) / 2, startY + i * lh, { size: 21, weight: 800, font: FONT_MAIN, color: "#38282B" });
+  });
+}
+
+function drawCornerChip(c, text, accent = "#D44738", y = 19) {
+  c.save();
+  c.font = `800 15px ${FONT_MAIN}`;
+  const tw = Math.ceil(c.measureText(text.normalize("NFC")).width);
+  const w = tw + 38;
+  K.roundRect(30, y + 3, w, 31, 10, "rgba(56,40,43,0.14)", null, 0);
+  K.roundRect(28, y, w, 31, 10, "#FFF8E6", "#5E4D45", 1.8);
+  K.oval(44, y + 15.5, 5, 5, accent, null, 0);
+  K.drawText(text, 56, y + 15.5, { size: 15, weight: 800, font: FONT_MAIN, color: "#272849", align: "left" });
+  c.restore();
+}
+
+stage.start((t, st) => {
+  const c = st.ctx;
+  const shot = K.cutShot(t, CUTS);
+  const local = shot.local;
+  const activeCue = CUES.find((q) => t >= q.start && t <= q.end + 0.18) || null;
+  const talkNam = !!(activeCue && activeCue.speaker === "nam" && t <= activeCue.end);
+  const talkNu = !!(activeCue && activeCue.speaker === "nu" && t <= activeCue.end);
+
+  c.save();
+  c.scale(st.W / 1200, st.H / 675);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  S.bind(c, t);
+
+  if (shot.index === 0) {
+    // --- SHOT 1 (0.0 - 4.5s): TOÀN lớp học — 4 giỏ táo nằm thật trên bàn, bạn nam cúi đếm ---
+    const cam = {
+      x: K.lerp(-16, 12, K.smoothstep(0, 4.5, local)),
+      y: 0,
+      zoom: K.lerp(1.0, 1.035, K.smoothstep(0.2, 4.2, local)),
+    };
+    const countStep = t >= 2.9 ? 2 : t >= 1.9 ? 1 : t >= 0.9 ? 0 : -1;
+    K.drawLayers(cam, {
+      far: () => I.lopHoc(600, 337.5, { lop: "far" }),
+      mid: () => {
+        I.lopHoc(600, 337.5, { lop: "mid", tieuDeBang: "" });
+        K.drawText("BÀI TOÁN", 677, 168, { size: 22, weight: 800, color: "#F6CB72" });
+        K.drawText("Có tất cả bao nhiêu quả táo?", 677, 232, { size: 32, weight: 800, font: FONT_SERIF, color: P.chalk });
+        I.dongHo(1082, 168, { s: 0.62, gio: 9, phut: 15, giay: Math.floor(t) % 60, chayGiay: true });
+      },
+      main: () => {
+        I.lopHoc(600, 337.5, { lop: "main", banGhe: false });
+        // Center wooden desk grounded on floor (4 woven baskets rest solidly ON top, shoes+shadows stay ABOVE subtitle bar!)
+        const tx = 608, ty = 556, tw = 432, th = 76;
+        const tableTop = ty - th;
+        drawCenterTable(c, tx, ty, tw, th, "sau");
+        I.chauCay(116, 552, { s: 0.62, muc: 0.92 });
+
+        // Boy leaning close on left ACTUALLY touching basket #1 handle, Girl encouraging from right
+        const b1x = tx - 144;
+        const handle1 = K.getAnchor("gioTao", b1x, tableTop, { s: 0.61 }, "tayCam");
+        const namOpts = {
+          s: 0.95,
+          huong: "cheo",
+          bieuCam: t > 2.8 ? "buon" : "thacMac",
+          noi: talkNam,
+          rHandWorld: [handle1[0], handle1[1] + 4],
+          pose: { elbowBendR: 1 },
+          lookAtWorld: [b1x, tableTop - 22],
+          tayTrenBan: true,
+        };
+        I.banNam(390, 564, { ...namOpts, lop: "sau" });
+        I.banNu(892, 564, {
+          s: 0.95, huong: "thang", hanhDong: "dung", bieuCam: "vui",
+          lookAtWorld: [tx, tableTop - 20],
+        });
+        drawCenterTable(c, tx, ty, tw, th, "truoc");
+
+        // 4 slightly uneven baskets sitting firmly on wooden tabletop!
+        const bXs = [tx - 144, tx - 44, tx + 56, tx + 152];
+        bXs.forEach((bx, i) => {
+          const hop = i === 0 && countStep >= 0 ? -Math.abs(Math.sin((t - 0.9) * 5)) * 4 : 0;
+          I.gioTao(bx, tableTop + hop, { s: 0.61, soTao: 3 });
+        });
+        I.banNam(390, 564, { ...namOpts, lop: "tayPhai" });
+
+        // Subtle count tick above basket #1 as boy sighs "1, 2, 3..."
+        if (countStep >= 0 && t < 4.2) {
+          const lbl = `${countStep + 1}`;
+          K.roundRect(b1x - 18, tableTop - 102, 36, 32, 10, "#C55551", "#FFF8E6", 1.8);
+          K.drawText(lbl, b1x, tableTop - 86, { size: 19, weight: 800, color: "#FFF8E6" });
+        }
+      },
+      front: () => I.lopHoc(600, 337.5, { lop: "front" }),
+    });
+  } else if (shot.index === 1) {
+    // --- SHOT 2 (4.5 - 9.0s): TRUNG bạn nữ từ hông lên gợi ý xếp hàng ---
+    const pt = K.smoothstep(0.35, 1.05, local);
+    const cam = { x: K.lerp(12, -8, K.smoothstep(0, 4.5, local)), y: 0, zoom: K.lerp(1.0, 1.032, K.smoothstep(0.2, 4.2, local)) };
+    K.drawLayers(cam, {
+      far: () => {
+        K.washBackdrop(-340, -100, 1880, 900, P.wallTop, P.wallBot, 0.45);
+        K.washBackdrop(-340, 480, 1880, 300, P.dado, K.shadeHex(P.dado, -0.07), 0.3);
+      },
+      mid: () => {
+        // Redrawn rear classroom corner: board edge on left + cozy bookshelf blur on right!
+        K.roundRect(-80, 64, 520, 360, 12, P.boardFrame, K.INK.wood, 2.4);
+        K.roundRect(-60, 88, 476, 312, 4, P.board, K.INK.slate, 2.0);
+        K.drawText("XẾP HÀNG", 200, 180, { size: 42, weight: 800, color: "#F6CB72" });
+        K.drawText("NHANH HƠN!", 200, 240, { size: 36, weight: 800, color: P.chalk });
+        // Low shelf corner behind right
+        K.roundRect(960, 300, 300, 260, 8, "#A4724B", K.INK.wood, 2.0);
+        ["#C55551", "#3C678F", "#829858", "#D8A84E"].forEach((col, i) => {
+          K.roundRect(990 + i * 36, 232, 26, 68, 3, col, K.INK.wood, 1.4);
+        });
+      },
+      main: () => {
+        // Girl framed waist-up cleanly using her near LEFT arm to point left (NO crossing scarf, NO leg stubs!)
+        const rest = [722, 476];
+        const aim = [644, 412];
+        I.banNu(828, 848, {
+          s: 2.66,
+          huong: "thang",
+          bieuCam: local > 0.6 ? "vui" : "binhThuong",
+          noi: talkNu,
+          tayTrenBan: true,
+          lHandWorld: [K.lerp(rest[0], aim[0], pt), K.lerp(rest[1], aim[1], pt)],
+          rHandWorld: [890, 588],
+          pose: { elbowBendL: -1, elbowBendR: 1 },
+          lookAtWorld: [320, 350],
+        });
+      },
+      front: () => {
+        // Soft table-edge basket hint bottom-left framing the conversation
+        K.roundRect(-60, 520, 420, 200, 10, "#9E6D4B", K.INK.wood, 2.2);
+        I.gioTao(210, 524, { s: 1.05, soTao: 3 });
+      },
+    });
+  } else if (shot.index === 2) {
+    // --- SHOT 3 (9.0 - 13.2s): CẬN MẶT bạn nam suy nghĩ -> "À ha!" mắt sáng lấp lánh ---
+    const drop = 1 - K.smoothstep(0.25, 0.55, local);
+    const sparkle = K.smoothstep(0.35, 0.8, local);
+    const cam = { x: 0, y: K.lerp(4, -6, K.smoothstep(0.3, 3.8, local)), zoom: K.lerp(1.0, 1.05, K.smoothstep(0.3, 3.8, local)) };
+    S.lopHoc.canMat(t, {
+      cam,
+      x: 525,
+      expr: local >= 0.45 ? "vui" : "suyNghi",
+      eyeSparkle: sparkle,
+      thinkingHand: drop,
+      speaking: talkNam,
+      gazeX: K.lerp(-6, 6, sparkle),
+      gazeY: K.lerp(-8, 0, sparkle),
+      headTilt: K.lerp(-0.05, 0.03, sparkle),
+    });
+    if (local >= 0.6) {
+      const sc = K.spring(local - 0.6, { stiffness: 185, damping: 13 });
+      K.withScreenOverlay(() => {
+        c.save();
+        c.translate(950, 310);
+        c.scale(sc, sc);
+        K.roundRect(-130, -56, 260, 112, 20, "#FFF8E6", "#C55551", 3.0);
+        K.drawText("4 nhóm", 0, -18, { size: 34, weight: 800, font: FONT_SERIF, color: "#C55551" });
+        K.drawText("Mỗi nhóm 3 quả!", 0, 26, { size: 20, weight: 800, font: FONT_MAIN, color: "#272849" });
+        c.restore();
+      });
+    }
+  } else if (shot.index === 3) {
+    // --- SHOT 4 (13.2 - 17.4s): CẬN ĐỒ VẬT — MÁY ĐỨNG YÊN! Bàn tay xếp 4 giỏ táo ngay hàng trên bàn ---
+    const staticCam = { x: 0, y: 0, zoom: 1.0 };
+    const starts = [
+      { sx: 170, sy: 512, ex: 210, ey: 472 },
+      { sx: 465, sy: 422, ex: 470, ey: 472 },
+      { sx: 735, sy: 520, ex: 730, ey: 472 },
+      { sx: 1010, sy: 428, ex: 990, ey: 472 },
+    ];
+    let activeHand = null;
+    const pos = starts.map((stPt, i) => {
+      const u = K.smoothstep(0.35 + i * 0.72, 1.02 + i * 0.72, local);
+      const x = K.lerp(stPt.sx, stPt.ex, u);
+      const y = K.lerp(stPt.sy, stPt.ey, u);
+      if (u > 0.02 && u < 0.98) activeHand = [x + 56, y - 34];
+      return { x, y, u };
+    });
+
+    K.drawLayers(staticCam, {
+      far: () => {
+        K.washBackdrop(-340, -80, 1880, 440, "#EFE2C1", "#D8C692", 0.4);
+        K.roundRect(140, 120, 260, 200, 20, "rgba(122,80,51,0.14)", null, 0);
+        K.roundRect(780, 90, 320, 220, 14, "rgba(71,96,80,0.14)", null, 0);
+      },
+      mid: () => {
+        K.shape("M-360 302L1560 302L1680 740L-480 740Z", P.deskTop, K.INK.wood, 2.8);
+        K.shape("M-360 302L1560 302L1580 396L-380 396Z", P.deskTopLight, null, 0);
+        K.shape("M160 302L640 302L540 710L-60 710Z", "rgba(255,248,224,0.16)", null, 0);
+        for (let px = -300; px <= 1500; px += 220) {
+          K.strokeLine(px, 302, px + (px - 600) * 0.24, 740, "rgba(92,58,34,0.22)", 2.0);
+        }
+        K.drawWoodGrain(-320, 314, 1840, 380, "rgba(86,52,30,0.18)", 83, 24);
+        K.roundRect(-360, 292, 1920, 14, 0, "#B07C50", K.INK.wood, 2.2);
+        // Subtle dashed alignment guide once sorting begins
+        if (local > 0.25) {
+          c.save();
+          c.setLineDash([12, 10]);
+          K.strokeLine(110, 474, 1090, 474, "rgba(255,248,224,0.52)", 2.5);
+          c.restore();
+        }
+      },
+      main: () => {
+        // Draw baskets sorted back-to-front by Y so overlaps look physically real!
+        const order = pos.map((p, idx) => ({ ...p, idx })).sort((a, b) => a.y - b.y);
+        order.forEach(({ x, y, u, idx }) => {
+          I.gioTao(x, y, { s: 1.24, soTao: 3 });
+          if (u >= 0.92) {
+            const pop = K.spring(local - (0.95 + idx * 0.72), { stiffness: 220, damping: 14 });
+            c.save();
+            c.translate(x, y + 36);
+            c.scale(pop, pop);
+            K.roundRect(-24, -18, 48, 36, 10, "#3C678F", "#FFF8E6", 2.0);
+            K.drawText("3", 0, 0, { size: 22, weight: 800, color: "#FFF8E6" });
+            c.restore();
+          }
+        });
+        if (activeHand) {
+          S.drawCloseupHand(c, activeHand[0], activeHand[1], { rot: -0.32, s: 1.0, pinch: 0.85, sleeve: P.boyShirt, skin: P.boySkin });
+        }
+      },
+    });
+  } else if (shot.index === 4) {
+    // --- SHOT 5 (17.4 - 22.3s): TRUNG góc bảng — MÁY ĐỨNG YÊN! Nhẩm 3 -> 6 -> 9 -> 12 & 3 × 4 = 12 ---
+    const staticCam = { x: 0, y: 0, zoom: 1.0 };
+    const marks = [18.25, 18.90, 19.55, 20.20];
+    const done12 = t >= 20.75;
+    const pop12 = done12 ? K.spring(t - 20.75, { stiffness: 200, damping: 13 }) : 0;
+
+    K.drawLayers(staticCam, {
+      far: () => {
+        K.washBackdrop(-340, -100, 1880, 900, P.wallTop, P.wallBot, 0.45);
+        K.washBackdrop(-340, 518, 1880, 260, P.dado, K.shadeHex(P.dado, -0.07), 0.3);
+      },
+      mid: () => {
+        K.roundRect(14, 62, 916, 444, 12, "rgba(56,40,43,0.16)", null, 0);
+        K.roundRect(0, 48, 922, 446, 12, P.boardFrame, K.INK.wood, 2.8);
+        K.drawWoodGrain(4, 52, 914, 438, "rgba(58,36,24,0.34)", 29, 14);
+        K.roundRect(26, 74, 870, 394, 4, P.board, K.INK.slate, 2.0);
+        K.roundRect(-24, 486, 972, 26, 6, "#6F4930", K.INK.wood, 2.2);
+
+        K.drawText("PHÉP NHÂN DIỆU KỲ", 460, 118, { size: 26, weight: 800, color: "#F6CB72" });
+
+        // 4 aligned baskets visually inside the chalkboard diagram + cumulative skip-count badges!
+        const rowXs = [210, 376, 542, 708];
+        rowXs.forEach((rx, i) => {
+          const hit = t >= marks[i];
+          const pulse = hit && t - marks[i] < 0.4 ? Math.sin(((t - marks[i]) / 0.4) * Math.PI) * 0.1 : 0;
+          I.gioTao(rx, 244, { s: 0.72 * (1 + pulse), soTao: 3 });
+          const badgeTxt = hit ? String((i + 1) * 3) : "3";
+          const badgeBg = hit ? (i === 3 ? "#C55551" : "#3C678F") : "rgba(255,248,230,0.22)";
+          K.roundRect(rx - 28, 260, 56, 36, 10, badgeBg, "#FFF8E6", 2.0);
+          K.drawText(badgeTxt, rx, 278, { size: 22, weight: 800, color: "#FFF8E6" });
+        });
+
+        K.drawText("3 + 3 + 3 + 3", 460, 336, { size: 32, weight: 800, color: "rgba(255,248,230,0.88)" });
+        // Main multiplication equation badge
+        c.save();
+        c.translate(460, 404);
+        if (done12) c.scale(K.lerp(0.95, 1.04, Math.min(1, pop12)), K.lerp(0.95, 1.04, Math.min(1, pop12)));
+        K.roundRect(-248, -38, 496, 76, 16, done12 ? "#C55551" : "rgba(255,248,230,0.16)", "#F6CB72", 3.0);
+        K.drawText(done12 ? "3 × 4 = 12 quả táo!" : "3 × 4 = ?", 0, 0, {
+          size: 40, weight: 800, font: FONT_SERIF, color: "#FFF8E6",
+        });
+        c.restore();
+      },
+      main: () => {
+        // Boy framed waist-up pointing naturally downward-bent elbow at the multiplication equation!
+        I.banNam(1018, 798, {
+          s: 2.36,
+          huong: "cheo",
+          flip: true,
+          bieuCam: done12 ? "tuHao" : "vui",
+          noi: talkNam,
+          cam: "but",
+          pose: { elbowBendR: 1, elbowBendL: -1 },
+          rHandWorld: [872, done12 ? 412 : 316],
+          lookAtWorld: [460, done12 ? 404 : 250],
+        });
+      },
+      front: () => {
+        c.save();
+        c.globalAlpha = 0.52;
+        K.shape("M-90 710Q10 594 68 588Q52 560 58 534Q68 498 112 498Q156 498 164 534Q170 560 152 588Q208 594 248 710Z", "#38282B", null, 0);
+        c.restore();
+      },
+    });
+  } else if (shot.index === 5) {
+    // --- SHOT 6 (22.3 - 25.0s): CẬN MẶT bạn nữ vui tươi khen ngợi ---
+    const cam = { x: 0, y: 0, zoom: K.lerp(1.0, 1.045, K.smoothstep(0.1, 2.5, local)) };
+    K.drawLayers(cam, {
+      far: () => {
+        K.washBackdrop(-340, -100, 1880, 900, "#F6E3D7", "#EED1C2", 0.54);
+        K.oval(920, 180, 260, 220, "rgba(246,203,114,0.24)", null, 0);
+        K.oval(180, 560, 230, 190, "rgba(184,214,219,0.24)", null, 0);
+      },
+      main: () => {
+        drawGirlCloseup(c, t, {
+          x: 615,
+          y: 318,
+          expr: "vui",
+          eyeSparkle: 0.9,
+          speaking: talkNu,
+          gazeX: -6,
+          gazeY: -2,
+          headTilt: Math.sin(t * 2.8) * 0.035,
+        });
+        // Small warm celebration sparkles off to the sides (never overlapping face!)
+        I.ngoiSao(250, 220, { s: 0.58 + Math.sin(t * 6) * 0.08, mau: "#F3AF45", lapLanh: true });
+        I.ngoiSao(970, 240, { s: 0.52 + Math.cos(t * 5) * 0.07, mau: "#D44738", lapLanh: true });
+      },
+    });
+  } else {
+    // --- SHOT 7 (25.0 - 28.0s): TOÀN lớp học — ăn mừng, vỗ tay, 4 giỏ táo ngay ngắn trên bàn ---
+    const cam = { x: 0, y: 0, zoom: K.lerp(1.03, 1.0, K.smoothstep(0, 2.6, local)) };
+    K.drawLayers(cam, {
+      far: () => I.lopHoc(600, 337.5, { lop: "far" }),
+      mid: () => {
+        I.lopHoc(600, 337.5, { lop: "mid", tieuDeBang: "" });
+        K.drawText("KẾT QUẢ", 677, 168, { size: 22, weight: 800, color: "#F6CB72" });
+        K.drawText("3 × 4 = 12 quả táo!", 677, 236, { size: 46, weight: 800, font: FONT_SERIF, color: "#FFF8E6" });
+        I.dongHo(1082, 168, { s: 0.62, gio: 9, phut: 16, giay: Math.floor(t) % 60, chayGiay: true });
+      },
+      main: () => {
+        I.lopHoc(600, 337.5, { lop: "main", banGhe: false });
+        // Wide spacing (>=280px between characters!) + shoes & table shadow visible above subtitle bar!
+        I.banNam(310, 564, { s: 0.95, huong: "thang", hanhDong: "reoMung", bieuCam: "tuHao", noi: false });
+        I.banNu(892, 564, { s: 0.95, huong: "thang", hanhDong: "voTay", bieuCam: "vui", noi: talkNu });
+        drawCenterTable(c, 600, 556, 430, 76, "all");
+        const alignedXs = [462, 554, 646, 738];
+        alignedXs.forEach((bx) => I.gioTao(bx, 480, { s: 0.6, soTao: 3 }));
+        // Confetti bursts in completely open pale wall space (NOT over window or clock!)
+        const pConf = K.clamp(local / 2.8, 0, 1);
+        I.phaoGiay(220, 355, { s: 0.85, tienDo: pConf, seed: 511 });
+        I.phaoGiay(1020, 350, { s: 0.85, tienDo: pConf, seed: 622 });
+      },
+      front: () => I.lopHoc(600, 337.5, { lop: "front" }),
+    });
+  }
+
+  // --- STATIONARY PAPER GRAIN + LABELS + SUBTITLE (strictly OUTSIDE camera!) ---
+  K.withScreenOverlay(() => {
+    K.applyPaperGrain(c, 1200, 675, 0.34, 0.10);
+    const shotNames = [
+      "Lớp học · Toàn cảnh",
+      "Bạn nữ · Góc trung",
+      "Bạn nam · Cận mặt",
+      "Trên bàn · Cận đồ vật",
+      "Góc bảng · Phép nhân",
+      "Bạn nữ · Cận mặt",
+      "Lớp học · Tổng kết",
+    ];
+    // Place chip cleanly below bunting pennants on Shots 1 & 7 so it never covers them!
+    const chipY = shot.index === 0 || shot.index === 6 ? 58 : 19;
+    drawCornerChip(c, shotNames[shot.index] || "", shot.index % 2 === 0 ? "#D44738" : "#3C678F", chipY);
+    drawSubtitle(c, activeCue);
+  });
+
+  c.restore();
+});
+</script>
+</body>
+</html>
