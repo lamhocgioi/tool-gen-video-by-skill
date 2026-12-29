@@ -14,8 +14,8 @@ Script / Topic / Audio
    │       ├─ Frame boundary check & pairwise text collision IoU
    │       └─ Pixel luminance & frame-to-frame motion delta verification
    │
-   ├──► 3. Audio & Speech Pipeline (`core/audio/`)
-   │       ├─ `tts_align.py`: Neural `edge-tts` + word boundaries (`.srt` + `captions.json`) + offline fallback
+   ├──► 3. Audio & Speech Pipeline (`core/audio/` & `studio/`)
+   │       ├─ `omnivoice_engine.py` + `tts_align.py` / `studio/tts-worker.py`: Local OmniVoice GGUF `Q8_0` + Vulkan (`nam`/`nu` voice cloning, `.srt` + `captions.json`, zero cloud API)
    │       ├─ `synth_audio.py`: 14 procedural Foley SFX + 6 ambient BGM beds (48kHz stereo NumPy/SciPy)
    │       └─ `mix_master.py`: Sidechain voice ducking (-9 dB) + FFmpeg EBU R128 (`-14 LUFS`)
    │
@@ -64,8 +64,8 @@ npm run serve
 node core/render/readcheck.mjs giay-cat-day-hoc --aspect both
 
 # 3. Build a complete voiced, Foley-scored, -14 LUFS MP4 + WebP preview in one command
-node core/build-film.mjs giay-cat-day-hoc --out out/giay-cat-day-hoc/teded-demo.mp4 --webp out/giay-cat-day-hoc/teded.webp --poster out/giay-cat-day-hoc/teded-poster.webp
+node core/build-film.mjs giay-cat-day-hoc --out out/giay-cat-day-hoc/demo.mp4 --webp out/giay-cat-day-hoc/demo.webp --poster out/giay-cat-day-hoc/poster.webp
 
-# 4. Run the full repository test & QA suite
-npm test
+# 4. Launch Web Studio (local & Wi-Fi/LAN)
+npm run studio
 ```

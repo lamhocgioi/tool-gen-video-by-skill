@@ -42,14 +42,14 @@ tool-gen-video-by-skill/
 │   │   ├── browser.mjs               # Tự tìm Chrome/Edge trên Windows/macOS/Linux & mở playwright-core
 │   │   ├── readcheck.mjs             # Cổng QA tự động kiểm tra tràn chữ, đè chữ, frame đen/đứng hình
 │   │   └── render-video.mjs          # Chụp từng frame JPEG & pipe vào FFmpeg tạo MP4 / WebP
-│   ├── audio/                        # Hệ thống giọng đọc & âm thanh 48kHz Stereo
-│   │   ├── tts_align.py              # Tạo giọng đọc edge-tts + file căn mốc từng từ (.json, .srt)
-│   │   ├── synth_audio.py            # Tổng hợp 14 SFX Foley & 6 nhạc nền BGM bằng NumPy/SciPy
-│   │   ├── mix_master.py             # Đặt SFX theo timeline, sidechain ducking (-9 dB), chuẩn -14 LUFS
-│   │   └── openspeaker-tts.mjs       # Tùy chọn gọi OpenSpeaker API (ElevenLabs/MiniMax...) nếu cần
-│   └── mcp/                          # MCP Server & giao diện Explainer Studio cho Antigravity
-├── styles/                           # Chỉ giữ lại style giay-cat-day-hoc (STYLE.md + demo + INDEX.md)
-├── projects/                         # Nơi bạn tạo các video tùy chỉnh (ví dụ: projects/f-corp-day/)
+│   └── audio/                        # Hệ thống giọng đọc & âm thanh 48kHz Stereo
+│       ├── omnivoice_engine.py       # Quản lý `tts-server.exe` OmniVoice GGUF Q8_0 + Vulkan (nạp nhiều giọng vào VRAM)
+│       ├── tts_align.py              # Tạo giọng đọc OmniVoice offline + căn mốc câu (.json, .srt)
+│       ├── synth_audio.py            # Tổng hợp 14 SFX Foley & 6 nhạc nền BGM bằng NumPy/SciPy
+│       └── mix_master.py             # Đặt SFX theo timeline, sidechain ducking (-9 dB), chuẩn -14 LUFS
+├── studio/                           # Web Studio tạo/sửa/xem trước video (server.mjs, tts-worker.py, voices/)
+├── styles/                           # Style giay-cat-day-hoc (STYLE.md + demo + items + INDEX.md)
+├── projects/                         # Nơi lưu mã nguồn từng video (ví dụ: projects/bon-gio-tao-v2/)
 └── out/                              # Thư mục xuất file .mp4, .srt, .webp thành phẩm
 ```
 
@@ -116,11 +116,11 @@ sẽ thực hiện tự động các bước sau:
 ### 4.3. Hệ thống giọng đọc & âm thanh (`core/audio/`)
 Engine âm thanh chạy bằng Python (`48kHz`, `stereo 16-bit WAV`), không cần mua sample pack bên ngoài:
 
-1. **Giọng đọc & căn phụ đề (`tts_align.py`):**
-   - Dùng `edge-tts` (dịch vụ TTS miễn phí không cần API key, hỗ trợ tiếng Việt `vi-VN-NamMinhNeural` / `vi-VN-HoaiMyNeural`, tiếng Anh, tiếng Trung...).
-   - Thu nhận sự kiện `WordBoundary` để biết chính xác từng từ bắt đầu/kết thúc ở mili-giây nào -> xuất ra `voice.wav`, `captions.json` (để code cảnh quay khớp đúng nhịp) và `captions.srt`.
-   - *Lưu ý:* Nếu chạy **trước** bước viết `index.html` như ta đã làm ở `projects/f-corp-day/`, bạn sẽ có mốc thời gian thật (ví dụ `56.59s`) để cắt cảnh chuẩn xác theo giọng nói.
-   - Nếu không có mạng/chưa cài `edge-tts`, script tự fallback sang chế độ tạo track im lặng tính giờ theo tốc độ đọc (hoặc `say` trên macOS).
+1. **Giọng đọc & căn phụ đề (`omnivoice_engine.py`, `studio/tts-worker.py`, `tts_align.py`):**
+   - Dùng **OmniVoice GGUF `Q8_0` + Vulkan** chạy hoàn toàn offline trên GPU AMD (`Vulkan0`, hoặc `OMNIVOICE_DEVICE=CPU` trong `.env`), dùng chung bộ runtime tại `OMNIVOICE_DIR`.
+   - Clone từ cặp giọng mẫu `studio/voices/nam.{wav,txt}` và `studio/voices/nu.{wav,txt}` (nạp 1 lần vào VRAM cho toàn bộ câu hội thoại của video, cache từng câu theo `SHA-1` gồm fingerprint file giọng mẫu nên đổi giọng sẽ tự tạo lại).
+   - Xuất ra `voice.wav` (`48kHz`), `captions.json` và `.srt` khớp thời lượng thật của từng câu.
+   - Nếu thiếu bộ `omnivoice_vulkan/` hoặc GPU lỗi, hệ thống **báo lỗi rõ ràng** (không âm thầm rơi về `edge-tts` hay xuất video câm).
 
 2. **Tổng hợp nhạc nền & hiệu ứng bằng toán học (`synth_audio.py`):**
    - **14 hiệu ứng Foley:** `whoosh`, `pop`, `click`, `keystroke`, `marker`, `riser`, `sub_drop`, `chime`, `radar_ping`, `paper_flip`, `data_tick`, `glitch`, `shutter`, `stamp`. Tất cả được sinh trực tiếp từ sóng sin, bộ lọc Butterworth (`scipy.signal.butter`) và envelope ADSR.
