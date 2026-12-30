@@ -1,7 +1,7 @@
 {
   "name": "explainer-video",
   "version": "4.0.0",
-  "description": "Replicate 100+ iconic YouTube 3D & animation channels (Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, Branch Education) and explore developer 3D launch styles in pure Three.js/Canvas code ($0 AI generation cost).",
+  "description": "Studio tạo video hoạt hình giấy cắt dạy học tiểu học bằng code (Canvas 2D + Three.js + FFmpeg), tích hợp AGY và OmniVoice GGUF Q8_0 + Vulkan local.",
   "type": "module",
   "bin": {
     "explainer-video": "./core/cli.mjs"
@@ -37,9 +37,7 @@
   "scripts": {
     "render": "node core/render/render-video.mjs",
     "readcheck": "node core/render/readcheck.mjs",
-    "serve": "node core/render/server.mjs",
-    "studio": "node studio/server.mjs",
-    "gallery": "node core/render/server.mjs"
+    "studio": "node studio/server.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.50.0",

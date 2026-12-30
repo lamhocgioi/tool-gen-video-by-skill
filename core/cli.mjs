@@ -11,7 +11,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { REPO_ROOT, startStaticServer } from "./render/server.mjs";
 
@@ -45,51 +44,24 @@ function groupByStation(styles) {
   return Array.from(map.values());
 }
 
-const STYLE_ALIASES = {
-  laptop: "macbook-3d-showcase",
-  "3d-laptop": "macbook-3d-showcase",
-  macbook: "macbook-3d-showcase",
-  skyline: "github-3d-skyline",
-  "3d-skyline": "github-3d-skyline",
-  github: "github-3d-skyline",
-  terminal: "cli-terminal-launch",
-  cli: "cli-terminal-launch",
-};
-
-const LAUNCH_COMPATIBLE_STYLES = new Set([
-  "macbook-3d-showcase",
-  "github-3d-skyline",
-  "cli-terminal-launch",
-]);
-
 function printHelp() {
   const styles = loadAllStyles();
   const { version } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8"));
   console.log(`
-  ◆ explainer-video v${version} — 100+ YouTube 3D & animation styles + developer 3D launches in pure code
+  ◆ explainer-video v${version} — Deterministic code animation studio (${styles.length} style(s))
 
-  INSTANT REPO / URL TO 3D LAUNCH VIDEO:
-    npx explainer-video <owner/repo>                    Turn any GitHub repo into a 3D launch MP4
-    npx explainer-video https://github.com/owner/repo   Full GitHub URL -> 1080p MP4 (-14 LUFS audio)
-    npx explainer-video .                               Turn your current local repo into a launch MP4
-    npx explainer-video <repo> --style skyline          Choose: macbook (default) | skyline | cli
-    npx explainer-video <repo> --aspect both            Export both 16:9 (X/YouTube) & 9:16 (Reels/Shorts)
-    npx explainer-video <repo> --voice                  Add neural TTS voiceover + .srt subtitles
-
-  STUDIO & ENGINE COMMANDS:
-    npx explainer-video list                            List all ${styles.length} deterministic templates (${groupByStation(styles).length} categories)
-    npx explainer-video render <style-id> --out a.mp4   Render any of the ${styles.length} templates or custom HTML
-    npx explainer-video studio [--port 4173]            Launch local interactive gallery & live stage
-    npx explainer-video trailer                         Render the 24s 128-BPM flagship sizzle trailer
+  COMMANDS:
+    node core/cli.mjs list                            List all ${styles.length} installed style(s)
+    node core/cli.mjs render <style-id> --out a.mp4   Render a style demo or custom project HTML
+    node studio/server.mjs                            Launch Web Studio (local & Wi-Fi/LAN)
 
   OPTIONS:
-    --style <id>       Launch template: macbook-3d-showcase | github-3d-skyline | cli-terminal-launch
     --aspect <ratio>   16:9 (default) | 9:16 | both
-    --out <file.mp4>   Output MP4 file path (default: ./out/<name>/<name>-launch.mp4)
+    --out <file.mp4>   Output MP4 file path (default: ./out/<name>/<name>-<aspect>.mp4)
     --webp <file.webp> Optional looping animated WebP preview
     --fps <number>     Frame rate (default: 30)
     --duration <sec>   Override clip duration in seconds
-    --voice            Synthesize neural TTS narration + .srt captions
+    --voice            Synthesize local OmniVoice narration + .srt captions
     --silent           Skip -14 LUFS BGM & Foley audio mastering
 `);
 }
@@ -109,8 +81,7 @@ function sanitizeSlug(str) {
 async function runList() {
   const styles = loadAllStyles();
   const groups = groupByStation(styles);
-  console.log(`\n  ◆ Explainer Video Catalog — ${styles.length} Deterministic Templates across ${groups.length} Categories`);
-  console.log("    100+ YouTube 3D & animation styles + developer 3D launches, CLI demos and Shorts\n");
+  console.log(`\n  ◆ Explainer Video Catalog — ${styles.length} Deterministic Template(s) across ${groups.length} Category(ies)\n`);
   for (const g of groups) {
     console.log(`  [${g.id.slice(0, 2)}] ${g.titleEn} (${g.styles.length})`);
     for (const s of g.styles) {

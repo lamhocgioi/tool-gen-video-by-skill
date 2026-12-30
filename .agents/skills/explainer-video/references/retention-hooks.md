@@ -10,13 +10,13 @@
 ## 2. Translating Abstract Concepts Into Pure-Code Motion
 Never put a wall of bullet points on screen. Convert every paragraph into one of these 8 deterministic visual structures:
 
-| Concept Type | Visual Structure in `primitives.js` / `motion.js` |
+| Concept Type | Visual Structure in `motion.js` / Style `items/` |
 | --- | --- |
-| Cause → Effect / Pipeline | `drawFlowEdge` with animated glowing packets between `drawCard` nodes |
-| Before vs. After / A vs. B | Split arena or `drawBarChart` with opposing accent colors |
-| Growth / Crash Over Time | `drawLineChart` with area gradient + live tracking tip chip |
-| Financial / Market Mechanics | `drawCandlestickChart` + moving average or `drawDonutChart` |
-| Geographic / Supply Chain | `drawWorldMap` + `lonLatToXY` + `drawRouteArc` + `drawMapPin` |
-| System / Hardware Layers | `drawIsoPrism` 2.5D stack or Three.js exploded vertical layers |
-| Software / CLI Workflow | `drawWindowChrome` with typewriter code/terminal & cursor zoom |
+| Cause → Effect / Pipeline | Animated glowing packets flowing between connected cards |
+| Before vs. After / A vs. B | Split arena or opposing-color bar comparison |
+| Growth / Crash Over Time | Line curve with area fill + live tracking tip |
+| Financial / Market Mechanics | Candlestick/moving-average or donut breakdown |
+| Geographic / Supply Chain | Map outline + animated route arc + pins |
+| System / Hardware Layers | Isometric 2.5D stack or exploded vertical layers |
+| Software / CLI Workflow | Window frame with typewriter code/terminal & cursor zoom |
 | Probability / Compounding | Deterministic `createRng` 120-dot simulation sorting into buckets |

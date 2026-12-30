@@ -25,17 +25,13 @@ Khác với các công cụ AI sinh video (Sora, Runway, Kling...) hay quay màn
 tool-gen-video-by-skill/
 ├── .agents/skills/explainer-video/   # Skill để AI Agent (Antigravity) tự động đọc và điều khiển
 │   ├── SKILL.md                      # Quy trình 5 bước chuẩn từ kịch bản -> QA -> MP4
-│   └── references/                   # Playbook đạo diễn, bảng màu, danh mục 132 style, hướng dẫn TTS
+│   └── references/                   # Playbook đạo diễn, bảng màu, danh mục style, hướng dẫn TTS
 ├── core/                             # Engine lõi
 │   ├── build-film.mjs                # Pipeline 1 lệnh: QA -> TTS -> Mix âm thanh -> Render MP4
-│   ├── cli.mjs                       # CLI đa năng (list, render, studio, biến GitHub repo thành video)
-│   ├── repo-ingest.mjs               # Đọc dữ liệu GitHub repo để dựng video giới thiệu dự án
+│   ├── cli.mjs                       # CLI đa năng (list, render, studio)
 │   ├── runtime/                      # Thư viện JS chạy trong trình duyệt khi vẽ từng frame
 │   │   ├── stage.js                  # ExplainerStage: quản lý canvas, camera, vùng an toàn, registry chữ
 │   │   ├── motion.js                 # Toán học chuyển động: spring, Easing, createRng, noise2D
-│   │   ├── physical-world.js         # Dựng thế giới 3D Three.js có ánh sáng/bóng đổ thực
-│   │   ├── cinema.js / cinema-fx.js  # Nhịp cắt cảnh, phụ đề, hiệu ứng chuyển cảnh điện ảnh
-│   │   ├── primitives.js / sketch-fx.js / shaders.js / three-helpers.js
 │   │   └── player.js                 # Thanh tua tương tác khi xem trước trên trình duyệt
 │   ├── render/                       # Hệ thống chạy trình duyệt ẩn & xuất video
 │   │   ├── server.mjs                # HTTP server tĩnh nội bộ (zero-dependency)
