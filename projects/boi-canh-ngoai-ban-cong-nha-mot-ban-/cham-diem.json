@@ -1,0 +1,23 @@
+{
+  "vong": 0,
+  "kieu": "readcheck",
+  "daKiemTra": true,
+  "trangThai": "dat",
+  "datTatCa": true,
+  "nhanXet": "Kiểm tra tự động bằng readcheck đạt (0 token AI · minPixelStd=29.19 · maxMotionDiff=31.75).",
+  "anhDaXem": [],
+  "cuMay": [],
+  "readcheck": {
+    "target": "projects/boi-canh-ngoai-ban-cong-nha-mot-ban-/index.html",
+    "passed": true,
+    "aspects": {
+      "16:9": {
+        "passed": true,
+        "duration": 40.49,
+        "minPixelStd": 29.19,
+        "maxMotionDiff": 31.75,
+        "issues": []
+      }
+    }
+  }
+}

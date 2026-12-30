@@ -557,6 +557,188 @@
     return lines;
   }
 
+  // Single shared dual-aspect subtitle renderer (always drawn in TRUE output pixels, outside camera!)
+  const _subtitleWarned = new Set();
+  function resolveSpeakerBadge(speaker, accent) {
+    const raw = String(speaker || "").trim();
+    if (!raw) return { label: "", color: accent || "#3C678F" };
+    const low = raw.toLowerCase();
+    if (low === "nam" || low === "ban nam" || low === "bạn nam") return { label: "Bạn nam", color: accent || "#3C678F" };
+    if (low === "nu" || low === "nữ" || low === "ban nu" || low === "bạn nữ") return { label: "Bạn nữ", color: accent || "#C55551" };
+    if (low === "co" || low === "cô" || low === "cogiao" || low === "cô giáo") return { label: "Cô giáo", color: accent || "#4C6353" };
+    if (low === "thay" || low === "thầy" || low === "thaygiao" || low === "thầy giáo") return { label: "Thầy giáo", color: accent || "#3C678F" };
+    return { label: raw, color: accent || "#3C678F" };
+  }
+
+  function wrapLinesOnCtx(c, text, maxWidth, fontStr) {
+    const paras = String(text ?? "").normalize("NFC").split(/\r?\n/);
+    const lines = [];
+    c.font = fontStr;
+    for (const para of paras) {
+      const words = para.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) continue;
+      let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const next = `${cur} ${words[i]}`;
+        if (c.measureText(next).width <= maxWidth) {
+          cur = next;
+        } else {
+          lines.push(cur);
+          cur = words[i];
+        }
+      }
+      lines.push(cur);
+    }
+    return lines.length ? lines : [""];
+  }
+
+  function roundRectOnCtx(c, x, y, w, h, r, fill, stroke, lw = 0) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.lineTo(x + w - rad, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rad);
+    c.lineTo(x + w, y + h - rad);
+    c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    c.lineTo(x + rad, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rad);
+    c.lineTo(x, y + rad);
+    c.quadraticCurveTo(x, y, x + rad, y);
+    c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke && lw > 0) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+  }
+
+  // Usage: Items.kit.drawSubtitle(ctx, { speaker, text, accent, W, H, isPortrait })
+  //    or: Items.kit.drawSubtitle({ speaker, text, accent, W, H, isPortrait })
+  function drawSubtitle(ctxOrOpts, maybeOpts) {
+    let c, opts;
+    if (ctxOrOpts && typeof ctxOrOpts.save === "function") {
+      c = ctxOrOpts;
+      opts = maybeOpts || {};
+    } else {
+      c = ensureCtx();
+      opts = ctxOrOpts || {};
+    }
+    const text = String(opts.text ?? opts.caption ?? "").trim();
+    if (!text) return;
+
+    const W = Number(opts.W || (c.canvas && c.canvas.width) || (opts.isPortrait ? 1080 : 1920));
+    const H = Number(opts.H || (c.canvas && c.canvas.height) || (opts.isPortrait ? 1920 : 1080));
+    const isPortrait = typeof opts.isPortrait === "boolean" ? opts.isPortrait : H > W;
+    const font = opts.font || FONT_SANS;
+    const { label, color: badgeColor } = resolveSpeakerBadge(opts.speaker, opts.accent);
+
+    c.save();
+    // Draw strictly in native output pixels so 1200x675 scaling NEVER distorts subtitle font px!
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.textBaseline = "middle";
+
+    if (!isPortrait) {
+      // 16:9 (1920x1080): font 35px, speaker inline same row, 1 line = 70px, 2 lines = 110px, bottom gap 24px
+      const fontSize = 35;
+      const lineH = 42;
+      const fontStr = `800 ${fontSize}px ${font}`;
+      const badgeFontStr = `800 23px ${font}`;
+      const maxBoxW = Math.min(1740, W - 120);
+      const padX = 24;
+      const gapBadge = label ? 20 : 0;
+
+      c.font = badgeFontStr;
+      const badgeW = label ? Math.ceil(c.measureText(label.normalize("NFC")).width) + 34 : 0;
+      const maxTextW = Math.max(200, maxBoxW - padX * 2 - badgeW - gapBadge);
+
+      let lines = wrapLinesOnCtx(c, text, maxTextW, fontStr);
+      if (lines.length > 2) {
+        if (!_subtitleWarned.has(text)) {
+          _subtitleWarned.add(text);
+          console.warn(`[drawSubtitle 16:9] Câu dài quá 2 dòng ở cỡ ${fontSize}px — hãy tách thành nhiều cue thay vì thu nhỏ chữ: "${text}"`);
+        }
+        lines = lines.slice(0, 2);
+      }
+      c.font = fontStr;
+      const measuredMax = Math.max(...lines.map((ln) => c.measureText(ln).width), 160);
+      const boxW = Math.min(maxBoxW, Math.ceil(padX * 2 + badgeW + gapBadge + measuredMax + 8));
+      const boxH = lines.length === 1 ? 70 : 110;
+      const bx = Math.round((W - boxW) * 0.5);
+      const by = Math.round(H - 24 - boxH);
+
+      roundRectOnCtx(c, bx + 4, by + 5, boxW, boxH, 16, "rgba(56,40,43,0.16)", null, 0);
+      roundRectOnCtx(c, bx, by, boxW, boxH, 16, "#FFF8E6", "#5E4D45", 2.8);
+
+      let textStartX = bx + padX;
+      if (label) {
+        const badgeH = 44;
+        const badgeY = Math.round(by + (boxH - badgeH) * 0.5);
+        roundRectOnCtx(c, bx + padX, badgeY, badgeW, badgeH, 11, badgeColor, null, 0);
+        c.font = badgeFontStr;
+        c.fillStyle = "#FFF8E6";
+        c.textAlign = "center";
+        c.fillText(label.normalize("NFC"), bx + padX + badgeW * 0.5, badgeY + badgeH * 0.5 + 1);
+        textStartX = bx + padX + badgeW + gapBadge;
+      }
+
+      c.font = fontStr;
+      c.fillStyle = "#38282B";
+      c.textAlign = "left";
+      const firstY = lines.length === 1 ? by + boxH * 0.5 + 1 : by + (boxH - lineH) * 0.5 + 1;
+      lines.forEach((ln, i) => {
+        c.fillText(ln, textStartX, firstY + i * lineH);
+      });
+    } else {
+      // 9:16 (1080x1920): font 46px, max 2 lines, max width 920px, bottom gap 320px (clear of Shorts/TikTok UI!)
+      const fontSize = 46;
+      const lineH = 58;
+      const fontStr = `800 ${fontSize}px ${font}`;
+      const badgeFontStr = `800 26px ${font}`;
+      const maxBoxW = Math.min(920, W - 160); // 80px side margins!
+      const padX = 32;
+      const maxTextW = Math.max(200, maxBoxW - padX * 2);
+
+      let lines = wrapLinesOnCtx(c, text, maxTextW, fontStr);
+      if (lines.length > 2) {
+        if (!_subtitleWarned.has(text)) {
+          _subtitleWarned.add(text);
+          console.warn(`[drawSubtitle 9:16] Câu dài quá 2 dòng ở cỡ ${fontSize}px — hãy tách thành nhiều cue thay vì thu nhỏ chữ: "${text}"`);
+        }
+        lines = lines.slice(0, 2);
+      }
+      c.font = fontStr;
+      const measuredMax = Math.max(...lines.map((ln) => c.measureText(ln).width), 200);
+      const boxW = Math.min(maxBoxW, Math.max(label ? 320 : 280, Math.ceil(measuredMax + padX * 2 + 8)));
+      const boxH = lines.length === 1 ? 102 : 160;
+      const bx = Math.round((W - boxW) * 0.5);
+      const by = Math.round(H - 320 - boxH);
+
+      roundRectOnCtx(c, bx + 5, by + 6, boxW, boxH, 22, "rgba(56,40,43,0.18)", null, 0);
+      roundRectOnCtx(c, bx, by, boxW, boxH, 22, "#FFF8E6", "#5E4D45", 3.2);
+
+      if (label) {
+        c.font = badgeFontStr;
+        const badgeW = Math.ceil(c.measureText(label.normalize("NFC")).width) + 40;
+        const badgeH = 44;
+        const badgeX = bx + 26;
+        const badgeY = by - 24;
+        roundRectOnCtx(c, badgeX, badgeY, badgeW, badgeH, 12, badgeColor, "#FFF8E6", 2.4);
+        c.fillStyle = "#FFF8E6";
+        c.textAlign = "center";
+        c.fillText(label.normalize("NFC"), badgeX + badgeW * 0.5, badgeY + badgeH * 0.5 + 1);
+      }
+
+      c.font = fontStr;
+      c.fillStyle = "#38282B";
+      c.textAlign = "center";
+      const firstY = lines.length === 1 ? by + boxH * 0.5 + 4 : by + (boxH - lineH) * 0.5 + 8;
+      lines.forEach((ln, i) => {
+        c.fillText(ln, W * 0.5, firstY + i * lineH);
+      });
+    }
+
+    c.restore();
+  }
+
   // Apply standard item transform: (x, y) + { s, rot, flip, alpha, noStrokeComp }
   function withItemTransform(x, y, opts, drawFn) {
     const c = ensureCtx();
@@ -6141,6 +6323,7 @@
       roundRect,
       groundShadow,
       drawText,
+      drawSubtitle,
       wrapTextLines,
       withItemTransform,
       applyPaperGrain,

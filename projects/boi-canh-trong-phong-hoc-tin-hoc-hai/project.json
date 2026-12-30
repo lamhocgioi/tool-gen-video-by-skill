@@ -1,0 +1,120 @@
+{
+  "slug": "boi-canh-trong-phong-hoc-tin-hoc-hai",
+  "title": "Chọn đúng từ khóa tìm công thức bánh flan",
+  "style": "giay-cat-day-hoc",
+  "aspect": "16:9",
+  "loaiVideo": "khoi-dong",
+  "duration": 32.8,
+  "model": "gemini-helium-medium",
+  "models": {
+    "script": "gemini-helium-medium",
+    "build": "gemini-helium-medium",
+    "review": "gemini-helium-medium"
+  },
+  "voiceMode": "doi-thoai",
+  "bgm": "editorial_pulse",
+  "preset": "tu-do",
+  "subtitles": true,
+  "autoApprove": true,
+  "prompt": "Bối cảnh trong phòng học tin học, hai bạn học sinh được giao nhiệm vụ tìm công thức làm món bánh flan ít đường trên mạng. Bạn thứ nhất gõ cả một câu dài dòng như \"tôi muốn biết cách làm một cái bánh flan thật ngon mà cho ít đường thôi để tặng mẹ vào cuối tuần\" vào thanh tìm kiếm. Màn hình hiện ra hàng loạt bài viết lan man về quán ăn, quà tặng cuối tuần và review du lịch, khiến bạn ấy cuộn chuột mỏi tay vẫn không thấy công thức cần tìm. Thấy vậy, bạn thứ hai mỉm cười, xóa sạch câu dài và chỉ gõ ngắn gọn vài từ khóa cốt lõi: \"cách làm bánh flan ít đường\". Ngay lập tức, trang kết quả đầu tiên hiện ra đầy đủ các công thức chuẩn xác từng bước kèm video hướng dẫn chi tiết. Bạn thứ nhất ngạc nhiên trợn tròn mắt rồi gật gù hiểu ra sức mạnh của việc chọn đúng từ khóa.",
+  "scriptApproved": true,
+  "createdAt": "2026-12-30T15:43:38.043Z",
+  "updatedAt": "2026-12-30T15:50:08.454Z",
+  "conversationId": "2dfe2bfd-6551-41d8-a594-5d52261f9670",
+  "stats": {
+    "totalDurationMs": 390413,
+    "stages": [
+      {
+        "id": "kich-ban",
+        "label": "Kịch bản",
+        "status": "done",
+        "startedAt": "2026-12-30T15:43:38.044Z",
+        "endedAt": "2026-12-30T15:44:01.397Z",
+        "durationMs": 23353
+      },
+      {
+        "id": "cho-duyet",
+        "label": "Chờ duyệt",
+        "status": "skipped",
+        "startedAt": null,
+        "endedAt": "2026-12-30T15:44:01.398Z",
+        "durationMs": 0
+      },
+      {
+        "id": "giong-doc",
+        "label": "Giọng đọc",
+        "status": "done",
+        "startedAt": "2026-12-30T15:44:01.399Z",
+        "endedAt": "2026-12-30T15:46:45.799Z",
+        "durationMs": 164400
+      },
+      {
+        "id": "dung-hinh",
+        "label": "Dựng hình",
+        "status": "done",
+        "startedAt": "2026-12-30T15:46:45.800Z",
+        "endedAt": "2026-12-30T15:49:28.204Z",
+        "durationMs": 162404
+      },
+      {
+        "id": "kiem-tra",
+        "label": "Kiểm tra tự động",
+        "status": "done",
+        "startedAt": "2026-12-30T15:49:28.204Z",
+        "endedAt": "2026-12-30T15:49:30.110Z",
+        "durationMs": 1906
+      },
+      {
+        "id": "render",
+        "label": "Xuất MP4",
+        "status": "done",
+        "startedAt": "2026-12-30T15:49:30.111Z",
+        "endedAt": "2026-12-30T15:50:05.513Z",
+        "durationMs": 35402
+      }
+    ],
+    "usage": {
+      "inputTokens": 311557,
+      "outputTokens": 40790,
+      "thinkingTokens": 6993,
+      "cacheReadTokens": 2009176,
+      "totalTokens": 352347,
+      "numTurns": 2,
+      "durationSeconds": 175.47,
+      "model": "gemini-helium-medium"
+    },
+    "quotaAfter": {
+      "ok": true,
+      "fetchedAt": "2026-12-30T15:50:08.454Z",
+      "groups": [
+        {
+          "name": "Gemini Models",
+          "description": "Models within this group: Gemini Helium, Gemini Hydrogen",
+          "buckets": [
+            {
+              "id": "gemini-weekly",
+              "name": "Weekly Limit Remaining",
+              "window": "weekly",
+              "remainingFraction": 0.8839454,
+              "remainingPct": 88.4,
+              "resetTime": "2026-12-31T12:09:52Z",
+              "description": "You have used some of your weekly limit, it will fully refresh in 20 hours, 19 minutes."
+            },
+            {
+              "id": "gemini-5h",
+              "name": "Five Hour Limit Remaining",
+              "window": "5h",
+              "remainingFraction": 0.6165816,
+              "remainingPct": 61.7,
+              "resetTime": "2026-12-30T20:05:30Z",
+              "description": "You have used some of your 5-hour limit, it will fully refresh in 4 hours, 15 minutes."
+            }
+          ]
+        }
+      ],
+      "note": "AGY trả về % hạn mức còn lại (không công bố số token tuyệt đối còn lại)."
+    },
+    "remainingErrors": [],
+    "updatedAt": "2026-12-30T15:50:08.454Z"
+  }
+}

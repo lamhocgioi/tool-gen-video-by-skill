@@ -1,0 +1,183 @@
+
+================================================================================
+[2026-12-30 22:43:38] RUN START | job=job-myaatnrb-8ae9a9 | type=create | slug=boi-canh-trong-phong-hoc-tin-hoc-hai | startFrom=-
+  title      : Bối cảnh trong phòng học tin học, hai bạn học si
+  aspect     : 16:9 | style=giay-cat-day-hoc | loai=khoi-dong
+  duration   : auto | voice=doi-thoai | bgm=editorial_pulse | quality=1080p
+  options    : autoApprove=true | subtitles=true
+  models     : script=gemini-helium-medium | build=gemini-helium-medium | review=gemini-helium-medium
+  prompt     : Bối cảnh trong phòng học tin học, hai bạn học sinh được giao nhiệm vụ tìm công thức làm món bánh flan ít đường trên mạng. Bạn thứ nhất gõ cả một câu dài dòng như "tôi muốn biết cách làm một cái bánh flan thật ngon mà cho ít đường thôi để tặng mẹ vào cuối tuần" vào thanh tìm kiếm. Màn hình hiện ra hàng loạt bài viết lan man về quán ăn, quà tặng cuối tuần và review du lịch, khiến bạn ấy cuộn chuột mỏi tay vẫn không thấy công thức cần tìm. Thấy vậy, bạn thứ hai mỉm cười, xóa sạch câu dài và chỉ gõ ngắn gọn vài từ khóa cốt lõi: "cách làm bánh flan ít đường". Ngay lập tức, trang kết quả đầu tiên hiện ra đầy đủ các công thức chuẩn xác từng bước kèm video hướng dẫn chi tiết. Bạn thứ nhất ngạc nhiên trợn tròn mắt rồi gật gù hiểu ra sức mạnh của việc chọn đúng từ khóa.
+================================================================================
+[2026-12-30 22:43:38] [STAGE] START kich-ban (Kịch bản)
+[2026-12-30 22:43:38] [AGY] Gửi prompt (1922 ký tự) | model=gemini-helium-medium | conv=new
+[2026-12-30 22:43:40] [AGY] Khởi tạo phiên (gemini-helium-medium) · id=46c21761
+[2026-12-30 22:43:43] [AGY] Bước 1 xong (2.6s)
+[2026-12-30 22:43:43] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:43:44] [AGY] Xong read_file (0.4s)
+[2026-12-30 22:43:44] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:43:44] [AGY] Xong read_file (0.3s)
+[2026-12-30 22:43:56] [AGY] Bước 4 xong (12.7s)
+[2026-12-30 22:43:56] [AGY] Gọi công cụ: write_file
+[2026-12-30 22:43:56] [AGY] Xong write_file (0.8s)
+[2026-12-30 22:43:58] [AGY] Bước 6: đang suy nghĩ & viết nội dung...
+[2026-12-30 22:43:59] [AGY] Phản hồi (bước 6): Đã tạo [kich-ban.json](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/projects/boi-canh-trong-phong-hoc-tin-hoc-hai/kich-ban.json) cho kịch bản **"Chọn đúng từ khóa tìm công thức bánh flan"** với **8 cú máy** (`36` giây, hội thoại `nam`/`nu`, khung hình `16:9`).
+[2026-12-30 22:43:59] [AGY] Hoàn tất (SUCCESS · 18.6s · 34,750 tokens)
+[2026-12-30 22:43:59] [AGY usage] model=gemini-helium-medium | in=30606 | out=4144 | think=1860 | cache=42865 | total=34750 | turns=1 | dur=18.5659718s
+[2026-12-30 22:43:59] [AGY] Tóm tắt: Đã tạo [kich-ban.json](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/projects/boi-canh-trong-phong-hoc-tin-hoc-hai/kich-ban.json) cho kịch bản **"Chọn đúng từ khóa tìm công thức bánh flan"** với **8 cú máy** (`36` giây, hội thoại `nam`/`nu`, khung hình `16:9`).
+[2026-12-30 22:44:01] [AGY] Process exit code=0 | conv=46c21761-2d0e-4ecd-80cc-5f2387dc1375
+[2026-12-30 22:44:01] [STAGE] END kich-ban (Kịch bản) -> done (23.35s)
+[2026-12-30 22:44:01] [Script] Chế độ tự động: tự duyệt kịch bản và tiếp tục dựng video.
+[2026-12-30 22:44:01] [STAGE] END cho-duyet (Chờ duyệt) -> skipped (0.00s)
+[2026-12-30 22:44:01] [STAGE] START giong-doc (Giọng đọc)
+[2026-12-30 22:44:01] [TTS] [OmniVoice] Khởi động omnivoice-base-Q8_0.gguf trên Vulkan0 (port=59690)...
+[2026-12-30 22:44:02] [TTS] [OmniVoice] Sẵn sàng sau 1.3s (Vulkan0).
+[2026-12-30 22:44:03] [TTS] [OmniVoice] Đã nạp giọng mẫu 'nam' (nam.wav) trong 0.2s.
+[2026-12-30 22:44:03] [TTS] [OmniVoice] Đã nạp giọng mẫu 'nu' (nu.wav) trong 0.2s.
+[2026-12-30 22:44:17] [TTS] TTS line 0 OK (2.98s audio | 14.2s | RTF=4.75) [nam]
+[2026-12-30 22:44:31] [TTS] TTS line 1 OK (3.24s audio | 14.3s | RTF=4.42) [nam]
+[2026-12-30 22:44:45] [TTS] TTS line 2 OK (2.79s audio | 13.8s | RTF=4.94) [nam]
+[2026-12-30 22:44:59] [TTS] TTS line 3 OK (2.89s audio | 14.3s | RTF=4.95) [nam]
+[2026-12-30 22:45:11] [TTS] TTS line 4 OK (2.47s audio | 12.1s | RTF=4.91) [nu]
+[2026-12-30 22:45:24] [TTS] TTS line 5 OK (2.75s audio | 12.4s | RTF=4.52) [nu]
+[2026-12-30 22:45:38] [TTS] TTS line 6 OK (3.01s audio | 14.4s | RTF=4.78) [nu]
+[2026-12-30 22:45:53] [TTS] TTS line 7 OK (2.68s audio | 14.2s | RTF=5.31) [nam]
+[2026-12-30 22:46:08] [TTS] TTS line 8 OK (3.24s audio | 15.0s | RTF=4.64) [nu]
+[2026-12-30 22:46:08] [TTS] {"ok": true, "engine": "omnivoice-vulkan", "device": "Vulkan0", "duration": 36.0, "cueCount": 9, "hasVoice": true, "voiceWav": "C:\\Users\\lam03\\Desktop\\Tool\\tool-gen-video-by-skill\\projects\\boi-canh-trong-phong-hoc-tin-hoc-hai\\voice.wav", "srt": "C:\\Users\\lam03\\Desktop\\Tool\\tool-gen-video-by-skill\\out\\boi-canh-trong-phong-hoc-tin-hoc-hai\\boi-canh-trong-phong-hoc-tin-hoc-hai.srt"}
+[2026-12-30 22:46:08] [Timing] Đã khớp voice.wav & SRT theo thoi-gian.json (32.8s, 8 cú máy).
+[2026-12-30 22:46:45] [Mix] {"ok": true, "duration": 33.65, "bgm": "editorial_pulse", "sfxCount": 0, "hasVoice": true, "out": "C:\\Users\\lam03\\Desktop\\Tool\\tool-gen-video-by-skill\\projects\\boi-canh-trong-phong-hoc-tin-hoc-hai\\mix.wav"}
+[2026-12-30 22:46:45] [STAGE] END giong-doc (Giọng đọc) -> done (164.40s)
+[2026-12-30 22:46:45] [STAGE] START dung-hinh (Dựng hình)
+[2026-12-30 22:46:45] [AGY] Gửi prompt (4539 ký tự) | model=gemini-helium-medium | conv=new
+[2026-12-30 22:46:48] [AGY] Khởi tạo phiên (gemini-helium-medium) · id=2dfe2bfd
+[2026-12-30 22:46:52] [AGY] Bước 1 xong (3.6s)
+[2026-12-30 22:46:52] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:52] [AGY] Xong read_file (0.9s)
+[2026-12-30 22:46:52] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:52] [AGY] Xong read_file (0.8s)
+[2026-12-30 22:46:52] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:52] [AGY] Xong read_file (0.6s)
+[2026-12-30 22:46:52] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:52] [AGY] Xong read_file (0.5s)
+[2026-12-30 22:46:52] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:52] [AGY] Xong read_file (0.4s)
+[2026-12-30 22:46:52] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:52] [AGY] Xong read_file (0.3s)
+[2026-12-30 22:46:55] [AGY] Bước 8 xong (2.8s)
+[2026-12-30 22:46:55] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:55] [AGY] Xong read_file (0.5s)
+[2026-12-30 22:46:55] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:55] [AGY] Xong read_file (0.3s)
+[2026-12-30 22:46:58] [AGY] Bước 11 xong (2.3s)
+[2026-12-30 22:46:58] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:46:58] [AGY] Xong read_file (0.2s)
+[2026-12-30 22:47:00] [AGY] Bước 13 xong (2.5s)
+[2026-12-30 22:47:00] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:00] [AGY] Xong read_file (0.2s)
+[2026-12-30 22:47:03] [AGY] Bước 15 xong (3.0s)
+[2026-12-30 22:47:03] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:03] [AGY] Xong read_file (0.2s)
+[2026-12-30 22:47:05] [AGY] Bước 17 xong (2.2s)
+[2026-12-30 22:47:05] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:05] [AGY] Xong read_file (0.2s)
+[2026-12-30 22:47:08] [AGY] Bước 19 xong (3.0s)
+[2026-12-30 22:47:08] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:47:09] [AGY] Xong run_command (0.4s)
+[2026-12-30 22:47:11] [AGY] Bước 21 xong (2.5s)
+[2026-12-30 22:47:11] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:47:11] [AGY] Xong run_command (0.4s)
+[2026-12-30 22:47:14] [AGY] Bước 23 xong (2.5s)
+[2026-12-30 22:47:14] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:14] [AGY] Xong read_file (0.7s)
+[2026-12-30 22:47:14] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:14] [AGY] Xong read_file (0.6s)
+[2026-12-30 22:47:14] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:14] [AGY] Xong read_file (0.4s)
+[2026-12-30 22:47:14] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:14] [AGY] Xong read_file (0.2s)
+[2026-12-30 22:47:17] [AGY] Bước 28 xong (2.6s)
+[2026-12-30 22:47:17] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:47:17] [AGY] Xong read_file (0.4s)
+[2026-12-30 22:47:17] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:47:17] [AGY] Xong run_command (0.5s)
+[2026-12-30 22:47:36] [AGY] Bước 31 xong (18.8s)
+[2026-12-30 22:47:36] [AGY] Gọi công cụ: update_steps
+[2026-12-30 22:47:36] [AGY] Xong update_steps (12.8s)
+[2026-12-30 22:47:36] [AGY] Gọi công cụ: edit_file
+[2026-12-30 22:47:36] [AGY] Xong edit_file (0.7s)
+[2026-12-30 22:48:45] [AGY] Bước 34 xong (69.5s)
+[2026-12-30 22:48:45] [AGY] Gọi công cụ: update_steps
+[2026-12-30 22:48:45] [AGY] Xong update_steps (62.0s)
+[2026-12-30 22:48:45] [AGY] Gọi công cụ: write_file
+[2026-12-30 22:48:45] [AGY] Xong write_file (3.6s)
+[2026-12-30 22:48:45] [AGY] Gọi công cụ: write_file
+[2026-12-30 22:48:45] [AGY] Xong write_file (1.5s)
+[2026-12-30 22:48:49] [AGY] Bước 38 xong (3.8s)
+[2026-12-30 22:48:49] [AGY] Gọi công cụ: update_steps
+[2026-12-30 22:48:49] [AGY] Xong update_steps (0.9s)
+[2026-12-30 22:48:49] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:48:49] [AGY] Xong run_command (0.8s)
+[2026-12-30 22:48:49] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:48:49] [AGY] Xong run_command (0.6s)
+[2026-12-30 22:48:54] [AGY] Bước 42 xong (4.8s)
+[2026-12-30 22:48:54] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:48:54] [AGY] Xong read_file (0.5s)
+[2026-12-30 22:48:54] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:48:54] [AGY] Xong run_command (0.5s)
+[2026-12-30 22:48:56] [AGY] Bước 45 xong (1.8s)
+[2026-12-30 22:48:56] [AGY] Gọi công cụ: read_file
+[2026-12-30 22:48:56] [AGY] Xong read_file (0.4s)
+[2026-12-30 22:49:00] [AGY] Bước 47 xong (3.7s)
+[2026-12-30 22:49:00] [AGY] Gọi công cụ: edit_file
+[2026-12-30 22:49:00] [AGY] Xong edit_file (0.4s)
+[2026-12-30 22:49:05] [AGY] Bước 49 xong (5.0s)
+[2026-12-30 22:49:05] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:49:06] [AGY] Xong run_command (0.7s)
+[2026-12-30 22:49:10] [AGY] Bước 51 xong (4.1s)
+[2026-12-30 22:49:10] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:49:10] [AGY] Xong run_command (0.7s)
+[2026-12-30 22:49:14] [AGY] Bước 53 xong (3.2s)
+[2026-12-30 22:49:14] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:49:14] [AGY] Xong run_command (0.8s)
+[2026-12-30 22:49:17] [AGY] Bước 55 xong (2.3s)
+[2026-12-30 22:49:17] [AGY] Gọi công cụ: run_command
+[2026-12-30 22:49:19] [AGY] Xong run_command (2.8s)
+[2026-12-30 22:49:22] [AGY] Bước 57 xong (2.5s)
+[2026-12-30 22:49:22] [AGY] Gọi công cụ: update_steps
+[2026-12-30 22:49:22] [AGY] Xong update_steps (0.5s)
+[2026-12-30 22:49:24] [AGY] Bước 59: đang suy nghĩ & viết nội dung...
+[2026-12-30 22:49:25] [AGY] Phản hồi (bước 59): Tiêu đề: **Chọn đúng từ khóa tìm công thức bánh flan** ([index.html](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/projects/boi-canh-trong-phong-hoc-tin-hoc-hai/index.html), [events.json](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/projects/boi-canh-trong-phong-hoc-tin-hoc-hai/events.json), bổ sung `banhFlan` & `theKetQuaTimKiem` trong [chuan.js](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/styles/giay-cat-day-hoc/items/chuan.js)).
+[2026-12-30 22:49:25] Số cú máy đã dựng: **8 cú máy** (`m1`–`m8`, 16:9, thời lượng động `32.8s` từ `THOI_GIAN`, `readcheck.mjs` đạt `passed: true`, 0 lỗi).
+[2026-12-30 22:49:25] [AGY] Hoàn tất (SUCCESS · 156.9s · 317,597 tokens)
+[2026-12-30 22:49:25] [AGY usage] model=gemini-helium-medium | in=280951 | out=36646 | think=5133 | cache=1966311 | total=317597 | turns=1 | dur=156.9087792s
+[2026-12-30 22:49:25] [AGY] Tóm tắt: Tiêu đề: **Chọn đúng từ khóa tìm công thức bánh flan** ([index.html](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/projects/boi-canh-trong-phong-hoc-tin-hoc-hai/index.html), [events.json](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/projects/boi-canh-trong-phong-hoc-tin-hoc-hai/events.json), bổ sung `banhFlan` & `theKetQuaTimKiem` trong [chuan.js](file:///C:/Users/lam03/Desktop/Tool/tool-gen-video-by-skill/styles/giay-cat-day-hoc/items/chuan.js)).
+[2026-12-30 22:49:25] Số cú máy đã dựng: **8 cú máy** (`m1`–`m8`, 16:9, thời lượng động `32.8s` từ `THOI_GIAN`, `readcheck.mjs` đạt `passed: true`, 0 lỗi).
+[2026-12-30 22:49:28] [AGY] Process exit code=0 | conv=2dfe2bfd-6551-41d8-a594-5d52261f9670
+[2026-12-30 22:49:28] [STAGE] END dung-hinh (Dựng hình) -> done (162.40s)
+[2026-12-30 22:49:28] [STAGE] START kiem-tra (Kiểm tra tự động)
+[2026-12-30 22:49:30] [QA] {
+[2026-12-30 22:49:30] [QA]   "target": "projects/boi-canh-trong-phong-hoc-tin-hoc-hai/index.html",
+[2026-12-30 22:49:30] [QA]   "passed": true,
+[2026-12-30 22:49:30] [QA]   "aspects": {
+[2026-12-30 22:49:30] [QA]     "16:9": {
+[2026-12-30 22:49:30] [QA]       "passed": true,
+[2026-12-30 22:49:30] [QA]       "duration": 32.8,
+[2026-12-30 22:49:30] [QA]       "minPixelStd": 52.8,
+[2026-12-30 22:49:30] [QA]       "maxMotionDiff": 62,
+[2026-12-30 22:49:30] [QA]       "issues": []
+[2026-12-30 22:49:30] [QA]     }
+[2026-12-30 22:49:30] [QA]   }
+[2026-12-30 22:49:30] [QA] }
+[2026-12-30 22:49:30] [QA summary] aspect=16:9 | passed=true | duration=32.8 | minPixelStd=52.8 | maxMotionDiff=62 | issues=0
+[2026-12-30 22:49:30] [QA script] ĐẠT (readcheck)
+[2026-12-30 22:49:30] [STAGE] END kiem-tra (Kiểm tra tự động) -> done (1.91s)
+[2026-12-30 22:49:30] [STAGE] START render (Xuất MP4)
+[2026-12-30 22:50:05] [Render] {"ok":true,"id":"explainer-demo","aspect":"16:9","outMp4":"C:\\Users\\lam03\\Desktop\\Tool\\tool-gen-video-by-skill\\out\\boi-canh-trong-phong-hoc-tin-hoc-hai\\boi-canh-trong-phong-hoc-tin-hoc-hai-16x9.mp4","outWebp":null,"outPoster":"C:\\Users\\lam03\\Desktop\\Tool\\tool-gen-video-by-skill\\out\\boi-canh-trong-phong-hoc-tin-hoc-hai\\boi-canh-trong-phong-hoc-tin-hoc-hai-poster.webp"}
+[2026-12-30 22:50:05] [STAGE] END render (Xuất MP4) -> done (35.40s)
+--------------------------------------------------------------------------------
+[2026-12-30 22:50:08] RUN END | job=job-myaatnrb-8ae9a9 | type=build_approved | status=done | total=390.4s | failedStage=-
+  stages     : kich-ban=done(23.4s) | cho-duyet=skipped(0.0s) | giong-doc=done(164.4s) | dung-hinh=done(162.4s) | kiem-tra=done(1.9s) | render=done(35.4s)
+  tokens     : total=352347 (in=311557, out=40790, think=6993, cache=2009176, turns=2)
+  quota      : weekly=88.4% | 5h=61.7%
+  issues     : 0
+  error      : -
+================================================================================

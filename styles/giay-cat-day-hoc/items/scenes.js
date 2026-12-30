@@ -26,26 +26,10 @@
     K.drawText(label, x + 32, y + 19, { size: 16, weight: 800, color: "#272849", align: "left", maxWidth: 344 });
   }
 
-  // Soft minimal caption bar rendered strictly OUTSIDE camera (replaces cluttered speech bubbles!)
+  // Delegate subtitle rendering to the single shared Items.kit.drawSubtitle helper (dual-aspect native px!)
   function drawSubtitleBar(K, speaker, text, accent = "#3C678F") {
-    if (!text) return;
-    const maxW = 920;
-    const lines = K.wrapTextLines(text, maxW - 56, { size: 22, weight: 800, font: K.FONT_SANS });
-    const lh = 29;
-    const boxW = Math.min(maxW, Math.max(460, lines.length > 1 ? maxW : maxW - 60));
-    const boxH = (speaker ? 40 : 18) + lines.length * lh + 16;
-    const bx = 600 - boxW / 2;
-    const by = 656 - boxH;
-    K.roundRect(bx + 3, by + 4, boxW, boxH, 14, "rgba(56,40,43,0.14)", null, 0);
-    K.roundRect(bx, by, boxW, boxH, 14, "#FFF8E6", "#5E4D45", 2.0);
-    if (speaker) {
-      K.roundRect(bx + 18, by + 10, 128, 28, 8, accent, null, 0);
-      K.drawText(speaker, bx + 82, by + 24, { size: 15, weight: 800, color: "#FFF8E6" });
-    }
-    const startY = by + (speaker ? 52 : 24) + lh * 0.16;
-    lines.forEach((ln, i) => {
-      K.drawText(ln, 600, startY + i * lh, { size: 22, weight: 800, color: "#38282B" });
-    });
+    if (!text || typeof K.drawSubtitle !== "function") return;
+    K.drawSubtitle({ speaker, text, accent });
   }
 
   // Helper: draw layered background safely (uses far/mid/main/front when supported!)

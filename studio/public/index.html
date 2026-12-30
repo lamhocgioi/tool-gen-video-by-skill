@@ -19,6 +19,10 @@
     </div>
 
     <div class="topbar-actions">
+      <label class="report-toggle hidden" title="Hiện hoặc ẩn các báo cáo lỗi kiểm tra hình (mặc định ẩn)">
+        <input id="inShowReports" type="checkbox" />
+        <span>Hiện báo cáo lỗi</span>
+      </label>
       <div id="quotaBadge" class="quota-badge" title="Hạn mức còn lại lấy trực tiếp từ lệnh agy usage --json">
         <span id="quotaText">⚡ Hạn mức: đang tải...</span>
         <button id="btnRefreshQuota" class="quota-refresh" type="button" title="Làm mới hạn mức AGY">↻</button>
@@ -47,19 +51,22 @@
             <button id="btnClearDraft" class="link-btn" type="button">Xoá nháp</button>
           </div>
 
-          <div class="segmented" role="group" aria-label="Chế độ nhập">
-            <button class="seg active" data-input-mode="idea" type="button">Từ ý tưởng ngắn (AI tự viết lời)</button>
-            <button class="seg" data-input-mode="script" type="button">Dán sẵn kịch bản</button>
+          <div class="field">
+            <span>Loại video</span>
+            <select id="inLoaiVideo">
+              <option value="khoi-dong">Khởi động tiết học (tình huống nối thẳng vào bài)</option>
+              <option value="ke-chuyen">Kể chuyện (mở đầu → biến cố → cao trào → kết)</option>
+            </select>
           </div>
 
           <label class="field">
             <span>Tên video (không bắt buộc)</span>
-            <input id="inTitle" type="text" placeholder="Ví dụ: Giờ ra chơi trên sân trường" maxlength="80" />
+            <input id="inTitle" type="text" placeholder="Ví dụ: Nam mang táo biếu bà" maxlength="80" />
           </label>
 
           <label class="field">
             <span id="lblPrompt">Ý tưởng của bạn</span>
-            <textarea id="inPrompt" rows="5" placeholder="Ví dụ: Hai học sinh đi dạo dưới sân trường giờ ra chơi, bạn nam chia quả táo đỏ cho bạn nữ và rủ ra ghế đá ôn bài..."></textarea>
+            <textarea id="inPrompt" rows="5" placeholder="Ví dụ: Khởi động Toán lớp 1, phép trừ trong phạm vi 10. Nam mang táo biếu bà, giữa đường làm rơi mất mấy quả..."></textarea>
           </label>
 
           <div class="form-row">
@@ -76,14 +83,14 @@
           <div class="field">
             <span>Khung hình video</span>
             <div class="aspect-grid">
-              <button class="choice-card active" data-aspect="9:16" type="button">
+              <button class="choice-card" data-aspect="9:16" type="button">
                 <div class="aspect-icon portrait"></div>
                 <div>
                   <strong>Dọc 9:16</strong>
                   <small>TikTok · Reels · Shorts</small>
                 </div>
               </button>
-              <button class="choice-card" data-aspect="16:9" type="button">
+              <button class="choice-card active" data-aspect="16:9" type="button">
                 <div class="aspect-icon landscape"></div>
                 <div>
                   <strong>Ngang 16:9</strong>
@@ -115,21 +122,43 @@
             </label>
           </div>
 
-          <div class="form-row">
-            <label class="field">
-              <span>AI Model (AGY)</span>
-              <select id="inModel"></select>
-            </label>
-            <label class="field checkbox-wrap">
+          <div class="field">
+            <span>Chọn AI Model (AGY)</span>
+            <div class="model-triple">
+              <label class="field-mini">
+                <span>Viết kịch bản</span>
+                <select id="inModelScript"></select>
+              </label>
+              <label class="field-mini">
+                <span>Dựng hình HTML</span>
+                <select id="inModelBuild"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Chế độ duyệt kịch bản</span>
+            <select id="inApprovalMode">
+              <option value="auto" selected>Tự động duyệt kịch bản</option>
+              <option value="manual">Duyệt kịch bản thủ công (dừng để tôi sửa)</option>
+            </select>
+          </div>
+
+          <div class="form-row checkbox-row">
+            <label class="field checkbox-wrap checkbox-compact">
               <input id="inSubtitles" type="checkbox" checked />
               <span>Hiện phụ đề ở cuối video</span>
+            </label>
+            <label class="field checkbox-wrap checkbox-compact">
+              <input id="inAutoRender" type="checkbox" />
+              <span>Tự động xuất MP4 sau khi dựng xong</span>
             </label>
           </div>
 
           <button id="btnGenerate" class="btn btn-primary btn-lg" type="button">
-            ✨ Tạo bản xem trước HTML ngay
+            🚀 Tạo video tự động
           </button>
-          <p class="hint">Hệ thống tự chạy 1 mạch (AI dựng cảnh → tạo giọng đọc → kiểm tra lỗi chữ) rồi mở khung xem trước ngay bên cạnh. Ưng ý mới bấm xuất MP4.</p>
+          <p id="generateHint" class="hint">Quy trình tự động: <strong>Viết kịch bản → Tự duyệt → Giọng đọc → Dựng hình → Kiểm tra tự động → Xem trước HTML</strong>.</p>
         </div>
 
         <!-- Right Column: 2 INDEPENDENT cards (1. Tiến trình & Hàng đợi, 2. Bản xem trước video) -->
@@ -137,26 +166,64 @@
           <!-- CARD A: Tiến trình & Hàng đợi -->
           <div id="jobsCard" class="card jobs-card">
             <div class="card-head">
-              <div>
-                <h2>Tiến trình &amp; Hàng đợi</h2>
-                <p class="muted" id="jobsSubtitle">Tự động khôi phục khi F5 · dừng được bất cứ lúc nào.</p>
-              </div>
-              <button id="btnClearFinished" class="link-btn hidden" type="button">Ẩn tác vụ đã xong</button>
+              <h2>Tiến trình &amp; Hàng đợi</h2>
+              <button id="btnClearFinished" class="link-btn hidden" type="button" title="Ẩn các tác vụ đã xong, đã dừng hoặc lỗi (dự án vẫn giữ nguyên trong Thư viện)">Dọn danh sách</button>
             </div>
             <div id="jobsEmpty" class="jobs-empty">Hiện chưa có tiến trình nào đang chạy.</div>
             <div id="jobsList" class="jobs-list"></div>
           </div>
 
-          <!-- CARD B: Bản xem trước video -->
-          <div class="card stage-card">
+          <!-- CARD A2: Màn hình duyệt & sửa kịch bản trực tiếp (dùng tốt trên điện thoại!) -->
+          <div id="scriptCard" class="card script-card hidden">
             <div class="card-head">
               <div>
+                <h2>Duyệt kịch bản</h2>
+                <p class="muted" id="scriptSubtitle">Chỉnh sửa trực tiếp, thêm/xoá/đổi thứ tự cú máy trước khi dựng.</p>
+              </div>
+              <button id="btnCloseScript" class="btn btn-sm btn-cream" type="button">Đóng</button>
+            </div>
+            <div class="script-meta-grid">
+              <label class="field-mini">
+                <span>Tên video</span>
+                <input id="kbTitle" type="text" />
+              </label>
+              <label class="field-mini">
+                <span>Loại video</span>
+                <select id="kbLoai">
+                  <option value="khoi-dong">Khởi động tiết học</option>
+                  <option value="ke-chuyen">Kể chuyện</option>
+                </select>
+              </label>
+              <label class="field-mini">
+                <span>Tên bài học (nếu có)</span>
+                <input id="kbBaiHoc" type="text" placeholder="vd: Toán lớp 1 · Phép trừ phạm vi 10" />
+              </label>
+            </div>
+            <div id="kbDaoCuInfo" class="daocu-bar"></div>
+            <div id="kbShotsList" class="kb-shots"></div>
+            <div class="kb-add-row">
+              <button id="btnAddShot" class="btn btn-sm btn-cream" type="button">+ Thêm cú máy</button>
+            </div>
+            <div class="kb-rewrite-box">
+              <input id="kbFeedback" type="text" placeholder="Góp ý nếu muốn AI viết lại (vd: thêm 1 cú cận mặt lúc Nam ngạc nhiên, rút gọn lời)..." />
+              <button id="btnKbRewrite" class="btn btn-sm btn-gold" type="button">↻ Viết lại</button>
+            </div>
+            <div class="kb-actions">
+              <button id="btnKbSave" class="btn btn-cream" type="button">💾 Lưu</button>
+              <button id="btnKbApprove" class="btn btn-primary" type="button">🎬 Dựng video</button>
+            </div>
+          </div>
+
+          <!-- CARD B: Bản xem trước video -->
+          <div class="card stage-card">
+            <div class="card-head stage-card-head">
+              <div class="stage-head-info">
                 <h2 id="previewTitle">Bản xem trước video</h2>
                 <div class="stage-meta" id="previewMeta"></div>
-                <div class="preview-stats hidden" id="previewStats"></div>
               </div>
-              <button id="btnClosePreview" class="btn btn-sm btn-cream hidden" type="button" title="Đóng video đang mở">✕ Đóng video</button>
+              <button id="btnClosePreview" class="btn btn-sm btn-cream stage-close-btn hidden" type="button" title="Đóng video đang mở">✕ Đóng video</button>
             </div>
+            <div class="preview-stats hidden" id="previewStats"></div>
 
             <!-- Empty State -->
             <div id="previewEmpty" class="empty-stage">
@@ -197,12 +264,25 @@
                     <option value="720p">Nhanh gọn (720p · 24fps)</option>
                   </select>
                   <button id="btnRenderMp4" class="btn btn-teal" type="button">⬇ Xuất video MP4</button>
+                  <button id="btnCloneAspect" class="btn btn-gold hidden" type="button">📱 Tạo thêm bản dọc</button>
+                  <button id="btnOpenScript" class="btn btn-cream hidden" type="button">📝 Xem kịch bản</button>
                 </div>
                 <div class="download-group" id="downloadLinks">
                   <a id="dlMp4" class="btn btn-primary btn-sm hidden" href="#">Tải MP4</a>
                   <a id="dlSrt" class="btn btn-cream btn-sm hidden" href="#">Tải SRT</a>
                   <a id="dlPoster" class="btn btn-cream btn-sm hidden" href="#">Tải ảnh bìa</a>
                 </div>
+              </div>
+
+              <!-- QA Visual Review Panel (contact sheets + cham-diem.json) — hidden by default via body:not(.show-qa-reports) -->
+              <div id="qaPanel" class="qa-panel qa-only hidden">
+                <div class="qa-head">
+                  <strong>Kết quả kiểm tra tự động</strong>
+                  <span id="qaStatusTag" class="tag">Chưa kiểm tra</span>
+                </div>
+                <p id="qaSummary" class="muted"></p>
+                <div id="qaSheetsGrid" class="qa-sheets-grid"></div>
+                <div id="qaShotsBreakdown" class="qa-shots-list"></div>
               </div>
 
               <!-- Quick Edit by Prompt -->

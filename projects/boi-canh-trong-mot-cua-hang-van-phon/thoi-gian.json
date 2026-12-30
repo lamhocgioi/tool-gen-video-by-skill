@@ -1,0 +1,212 @@
+{
+  "ten": "Mẹo làm tròn tiền ở cửa hàng văn phòng phẩm",
+  "loaiVideo": "khoi-dong",
+  "khungHinh": "16:9",
+  "tongThoiLuong": 37.71,
+  "cau": {
+    "c1": {
+      "ma": "c1",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình có 50.000 đồng để mua đồ cho năm học mới.",
+      "batDau": 0.4,
+      "ketThuc": 3.412,
+      "thoiLuong": 3.012,
+      "maCuMay": "m1"
+    },
+    "c2": {
+      "ma": "c2",
+      "nguoiNoi": "nam",
+      "noiDung": "Ba quyển vở 11.000 đồng, thêm hộp bút màu 19.000 đồng.",
+      "batDau": 3.972,
+      "ketThuc": 8.396,
+      "thoiLuong": 4.424,
+      "maCuMay": "m2"
+    },
+    "c3": {
+      "ma": "c3",
+      "nguoiNoi": "nam",
+      "noiDung": "Mười một cộng mười một... ôi, số lẻ khó nhẩm quá!",
+      "batDau": 8.956,
+      "ketThuc": 11.452,
+      "thoiLuong": 2.496,
+      "maCuMay": "m3"
+    },
+    "c4": {
+      "ma": "c4",
+      "nguoiNoi": "nam",
+      "noiDung": "Lỡ không đủ tiền phải đặt đồ lại thì ngại lắm!",
+      "batDau": 12.756,
+      "ketThuc": 15.185,
+      "thoiLuong": 2.429,
+      "maCuMay": "m4"
+    },
+    "c5": {
+      "ma": "c5",
+      "nguoiNoi": "nam",
+      "noiDung": "À! Làm tròn vở thành 10.000, bút màu 20.000 xem nào!",
+      "batDau": 15.956,
+      "ketThuc": 20.34,
+      "thoiLuong": 4.384,
+      "maCuMay": "m5"
+    },
+    "c6": {
+      "ma": "c6",
+      "nguoiNoi": "nam",
+      "noiDung": "Tròn 50.000 rồi, cộng thêm 3.000 lẻ nữa là thiếu mất!",
+      "batDau": 20.9,
+      "ketThuc": 25.051,
+      "thoiLuong": 4.151,
+      "maCuMay": "m6"
+    },
+    "c7": {
+      "ma": "c7",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình cất bớt một quyển vở lên kệ trước thôi.",
+      "batDau": 25.611,
+      "ketThuc": 27.804,
+      "thoiLuong": 2.193,
+      "maCuMay": "m7"
+    },
+    "c8": {
+      "ma": "c8",
+      "nguoiNoi": "nu",
+      "noiDung": "Hai quyển vở và hộp bút là 41.000, còn dư 9.000 nhé!",
+      "batDau": 29.211,
+      "ketThuc": 33.419,
+      "thoiLuong": 4.208,
+      "maCuMay": "m8"
+    },
+    "c9": {
+      "ma": "c9",
+      "nguoiNoi": "nu",
+      "noiDung": "Nhờ làm tròn mà ước lượng rất nhanh. Cùng học mẹo nhé?",
+      "batDau": 33.979,
+      "ketThuc": 36.864,
+      "thoiLuong": 2.885,
+      "maCuMay": "m9"
+    }
+  },
+  "cuMay": [
+    {
+      "ma": "m1",
+      "gocMay": "toan",
+      "diaDiem": "choNho",
+      "batDau": 0,
+      "ketThuc": 3.732,
+      "thoiLuong": 3.732,
+      "cauThoai": [
+        "c1"
+      ]
+    },
+    {
+      "ma": "m2",
+      "gocMay": "can-do-vat",
+      "diaDiem": "choNho",
+      "batDau": 3.732,
+      "ketThuc": 8.716,
+      "thoiLuong": 4.984,
+      "cauThoai": [
+        "c2"
+      ]
+    },
+    {
+      "ma": "m3",
+      "gocMay": "trung",
+      "diaDiem": "choNho",
+      "batDau": 8.716,
+      "ketThuc": 12.516,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c3"
+      ]
+    },
+    {
+      "ma": "m4",
+      "gocMay": "can-mat",
+      "diaDiem": "choNho",
+      "batDau": 12.516,
+      "ketThuc": 15.716,
+      "thoiLuong": 3.2,
+      "cauThoai": [
+        "c4"
+      ]
+    },
+    {
+      "ma": "m5",
+      "gocMay": "trung",
+      "diaDiem": "choNho",
+      "batDau": 15.716,
+      "ketThuc": 20.66,
+      "thoiLuong": 4.944,
+      "cauThoai": [
+        "c5"
+      ]
+    },
+    {
+      "ma": "m6",
+      "gocMay": "can-do-vat",
+      "diaDiem": "choNho",
+      "batDau": 20.66,
+      "ketThuc": 25.371,
+      "thoiLuong": 4.711,
+      "cauThoai": [
+        "c6"
+      ]
+    },
+    {
+      "ma": "m7",
+      "gocMay": "trung",
+      "diaDiem": "choNho",
+      "batDau": 25.371,
+      "ketThuc": 28.971,
+      "thoiLuong": 3.6,
+      "cauThoai": [
+        "c7"
+      ]
+    },
+    {
+      "ma": "m8",
+      "gocMay": "toan",
+      "diaDiem": "choNho",
+      "batDau": 28.971,
+      "ketThuc": 33.739,
+      "thoiLuong": 4.768,
+      "cauThoai": [
+        "c8"
+      ]
+    },
+    {
+      "ma": "m9",
+      "gocMay": "can-mat",
+      "diaDiem": "choNho",
+      "batDau": 33.739,
+      "ketThuc": 37.714,
+      "thoiLuong": 3.975,
+      "cauThoai": [
+        "c9"
+      ]
+    }
+  ],
+  "thuTuCau": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9"
+  ],
+  "thuTuCuMay": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8",
+    "m9"
+  ]
+}

@@ -1,7 +1,0 @@
-[
-  { "t": 0.40, "sfx": "whoosh", "gain": 0.45 },
-  { "t": 3.05, "sfx": "pop", "gain": 0.50 },
-  { "t": 6.05, "sfx": "chime", "gain": 0.60 },
-  { "t": 6.75, "sfx": "pop", "gain": 0.50 },
-  { "t": 10.08, "sfx": "chime", "gain": 0.72 }
-]

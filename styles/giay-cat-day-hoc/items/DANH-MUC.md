@@ -1,7 +1,42 @@
 # Danh mục Item, Góc máy & Mẫu cảnh — `giay-cat-day-hoc`
 
-> Tự sinh bằng [tao-danh-muc.mjs](./tao-danh-muc.mjs). Tổng cộng: **128 item** + **7 góc máy dựng riêng** (`shots.js`) + **5 mẫu cảnh chuỗi cú máy** (`scenes.js`).
-> Hệ tọa độ: `1200×675` (`16:9`). Nạp lần lượt bằng `<script src=".../item.js"></script>`, `<script src=".../shots.js"></script>`, `<script src=".../scenes.js"></script>`.
+> Tự sinh bằng [tao-danh-muc.mjs](./tao-danh-muc.mjs) (riêng mục **Đạo cụ chuẩn** quản lý trong [chuan.js](./chuan.js)). Tổng cộng: **16 đạo cụ chuẩn cm** (`chuan.js`) + **128 item cũ** (`item.js`) + **7 góc máy dựng riêng** (`shots.js`) + **5 mẫu cảnh chuỗi cú máy** (`scenes.js`).
+> Hệ tọa độ: `1200×675` (`16:9`). Nạp lần lượt bằng `<script src=".../item.js"></script>`, `<script src=".../chuan.js"></script>`, `<script src=".../chuyen-dong.js"></script>`, `<script src=".../shots.js"></script>`, `<script src=".../scenes.js"></script>`.
+
+## Đạo cụ chuẩn (`Chuan` trong `chuan.js` — ưu tiên dùng!)
+> **1 đơn vị vẽ = 1 cm thật** (`UNITS_PER_CM = 216 / 125 = 1.728` đơn vị `item.js` ứng với 1 cm; bạn nam cao `125 cm`). Gốc `(0, 0)` chạm mặt đặt, `y` âm hướng lên. Viền `#38282B` tự giữ đồng đều theo màn hình qua `Chuan.doDayNet`. Xem trực quan tại [xem-chuan.html](./xem-chuan.html).
+
+| tên | cỡ cm | kiểu | tham số | dùng khi nào |
+| --- | --- | --- | --- | --- |
+| `tao` | 8×9 | `dung` | `mau` | Quả táo (tính cả cuống) đặt bàn, cầm tay, đếm |
+| `binhNuoc` | 7×22 | `dung` | `mau, mauNap, mucNuoc (0..1)` | Bình nước học sinh trên bàn hoặc cầm tay |
+| `denHoc` | 32×42 | `dung` | `bat (true\|false), mau` | Đèn học bàn học sinh, bật/tắt được |
+| `laptop` | 34×23 | `dung` | `mau` | Máy tính xách tay nhìn từ mặt sau |
+| `chauCay` | 15×24 | `dung` | `muc (0.15..1), mauChau, mauHoa` | Chậu cây trang trí trên bàn học, lớn dần được |
+| `hoDan` | 5×12 | `dung` | `mau, mauNap` | Lọ hồ dán thủ công tiểu học |
+| `butChi` | 17×0.85 | `nam` | `mau, daoChu` | Bút chì dài 17 cm nằm trên bàn hoặc cầm tay |
+| `thuocKe` | 20 (20.6×3.4) | `nam` | `mau` | Thước kẻ 20 cm có vạch `0..20` và `mm` đúng tỉ lệ |
+| `giayMau` | 21×15 | `nam` | `mau, catTienDo (0..1), xoayTren, daCat ('tim'), chiMotTo, huongDanCat` | Xấp giấy màu A5, cắt & xoay giấy thủ công |
+| `keo` | 14×6.4 | `nam` | `mo (0..1), mau` | Kéo học sinh dài 14 cm, mở và khép lưỡi được |
+| `gioTao` | 28×24 | `dung` | `soTao (0..8), anTao ([]), lop ('all'\|'sau'\|'truoc'\|'tao'), mau` | Giỏ mây đựng tối đa 8 quả táo, tách lớp sau/trước |
+| `honDa` | 11×5.5 | `dung` | `mau` | Hòn đá nhỏ trên đường làm vấp chân |
+| `ranhDat` | 56×12 | `nam` | `mau, mauBun, mauCo` | Rãnh đất/bùn nhỏ ven đường |
+| `capSach` | 28×34 | `dung` | `mau` | Cặp sách học sinh tiểu học đeo lưng hoặc đặt đứng |
+| `hopBut` | 20×7 | `nam` | `mau, mo (0..1), coBut (true\|false)` | Hộp bút học sinh, mở/đóng nắp được |
+| `voGhi` | 30×21 | `nam` | `mauBia, tieuDe` | Quyển vở ô ly mở đôi trên bàn học |
+| `manhGiayNho` | 7×7 | `nam` | `mau, boc (0..1), gap (0..1), viet (0..1), dong1, dong2` | Mảnh giấy nhớ màu vàng dán/bóc dưới góc màn hình |
+| `binhLocNuoc` | 34×132 | `dung` | `mau, mauBinh, mucNuoc (0..1), rotNuoc` | Bình lọc nước uống 19L đặt góc phòng máy tính |
+| `bangDiemCaNhan` | 50×28 | `dung` | `rong, cao, tieuDe, diem, moKhoa, hienTrangThai` | Giao diện bảng điểm học tập nhúng trong `veManHinh` |
+| `giaoDienDoiMatKhau` | 50×30 | `dung` | `rong, cao, muc, tieuChi, soKyTu, daKhoa, dangGo` | Giao diện đổi mật khẩu kèm 4 nhãn tiêu chí & thanh bảo mật |
+| `thanhTrangThaiBaoMat` | 42×7 | `dung` | `rong, cao, muc, hienNhan, mau, nhan` | Thanh độ mạnh mật khẩu đỏ (yếu) → xanh lá (an toàn) |
+
+**Hàm ghép & mảnh lớp học trong `Chuan`:**
+- `Chuan.begin(ctx, t, { refScale })`, `Chuan.banTao(cx, floorY, tiLe, opts)`, `Chuan.diemTrenBan(ban, xCm, sauCm, nhacCm)`
+- `Chuan.datLen(ten, ban, { x, sau, rot, nhac, ... })` — đặt đồ theo cm từ giữa bàn & mép trước, tự tính bóng và phối cảnh
+- `Chuan.xepDo(ban, danhSach)` — tự vẽ món xa trước, món gần sau
+- `Chuan.cam(ten, tay, tiLe, { rot, flip, ... })` — đặt điểm cầm đúng bàn tay (vẽ giữa `lop: 'sau'` và `lop: 'tayPhai'/'tayTrai'`)
+- `Chuan.ngoiSauBan(nhanVat, ban, tuThe, danhSachDo)` — ghép đủ thứ tự `ghế → thân → bàn → đồ → đồ cầm/hai tay`
+- Mảnh lớp học cm: `tuong`, `san`, `cuaSo`, `bangTranh`, `dongHo`, `keSach`, `dayCo`, `ghe`, `banHoc (112×62×50)`, `lopHoc({ W, H, tiLe, camX, camY, ... })` (phủ kín cả `16:9` lẫn `9:16` không kéo giãn), `matBanTrenXuong(W, H, { tiLe, camX, camY })`
 
 ## Nền tảng dựng cảnh (Giai đoạn 2–5)
 - `Items.begin(ctx, t, { camZoom, strokeComp })` gọi đầu mỗi khung hình. Nét viền tự bù theo `s * camZoom` để đồng đều giữa vật lớn và nhỏ.

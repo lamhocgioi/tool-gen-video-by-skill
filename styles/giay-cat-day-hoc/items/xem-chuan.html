@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra đạo cụ chuẩn cm — giay-cat-day-hoc</title>
+<style>
+  :root {
+    --bg: #F3EAD4;
+    --panel: #FFF9EA;
+    --ink: #38282B;
+    --soft: #6C5A52;
+    --accent: #D44738;
+    --teal: #4C6353;
+    --border: #CBBBA0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 24px 60px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-family: Cambria, "Palatino Linotype", serif;
+    font-size: 28px;
+  }
+  .meta {
+    margin: 0 0 22px;
+    color: var(--soft);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .meta code {
+    background: #E8DCC0;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  section {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 0 rgba(56, 40, 43, 0.08);
+  }
+  section h2 {
+    margin: 0 0 6px;
+    font-family: Cambria, "Palatino Linotype", serif;
+    font-size: 20px;
+    color: var(--teal);
+  }
+  section p.desc {
+    margin: 0 0 12px;
+    color: var(--soft);
+    font-size: 13.5px;
+  }
+  canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1.5px solid #B6A387;
+    border-radius: 10px;
+    background: #FFFDF7;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .row-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: #FBF4E4;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .card .lbl {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .card .sub {
+    font-size: 11.5px;
+    color: var(--soft);
+    text-align: center;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  button {
+    border: 2px solid var(--ink);
+    background: #FFF3D6;
+    color: var(--ink);
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.primary {
+    background: var(--accent);
+    color: #FFF9EA;
+  }
+  input[type="range"] {
+    width: 300px;
+    accent-color: var(--accent);
+  }
+  .portrait-wrap {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 360px));
+    gap: 18px;
+    justify-content: start;
+  }
+  @media (max-width: 980px) {
+    .row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row-2, .portrait-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+<script src="./item.js"></script>
+<script src="./shots.js"></script>
+<script src="./chuan.js"></script>
+</head>
+<body>
+  <h1>Kiểm tra bộ đạo cụ &amp; lớp học chuẩn cm (<code>giay-cat-day-hoc</code>)</h1>
+  <p class="meta">
+    Tỉ lệ đo thực tế từ <code>Items.banNam</code> (s = 1, <code>huong: "thang"</code>): cao <strong>216 đơn vị</strong> (đỉnh tóc <code>y = -216</code> đến mặt đất <code>y = 0</code>, chưa tính bóng đất) ứng với <strong>125 cm</strong> ⇒ <code>UNITS_PER_CM = 216 / 125 = 1.728</code>.<br>
+    Mở trực tiếp bằng trình duyệt không cần server. Gốc <code>(0,0)</code> là điểm chạm mặt đặt, <code>y</code> âm hướng lên.
+  </p>
+
+  <section id="sec-a">
+    <h2>a. 10 món đứng cạnh bạn nam đúng tỉ lệ thật (cm)</h2>
+    <p class="desc">Lưới nền mỗi ô = 10 cm. Đáy mọi món đều chạm đường sàn 0 cm. Đồ nằm (bút chì, thước, giấy màu, kéo) vẽ đúng tỉ lệ 1:1 không ép dẹt để so trực tiếp kích thước thật.</p>
+    <canvas id="cv-a" width="1600" height="580"></canvas>
+  </section>
+
+  <section id="sec-b">
+    <h2>b. So sánh: bạn nam ngồi sau bàn với đủ 10 món — Chuẩn mới vs. Item cũ</h2>
+    <p class="desc">Bên trái dùng <code>Chuan.ngoiSauBan</code> + <code>Chuan.xepDo</code> (bàn 112×62×50 cm, phối cảnh, bóng tiếp xúc, tay đặt trên bàn). Bên phải dùng <code>Items.banHoc</code> và 10 item cũ trong <code>item.js</code> ở cùng thang hiển thị để thấy rõ sự khác biệt.</p>
+    <div class="row-2">
+      <div class="card">
+        <canvas id="cv-b-new" width="960" height="540"></canvas>
+        <div class="lbl">Chuẩn mới (chuan.js · cm thật)</div>
+      </div>
+      <div class="card">
+        <canvas id="cv-b-old" width="960" height="540"></canvas>
+        <div class="lbl">Item cũ (item.js · gốc tâm, gần bằng nhau)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-c">
+    <h2>c. Từng món phóng to như cảnh cận (10 món)</h2>
+    <p class="desc">Kiểm tra nét viền đồng đều, mảng tối phẳng cùng phía và 2–3 chi tiết nhỏ khi quay cận.</p>
+    <div class="controls" style="margin-bottom:12px;">
+      <label><input type="checkbox" id="chk-lamp" checked> Đèn học bật</label>
+      <label>Góc mở kéo: <input type="range" id="rng-scis" min="0" max="1" step="0.02" value="0.55" style="width:150px;"></label>
+    </div>
+    <div class="row-5" id="grid-c"></div>
+  </section>
+
+  <section id="sec-d">
+    <h2>d. Bạn nam lần lượt cầm: kéo, bút chì, táo, bình nước</h2>
+    <p class="desc">Dùng <code>Chuan.cam</code> vẽ đồ vật giữa <code>lop: "sau"</code> và <code>lop: "tayPhai"</code> để bàn tay che đúng lên cán/thân vật.</p>
+    <div class="row-4" id="grid-d"></div>
+  </section>
+
+  <section id="sec-e">
+    <h2>e. Phim thử 15 giây khung 16:9 (1920×1080) — 4 cú máy</h2>
+    <p class="desc">0–3.5s: Toàn lớp học → 3.5–7.0s: Trung, Nam với tay lấy kéo → 7.0–11.5s: Cận mặt bàn nhìn thẳng từ trên (tay phải cầm kéo cắt, tay trái giữ và xoay giấy) → 11.5–15.0s: Trung, Nam khoe hình trái tim vừa cắt. Đẩy máy lại gần, không phóng to đồ vật.</p>
+    <canvas id="cv-e" width="1920" height="1080" style="width:100%;max-width:1280px;"></canvas>
+    <div class="controls">
+      <button id="btn-play" class="primary">▶ Phát</button>
+      <button id="btn-reset">↺ Đầu phim</button>
+      <input type="range" id="rng-time" min="0" max="15" step="0.01" value="0">
+      <span id="txt-time"><strong>0.00s</strong> / 15.00s — Cú máy 1: Toàn lớp học</span>
+    </div>
+  </section>
+
+  <section id="sec-f">
+    <h2>f. Khung dọc 9:16 (1080×1920) — cùng đạo cụ, đổi bố cục &amp; máy quay</h2>
+    <p class="desc">Trái: bạn nam ngồi sau bàn (tường cao hơn, sàn sâu hơn, phủ kín không kéo giãn). Phải: cận cắt giấy nhìn thẳng từ trên xuống, chừa lề dưới 320px cho phụ đề.</p>
+    <div class="portrait-wrap">
+      <div class="card">
+        <canvas id="cv-f1" width="1080" height="1920"></canvas>
+        <div class="lbl">9:16 · Ngồi sau bàn</div>
+      </div>
+      <div class="card">
+        <canvas id="cv-f2" width="1080" height="1920"></canvas>
+        <div class="lbl">9:16 · Cận cắt giấy</div>
+      </div>
+    </div>
+  </section>
+
+<script>
+(function () {
+  "use strict";
+
+  const I = window.Items;
+  const K = I.kit;
+  const S = window.Shots;
+  const C = window.Chuan;
+  const clamp = K.clamp;
+  const lerp = K.lerp;
+  const smoothstep = K.smoothstep;
+
+  const ITEM_ORDER = [
+    { ten: "tao", label: "táo", cm: "8×9 cm" },
+    { ten: "binhNuoc", label: "bình nước", cm: "7×22 cm" },
+    { ten: "denHoc", label: "đèn học", cm: "32×42 cm" },
+    { ten: "laptop", label: "laptop (lưng)", cm: "34×23 cm" },
+    { ten: "chauCay", label: "chậu cây", cm: "15×24 cm" },
+    { ten: "hoDan", label: "lọ hồ dán", cm: "5×12 cm" },
+    { ten: "butChi", label: "bút chì", cm: "dài 17 cm" },
+    { ten: "thuocKe", label: "thước kẻ", cm: "20 cm" },
+    { ten: "giayMau", label: "giấy màu", cm: "21×15 cm" },
+    { ten: "keo", label: "kéo", cm: "dài 14 cm" },
+  ];
+
+  // --- (a) 10 món đứng cạnh bạn nam đúng tỉ lệ thật ---
+  function renderA() {
+    const cv = document.getElementById("cv-a");
+    const c = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    const tiLe = 3.6; // px / cm (125 cm = 450 px!)
+    const floorY = 502;
+    c.clearRect(0, 0, W, H);
+    C.begin(c, 0.2, { refScale: 3.6 });
+
+    // Nền giấy ấm & lưới 10 cm
+    K.washBackdrop(0, 0, W, H, "#FBF4E4", "#EFE3C6", 0.35);
+    c.save();
+    for (let cm = 0; cm <= 140; cm += 10) {
+      const y = floorY - cm * tiLe;
+      if (y < 14) break;
+      c.strokeStyle = cm % 50 === 0 ? "rgba(76,99,83,0.28)" : "rgba(120,104,82,0.13)";
+      c.lineWidth = cm % 50 === 0 ? 1.6 : 1;
+      c.beginPath(); c.moveTo(46, y); c.lineTo(W - 18, y); c.stroke();
+      if (cm % 25 === 0) {
+        c.fillStyle = "#6C5A52";
+        c.font = "700 12px Inter, Segoe UI, Arial, sans-serif";
+        c.textAlign = "right";
+        c.textBaseline = "middle";
+        c.fillText(`${cm}`, 40, y);
+      }
+    }
+    // Đường sàn 0 cm
+    c.strokeStyle = "#5D4638";
+    c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(46, floorY); c.lineTo(W - 18, floorY); c.stroke();
+    c.restore();
+
+    // Bạn nam 125 cm bên trái
+    const boyX = 128;
+    const boyS = tiLe / C.UNITS_PER_CM;
+    I.begin(c, 0.2, { strokeComp: true });
+    I.banNam(boyX, floorY, { s: boyS, huong: "thang", hanhDong: "dung", bieuCam: "vui" });
+    // Thước đánh dấu 125 cm cạnh bạn nam
+    c.save();
+    c.strokeStyle = "#D44738";
+    c.lineWidth = 2;
+    c.setLineDash([5, 4]);
+    const top125 = floorY - 125 * tiLe;
+    c.beginPath(); c.moveTo(64, top125); c.lineTo(205, top125); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = "#D44738";
+    c.font = "800 13px Inter, Segoe UI, Arial, sans-serif";
+    c.textAlign = "left";
+    c.fillText("125 cm", 66, top125 - 10);
+    c.restore();
+
+    // Sắp xếp 10 món cách đều hợp lý trên đường sàn 0 cm
+    const xs = [262, 344, 464, 636, 774, 868, 972, 1128, 1308, 1472];
+    C.begin(c, 0.2, { refScale: 3.6 });
+    ITEM_ORDER.forEach((it, idx) => {
+      const x = xs[idx];
+      const spec = C.ITEMS[it.ten];
+      // Bóng đất mỏng
+      c.save();
+      c.fillStyle = "rgba(56,40,43,0.16)";
+      c.beginPath();
+      c.ellipse(x, floorY + 2, spec.rong * tiLe * 0.44, 3.8, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+      const opts = it.ten === "denHoc" ? { bat: true } : it.ten === "keo" ? { mo: 0.22 } : {};
+      C.ve(it.ten, x, floorY, tiLe, opts);
+      c.save();
+      c.fillStyle = "#38282B";
+      c.font = "800 13px Inter, Segoe UI, Arial, sans-serif";
+      c.textAlign = "center";
+      c.fillText(it.label, x, floorY + 26);
+      c.fillStyle = "#6C5A52";
+      c.font = "700 12px Inter, Segoe UI, Arial, sans-serif";
+      c.fillText(it.cm, x, floorY + 45);
+      c.restore();
+    });
+  }
+
+  // Danh sách 10 món trên bàn học chuẩn (rộng 112 cm: x từ -56..+56, sâu 0..50 cm)
+  // Xếp lệch 2 bên để KHÔNG che mặt bạn nam ngồi giữa bàn!
+  const FULL_DESK_PROPS = [
+    { ten: "denHoc", x: -38, sau: 34, bat: true },
+    { ten: "laptop", x: 34, sau: 34 },
+    { ten: "chauCay", x: -48, sau: 20, muc: 1 },
+    { ten: "binhNuoc", x: 49, sau: 18, mucNuoc: 0.72 },
+    { ten: "hoDan", x: -24, sau: 20 },
+    { ten: "tao", x: 24, sau: 19 },
+    { ten: "giayMau", x: -1, sau: 11 },
+    { ten: "thuocKe", x: -28, sau: 5 },
+    { ten: "butChi", x: 20, sau: 5, rot: -0.05 },
+    { ten: "keo", x: 34, sau: 12, mo: 0.2 },
+  ];
+
+  // --- (b) So sánh chuẩn mới vs item cũ ---
+  function renderB() {
+    // B1: Chuẩn mới
+    const cvN = document.getElementById("cv-b-new");
+    const cn = cvN.getContext("2d");
+    cn.clearRect(0, 0, cvN.width, cvN.height);
+    C.begin(cn, 0.8, { refScale: 5.0 });
+    const ban = C.lopHoc({
+      W: cvN.width,
+      H: cvN.height,
+      tiLe: 5.0,
+      camX: 0,
+      camY: -86,
+      banYCm: 14,
+      tieuDeBang: "BÀN HỌC CHUẨN CM",
+      noiDungBang: "10 đạo cụ đúng tỉ lệ",
+    });
+    C.ngoiSauBan(I.banNam, ban, {
+      x: 0,
+      huong: "thang",
+      bieuCam: "vui",
+      lHandOnDesk: [-22, 14, 0],
+      rHandOnDesk: [22, 14, 0],
+      lookAtWorld: [ban.cx, ban.frontTopY - 12],
+    }, FULL_DESK_PROPS);
+    K.applyPaperGrain(cn, cvN.width, cvN.height, 0.22, 0.06);
+
+    // B2: Item cũ (dựng cùng khung cảnh lớp học + bàn + 10 item cũ trong item.js)
+    const cvO = document.getElementById("cv-b-old");
+    const co = cvO.getContext("2d");
+    co.clearRect(0, 0, cvO.width, cvO.height);
+    co.save();
+    co.scale(cvO.width / 1200, cvO.height / 675);
+    I.begin(co, 0.8, { camZoom: 1, strokeComp: true });
+    I.lopHoc(600, 337.5, { tieuDeBang: "ITEM CŨ (item.js)" });
+    // Ghế + bạn nam ngồi sau bàn cũ (không chuẩn cm)
+    I.banNam(600, 622, { s: 1.95, hanhDong: "ngoi", huong: "thang", bieuCam: "vui", tayTrenBan: true, lop: "sau" });
+    I.banHoc(600, 622, { rong: 640, cao: 145, s: 1, lop: "all" });
+    // 10 item cũ xếp ngang cùng một tỉ lệ s = 0.72 -> kích thước gần bằng nhau & gốc ở tâm!
+    const oldList = [
+      ["denHoc", 345, 446], ["binhNuoc_old", 412, 448], ["laptop", 535, 448], ["chauCay", 675, 448],
+      ["hoDan", 752, 452], ["tao", 815, 455], ["giayMau", 460, 488], ["thuocKe", 605, 488],
+      ["butChi", 748, 492], ["keoCat", 860, 486],
+    ];
+    oldList.forEach(([name, ox, oy]) => {
+      if (name === "binhNuoc_old") I.chaiNuoc(ox, oy, { s: 0.72, muc: 0.7 });
+      else I[name](ox, oy, { s: 0.72 });
+    });
+    I.banNam(600, 622, { s: 1.95, hanhDong: "ngoi", huong: "thang", bieuCam: "vui", tayTrenBan: true, lop: "truoc" });
+    K.applyPaperGrain(co, 1200, 675, 0.22, 0.06);
+    co.restore();
+  }
+
+  // --- (c) Từng món phóng to như cảnh cận ---
+  function renderC() {
+    const grid = document.getElementById("grid-c");
+    const lampOn = document.getElementById("chk-lamp").checked;
+    const scisMo = Number(document.getElementById("rng-scis").value);
+    if (!grid.children.length) {
+      ITEM_ORDER.forEach((it) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<canvas id="cv-c-${it.ten}" width="320" height="240"></canvas><div class="lbl">${it.label}</div><div class="sub">${it.cm} · gốc (0,0) chấm đỏ</div>`;
+        grid.appendChild(card);
+      });
+    }
+    ITEM_ORDER.forEach((it) => {
+      const cv = document.getElementById(`cv-c-${it.ten}`);
+      const c = cv.getContext("2d");
+      const spec = C.ITEMS[it.ten];
+      const padW = 240, padH = 162;
+      const tiLe = Math.min(padW / Math.max(spec.rong, 2), padH / Math.max(spec.cao, 2));
+      const x = cv.width * 0.5;
+      const y = cv.height * 0.5 + spec.cao * tiLe * 0.5 + 8;
+
+      c.clearRect(0, 0, cv.width, cv.height);
+      C.begin(c, 0.5, { refScale: 3.6 });
+      K.washBackdrop(0, 0, cv.width, cv.height, "#F7EEDC", "#EBD9B7", 0.3);
+      // Mặt bàn gỗ nhạt phía dưới
+      c.fillStyle = "#D4AE84";
+      c.fillRect(0, y, cv.width, cv.height - y);
+      c.strokeStyle = "#8C623D";
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, y); c.lineTo(cv.width, y); c.stroke();
+
+      const opts = it.ten === "denHoc" ? { bat: lampOn } : it.ten === "keo" ? { mo: scisMo } : {};
+      C.ve(it.ten, x, y, tiLe, opts);
+
+      // Chấm đỏ gốc (0,0) và chấm xanh điểm cầm
+      c.fillStyle = "#D44738";
+      c.beginPath(); c.arc(x, y, 4.2, 0, Math.PI * 2); c.fill();
+      const gx = x + spec.diemCam[0] * tiLe;
+      const gy = y + spec.diemCam[1] * tiLe;
+      c.fillStyle = "#3C678F";
+      c.beginPath(); c.arc(gx, gy, 3.8, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#6C5A52";
+      c.font = "700 11px Inter, Segoe UI, Arial, sans-serif";
+      c.textAlign = "left";
+      c.fillText(`${tiLe.toFixed(1)} px/cm`, 8, 16);
+    });
+  }
+
+  // --- (d) Bạn nam lần lượt cầm 4 món: kéo, bút chì, táo, bình nước ---
+  function renderD() {
+    const grid = document.getElementById("grid-d");
+    const heldDefs = [
+      { ten: "keo", title: "Cầm kéo (14 cm)", rot: -0.35, mo: 0.45 },
+      { ten: "butChi", title: "Cầm bút chì (17 cm)", rot: -0.68 },
+      { ten: "tao", title: "Cầm táo (8×9 cm)", rot: 0.04 },
+      { ten: "binhNuoc", title: "Cầm bình nước (7×22 cm)", rot: 0.06, mucNuoc: 0.7 },
+    ];
+    if (!grid.children.length) {
+      heldDefs.forEach((hd) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<canvas id="cv-d-${hd.ten}" width="420" height="440"></canvas><div class="lbl">${hd.title}</div>`;
+        grid.appendChild(card);
+      });
+    }
+    heldDefs.forEach((hd) => {
+      const cv = document.getElementById(`cv-d-${hd.ten}`);
+      const c = cv.getContext("2d");
+      const tiLe = 4.3;
+      const charS = tiLe / C.UNITS_PER_CM;
+      const bx = 186, by = 528; // khung trung: thấy rõ từ đầu tới hông & tay cầm vật!
+      c.clearRect(0, 0, cv.width, cv.height);
+      I.begin(c, 0.4, { strokeComp: true });
+      K.washBackdrop(0, 0, cv.width, cv.height, "#EFE3C6", "#DFCFA9", 0.35);
+      // Tường phào nhẹ phía sau
+      c.fillStyle = "#D5C38A";
+      c.fillRect(0, 326, cv.width, 120);
+
+      const opts = {
+        s: charS,
+        huong: "cheo",
+        hanhDong: "dung", // dùng "dung" để item.js không vẽ sách mặc định của "camDo"!
+        bieuCam: "vui",
+        cam: null,
+        rHandWorld: [292, 232],
+        lHandWorld: [148, 300],
+        lookAtWorld: [310, 224],
+        pose: { elbowBendL: -1, elbowBendR: 1 },
+      };
+      I.begin(c, 0.4, { strokeComp: true });
+      let anchors = null;
+      I.banNam(bx, by, Object.assign({}, opts, { lop: "sau", onAnchors: (a) => { anchors = a; } }));
+      // Vẽ đạo cụ ĐÚNG điểm cầm tại bàn tay TRƯỚC cánh tay phải
+      C.begin(c, 0.4, { refScale: 3.6 });
+      C.cam(hd.ten, anchors.rHand, tiLe, hd);
+      I.begin(c, 0.4, { strokeComp: true });
+      I.banNam(bx, by, Object.assign({}, opts, { lop: "tayPhai" }));
+    });
+  }
+
+  // Helper vẽ bàn tay cận cắt giấy dùng chung cho 16:9 (e) và 9:16 (f)
+  function drawSleeveExt(c, hx, hy, rot, s, flip, sleeveCol = "#FEFAF0") {
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(rot);
+    c.scale(flip ? -s : s, s);
+    K.shape("M360 -66L900 -122L900 84L360 44Z", sleeveCol, K.INK.soft, 2.4);
+    K.shape("M360 22L900 44L900 84L360 44Z", K.shadeHex(sleeveCol, -0.11), null, 0);
+    c.restore();
+  }
+
+  function drawCuttingCloseup(c, W, H, tLocal, opts = {}) {
+    const tiLe = opts.tiLe || 26;
+    const isPortrait = H > W;
+    // Tiến độ cắt giấy theo thời gian local (0..4.5s)
+    const cutP = smoothstep(0.65, 3.65, tLocal);
+    const snip = 0.5 + 0.5 * Math.sin(tLocal * 7.2);
+    const mo = cutP < 0.02 || cutP > 0.99 ? 0.12 : lerp(0.06, 0.72, snip);
+    const paperRot = lerp(-0.14, 0.16, smoothstep(0.5, 3.9, tLocal));
+
+    // Mặt bàn gỗ nhìn thẳng từ trên xuống (KHÔNG phóng to đồ vật — chỉ đưa máy lại gần!)
+    const ban = C.matBanTrenXuong(W, H, {
+      tiLe,
+      camX: opts.camX ?? 0,
+      camY: opts.camY ?? (isPortrait ? 3 : 0),
+    });
+
+    // Đồ phụ nằm quanh mép để định vị đúng chiếc bàn học cũ
+    C.datLen("thuocKe", ban, { x: isPortrait ? -8 : -19, sau: isPortrait ? 39 : 34, rot: -0.06 });
+    C.datLen("butChi", ban, { x: isPortrait ? 13 : 18, sau: isPortrait ? 43 : 36, rot: 0.14 });
+    C.datLen("hoDan", ban, { x: isPortrait ? 20 : -22, sau: isPortrait ? 27 : 12 });
+
+    // Tờ giấy màu khổ 21x15 cm xoay nhẹ bởi bàn tay trái!
+    const pRes = C.datLen("giayMau", ban, {
+      x: isPortrait ? 0 : -1,
+      sau: isPortrait ? 19 : 16,
+      rot: paperRot,
+      catTienDo: cutP,
+      huongDanCat: true,
+    });
+
+    // Vị trí bàn tay trái giữ mép trái tờ giấy (cách xa mũi kéo!)
+    const lx = pRes.ax - 9.8 * tiLe * Math.cos(paperRot);
+    const ly = pRes.objY - 5.2 * tiLe - 9.8 * tiLe * Math.sin(paperRot);
+
+    // Mũi kéo tiến dọc đường cắt từ phải vào giữa tờ giấy
+    const cutXCm = lerp(10.0, 0.2, cutP);
+    const tipX = pRes.ax + (cutXCm - 3.6) * tiLe * Math.cos(paperRot);
+    const tipY = pRes.objY - 7.5 * tiLe + (cutXCm - 3.6) * tiLe * Math.sin(paperRot);
+    const scisRot = paperRot + Math.PI + 0.04; // hướng lưỡi kéo từ phải sang trái cắt vào giấy!
+
+    // Bàn tay trái giữ tờ giấy (ngón tay đè trên mép giấy)
+    I.begin(c, tLocal, { strokeComp: true });
+    const hScale = isPortrait ? 1.55 : 1.75;
+    drawSleeveExt(c, lx - 12, ly + 8, 0.22, hScale, true);
+    S.bind(c, tLocal);
+    S.drawCloseupHand(c, lx - 12, ly + 8, { rot: 0.22, s: hScale, flip: true, pinch: 0.85, sleeve: "#FEFAF0", skin: "#F8D2BA" });
+
+    // Kéo thật theo cm vẽ TRƯỚC bàn tay phải để ngón tay che lên cán kéo!
+    C.begin(c, tLocal, { refScale: 3.6 });
+    C.cam("keo", [tipX, tipY], tiLe, { rot: scisRot, mo, flip: false });
+
+    // Bàn tay phải nắm vòng cán kéo (đi từ mép phải khung)
+    const rhx = tipX + 18, rhy = tipY + 14;
+    I.begin(c, tLocal, { strokeComp: true });
+    drawSleeveExt(c, rhx, rhy, -0.22, hScale, false);
+    S.bind(c, tLocal);
+    S.drawCloseupHand(c, rhx, rhy, { rot: -0.22, s: hScale, flip: false, pinch: 0.92, sleeve: "#FEFAF0", skin: "#F8D2BA" });
+  }
+
+  // --- (e) Phim thử 15 giây khung 16:9 (1920x1080) ---
+  const CUTS_E = [0, 3.5, 7.0, 11.5];
+  const SUBS_E = [
+    { start: 0.2, end: 3.3, speaker: "nam", text: "Cùng làm thủ công cắt hình trái tim trên bàn học nhé!" },
+    { start: 3.7, end: 6.7, speaker: "nam", text: "Mình với tay lấy cây kéo đặt bên phải bàn." },
+    { start: 7.2, end: 11.2, speaker: "nam", text: "Tay trái giữ xoay giấy, tay phải mở khép kéo cắt thật khéo!" },
+    { start: 11.7, end: 14.8, speaker: "nam", text: "Tada! Mình cắt xong hình trái tim rồi nè!" },
+  ];
+
+  function renderFilm15s(t) {
+    const cv = document.getElementById("cv-e");
+    const c = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    const shot = K.cutShot(t, CUTS_E);
+    const local = shot.local;
+    const sub = SUBS_E.find((s) => t >= s.start && t <= s.end) || null;
+    const talk = !!sub;
+
+    c.clearRect(0, 0, W, H);
+    C.begin(c, t, { refScale: 3.6 });
+
+    if (shot.index === 0) {
+      // Cú máy 1 (0–3.5s): TOÀN LỚP HỌC — máy lia nhẹ, thấy trọn bảng xanh và chân bàn trên phụ đề
+      const camX = lerp(-18, 16, smoothstep(0, 3.5, local));
+      const ban = C.lopHoc({
+        W, H, tiLe: 4.8, camX, camY: -112, banYCm: 20,
+        tieuDeBang: "THỦ CÔNG LỚP 3", noiDungBang: "Cắt hình trái tim",
+      });
+      C.ngoiSauBan(I.banNam, ban, {
+        x: 0, huong: "thang", bieuCam: "vui", noi: talk,
+        lHandOnDesk: [-20, 12, 0], rHandOnDesk: [20, 12, 0],
+        lookAtWorld: [W * 0.5, H * 0.42],
+      }, FULL_DESK_PROPS);
+    } else if (shot.index === 1) {
+      // Cú máy 2 (3.5–7.0s): TRUNG — đẩy máy lại gần, Nam với tay phải lấy kéo mượt (6 frame không giật!)
+      const tiLe = 10.6;
+      const ban = C.lopHoc({
+        W, H, tiLe, camX: 12, camY: -82, banYCm: 14,
+        tieuDeBang: "THỦ CÔNG LỚP 3", noiDungBang: "Cắt hình trái tim",
+      });
+      const reachP = smoothstep(0.65, 1.55, local);
+      const liftP = smoothstep(1.65, 2.55, local);
+      const heldNow = liftP > 0.02;
+
+      // Vị trí kéo trên bàn trước khi nhấc
+      const scisRest = { ten: "keo", x: 34, sau: 12, mo: 0.16 };
+      const scisWorld = C.diemTrenBan(ban, scisRest.x, scisRest.sau, 0);
+      const gripOnDesk = [scisWorld.ax - 4.2 * scisWorld.persp * tiLe, scisWorld.objY - 3.2 * scisWorld.persp * ban.namFlat * tiLe];
+      const restHand = C.diemTrenBan(ban, 17, 13, 0);
+      const liftHand = C.diemTrenBan(ban, 20, 10, 12);
+
+      let rHand;
+      if (local < 1.65) {
+        rHand = [lerp(restHand.ax, gripOnDesk[0], reachP), lerp(restHand.objY, gripOnDesk[1], reachP)];
+      } else {
+        rHand = [lerp(gripOnDesk[0], liftHand.ax, liftP), lerp(gripOnDesk[1], liftHand.objY, liftP)];
+      }
+
+      const props = FULL_DESK_PROPS.filter((p) => !(heldNow && p.ten === "keo")).map((p) => p.ten === "keo" ? scisRest : p);
+      C.ngoiSauBan(I.banNam, ban, {
+        x: 0, huong: "cheo", bieuCam: liftP > 0.4 ? "vui" : "binhThuong", noi: talk,
+        lHandOnDesk: [-18, 11, 0],
+        rHandWorld: rHand,
+        camPhai: heldNow ? { ten: "keo", rot: lerp(0, -0.32, liftP), mo: lerp(0.16, 0.58, smoothstep(2.2, 3.0, local)) } : null,
+        lookAtWorld: rHand,
+        pose: { hipX: 0, hipY: -56, torsoLean: lerp(0.03, 0.08, reachP * (1 - liftP * 0.5)), elbowBendL: -1, elbowBendR: 1 },
+      }, props);
+    } else if (shot.index === 2) {
+      // Cú máy 3 (7.0–11.5s): CẬN MẶT BÀN nhìn từ trên xuống — kéo cắt, tay trái giữ xoay giấy
+      drawCuttingCloseup(c, W, H, local, { tiLe: 28, camX: 0, camY: -1.5 });
+    } else {
+      // Cú máy 4 (11.5–15.0s): TRUNG — Nam khoe hình trái tim vừa cắt
+      const tiLe = 8.8;
+      const ban = C.lopHoc({
+        W, H, tiLe, camX: 0, camY: -102, banYCm: 18,
+        tieuDeBang: "THỦ CÔNG LỚP 3", noiDungBang: "Hoàn thành!",
+      });
+      const proudProps = FULL_DESK_PROPS.filter((p) => p.ten !== "giayMau").concat([
+        { ten: "giayMau", x: -1, sau: 11, chiMotTo: false, huongDanCat: false, mau: "#6BA89B" },
+      ]);
+      const holdWave = Math.sin(local * 3.8) * 6;
+      const lTarget = [ban.cx - 22 * tiLe, ban.frontTopY - 26 * tiLe + holdWave];
+      const rTarget = [ban.cx + 18 * tiLe, ban.frontTopY - 2 * tiLe];
+      C.ngoiSauBan(I.banNam, ban, {
+        x: 0, huong: "thang", bieuCam: "tuHao", noi: talk,
+        lHandWorld: lTarget,
+        rHandWorld: rTarget,
+        camTrai: { ten: "giayMau", daCat: "tim", chiMotTo: true, mau: "#E26D54", rot: -0.06 + Math.sin(local * 3.2) * 0.05 },
+        lookAtWorld: [W * 0.5, H * 0.4],
+      }, proudProps);
+    }
+
+    // Thớ giấy cố định + phụ đề chuẩn dùng chung (ngoài camera, không hiện nhãn góc máy!)
+    K.applyPaperGrain(c, W, H, 0.28, 0.08);
+    if (sub) {
+      K.drawSubtitle(c, { speaker: sub.speaker, text: sub.text, W, H, isPortrait: false });
+    }
+
+    const shotNames = [
+      "Cú máy 1: Toàn lớp học",
+      "Cú máy 2: Trung · Nam với lấy kéo",
+      "Cú máy 3: Cận mặt bàn · Cắt giấy",
+      "Cú máy 4: Trung · Khoe hình vừa cắt",
+    ];
+    document.getElementById("txt-time").innerHTML = `<strong>${t.toFixed(2)}s</strong> / 15.00s — ${shotNames[shot.index]}`;
+  }
+
+  // --- (f) Khung dọc 9:16 (1080x1920) ---
+  function renderF() {
+    // F1: Ngồi sau bàn dọc (tường cao hơn, sàn sâu hơn, không kéo giãn!)
+    const cv1 = document.getElementById("cv-f1");
+    const c1 = cv1.getContext("2d");
+    c1.clearRect(0, 0, cv1.width, cv1.height);
+    C.begin(c1, 1.2, { refScale: 3.6 });
+    const ban1 = C.lopHoc({
+      W: cv1.width, H: cv1.height, tiLe: 4.3, camX: 0, camY: -102, banYCm: 10,
+      tieuDeBang: "THỦ CÔNG LỚP 3", noiDungBang: "Chuẩn bị dụng cụ",
+    });
+    C.ngoiSauBan(I.banNam, ban1, {
+      x: 0, huong: "thang", bieuCam: "vui",
+      lHandOnDesk: [-20, 12, 0], rHandOnDesk: [20, 12, 0],
+    }, FULL_DESK_PROPS);
+    K.applyPaperGrain(c1, cv1.width, cv1.height, 0.26, 0.08);
+    K.drawSubtitle(c1, { speaker: "nam", text: "Đủ 10 món chuẩn tỉ lệ trên bàn học!", W: cv1.width, H: cv1.height, isPortrait: true });
+
+    // F2: Cận cắt giấy dọc (cùng đạo cụ, đổi bố cục & máy quay!)
+    const cv2 = document.getElementById("cv-f2");
+    const c2 = cv2.getContext("2d");
+    c2.clearRect(0, 0, cv2.width, cv2.height);
+    C.begin(c2, 2.1, { refScale: 3.6 });
+    drawCuttingCloseup(c2, cv2.width, cv2.height, 2.1, { tiLe: 21.5, camX: 0, camY: 7 });
+    K.applyPaperGrain(c2, cv2.width, cv2.height, 0.26, 0.08);
+    K.drawSubtitle(c2, { speaker: "nam", text: "Tay trái giữ giấy, tay phải cắt khéo!", W: cv2.width, H: cv2.height, isPortrait: true });
+  }
+
+  // Controls phát phim thử 15 giây
+  let playing = false;
+  let filmT = 1.6; // mở sẵn khung đẹp thay vì 0s trống
+  let rafId = null;
+  let lastPerf = 0;
+
+  const rngTime = document.getElementById("rng-time");
+  const btnPlay = document.getElementById("btn-play");
+  const btnReset = document.getElementById("btn-reset");
+
+  function setFilmTime(t) {
+    filmT = clamp(Number(t) || 0, 0, 15);
+    rngTime.value = String(filmT);
+    renderFilm15s(filmT);
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    if (!lastPerf) lastPerf = now;
+    const dt = Math.min(0.1, (now - lastPerf) / 1000);
+    lastPerf = now;
+    filmT += dt;
+    if (filmT >= 15) {
+      filmT = 15;
+      playing = false;
+      btnPlay.textContent = "▶ Phát";
+    }
+    setFilmTime(filmT);
+    if (playing) rafId = requestAnimationFrame(tick);
+  }
+
+  btnPlay.addEventListener("click", () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? "⏸ Tạm dừng" : "▶ Phát";
+    if (playing) {
+      if (filmT >= 15) filmT = 0;
+      lastPerf = 0;
+      rafId = requestAnimationFrame(tick);
+    } else if (rafId) cancelAnimationFrame(rafId);
+  });
+  btnReset.addEventListener("click", () => {
+    playing = false;
+    btnPlay.textContent = "▶ Phát";
+    setFilmTime(0);
+  });
+  rngTime.addEventListener("input", () => {
+    playing = false;
+    btnPlay.textContent = "▶ Phát";
+    setFilmTime(Number(rngTime.value));
+  });
+  document.getElementById("chk-lamp").addEventListener("change", renderC);
+  document.getElementById("rng-scis").addEventListener("input", renderC);
+
+  // Vẽ lần đầu
+  renderA();
+  renderB();
+  renderC();
+  renderD();
+  setFilmTime(filmT);
+  renderF();
+
+  // Móc QA cho script tự đo kích thước & quét 15 giây
+  window.CHUAN_QA = {
+    setFilmTime,
+    renderAll: () => { renderA(); renderB(); renderC(); renderD(); setFilmTime(filmT); renderF(); },
+    measureItemCm(ten, opts = {}) {
+      const cv = document.createElement("canvas");
+      cv.width = 900; cv.height = 900;
+      const ctx = cv.getContext("2d");
+      const tiLe = 12; // 12 px/cm -> độ chính xác ~0.08 cm!
+      C.begin(ctx, 0, { refScale: 3.6 });
+      const drawOpts = ten === "denHoc" ? Object.assign({ bat: false }, opts)
+        : ten === "keo" ? Object.assign({ mo: 0.0 }, opts)
+        : opts;
+      C.ve(ten, 450, 620, tiLe, drawOpts);
+      const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let minX = cv.width, maxX = -1, minY = cv.height, maxY = -1;
+      for (let y = 0; y < cv.height; y++) {
+        for (let x = 0; x < cv.width; x++) {
+          if (data[(y * cv.width + x) * 4 + 3] > 20) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      return {
+        ten,
+        specRong: C.ITEMS[ten].rong,
+        specCao: C.ITEMS[ten].cao,
+        doRongCm: Number(((maxX - minX + 1) / tiLe).toFixed(2)),
+        doCaoCm: Number(((maxY - minY + 1) / tiLe).toFixed(2)),
+        dayLechCm: Number(((maxY - 620) / tiLe).toFixed(2)),
+      };
+    },
+    measureStrokePx(ten, tiLe) {
+      const cv = document.createElement("canvas");
+      cv.width = 400; cv.height = 400;
+      const ctx = cv.getContext("2d");
+      ctx.save();
+      ctx.translate(200, 200);
+      ctx.scale(tiLe, tiLe);
+      C.begin(ctx, 0, { refScale: 3.6 });
+      const lwCm = C.doDayNet("chinh");
+      ctx.restore();
+      return Number((lwCm * tiLe).toFixed(2));
+    },
+  };
+})();
+</script>
+</body>
+</html>

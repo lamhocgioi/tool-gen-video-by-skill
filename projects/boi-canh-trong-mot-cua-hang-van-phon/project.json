@@ -1,0 +1,120 @@
+{
+  "slug": "boi-canh-trong-mot-cua-hang-van-phon",
+  "title": "Mẹo làm tròn tiền ở cửa hàng văn phòng phẩm",
+  "style": "giay-cat-day-hoc",
+  "aspect": "16:9",
+  "loaiVideo": "khoi-dong",
+  "duration": 37.71,
+  "model": "gemini-helium-medium",
+  "models": {
+    "script": "gemini-helium-medium",
+    "build": "gemini-helium-medium",
+    "review": "gemini-helium-medium"
+  },
+  "voiceMode": "doi-thoai",
+  "bgm": "editorial_pulse",
+  "preset": "tu-do",
+  "subtitles": true,
+  "autoApprove": true,
+  "prompt": "Bối cảnh trong một cửa hàng văn phòng phẩm nhỏ, một bạn học sinh cầm tờ 50.000 đồng bước vào mua đồ chuẩn bị cho năm học mới. Bạn ấy nhặt 3 quyển vở giá 11.000 đồng một quyển và một hộp bút màu giá 19.000 đồng. Khi đứng xếp hàng chờ tính tiền, bạn ấy cứ bấm ngón tay cộng nhẩm mãi nhưng con số lẻ khiến bạn bị rối, vừa lo lắng vừa sợ không đủ tiền trả lại phải xấu hổ đặt đồ xuống. Bỗng nhiên, bạn ấy sực nghĩ ra một mẹo: tạm làm tròn giá mỗi quyển vở xuống thành 10.000 đồng và hộp bút màu lên thành 20.000 đồng. Nhẩm thật nhanh trong đầu là 30.000 cộng 20.000 vừa tròn 50.000 đồng, cộng thêm phần lẻ còn thiếu của vở là 3.000 đồng nữa thì chắc chắn sẽ thiếu tiền. Bạn ấy liền chủ động cất bớt 1 quyển vở lại lên kệ trước khi bước đến quầy thanh toán, mỉm cười nhẹ nhõm và trả tiền vừa vặn.",
+  "scriptApproved": true,
+  "createdAt": "2026-12-30T15:37:16.634Z",
+  "updatedAt": "2026-12-30T15:43:38.036Z",
+  "conversationId": "83eac091-99db-4290-b9bf-9a34dc87545c",
+  "stats": {
+    "totalDurationMs": 381403,
+    "stages": [
+      {
+        "id": "kich-ban",
+        "label": "Kịch bản",
+        "status": "done",
+        "startedAt": "2026-12-30T15:37:16.635Z",
+        "endedAt": "2026-12-30T15:37:47.306Z",
+        "durationMs": 30671
+      },
+      {
+        "id": "cho-duyet",
+        "label": "Chờ duyệt",
+        "status": "skipped",
+        "startedAt": null,
+        "endedAt": "2026-12-30T15:37:47.307Z",
+        "durationMs": 0
+      },
+      {
+        "id": "giong-doc",
+        "label": "Giọng đọc",
+        "status": "done",
+        "startedAt": "2026-12-30T15:37:47.308Z",
+        "endedAt": "2026-12-30T15:40:57.456Z",
+        "durationMs": 190148
+      },
+      {
+        "id": "dung-hinh",
+        "label": "Dựng hình",
+        "status": "done",
+        "startedAt": "2026-12-30T15:40:57.457Z",
+        "endedAt": "2026-12-30T15:42:53.152Z",
+        "durationMs": 115695
+      },
+      {
+        "id": "kiem-tra",
+        "label": "Kiểm tra tự động",
+        "status": "done",
+        "startedAt": "2026-12-30T15:42:53.153Z",
+        "endedAt": "2026-12-30T15:42:55.306Z",
+        "durationMs": 2153
+      },
+      {
+        "id": "render",
+        "label": "Xuất MP4",
+        "status": "done",
+        "startedAt": "2026-12-30T15:42:55.306Z",
+        "endedAt": "2026-12-30T15:43:35.574Z",
+        "durationMs": 40268
+      }
+    ],
+    "usage": {
+      "inputTokens": 164029,
+      "outputTokens": 40244,
+      "thinkingTokens": 8317,
+      "cacheReadTokens": 627310,
+      "totalTokens": 204273,
+      "numTurns": 2,
+      "durationSeconds": 137.85,
+      "model": "gemini-helium-medium"
+    },
+    "quotaAfter": {
+      "ok": true,
+      "fetchedAt": "2026-12-30T15:43:38.036Z",
+      "groups": [
+        {
+          "name": "Gemini Models",
+          "description": "Models within this group: Gemini Helium, Gemini Hydrogen",
+          "buckets": [
+            {
+              "id": "gemini-weekly",
+              "name": "Weekly Limit Remaining",
+              "window": "weekly",
+              "remainingFraction": 0.8983943,
+              "remainingPct": 89.8,
+              "resetTime": "2026-12-31T12:09:52Z",
+              "description": "You have used some of your weekly limit, it will fully refresh in 20 hours, 26 minutes."
+            },
+            {
+              "id": "gemini-5h",
+              "name": "Five Hour Limit Remaining",
+              "window": "5h",
+              "remainingFraction": 0.6746764,
+              "remainingPct": 67.5,
+              "resetTime": "2026-12-30T20:05:30Z",
+              "description": "You have used some of your 5-hour limit, it will fully refresh in 4 hours, 21 minutes."
+            }
+          ]
+        }
+      ],
+      "note": "AGY trả về % hạn mức còn lại (không công bố số token tuyệt đối còn lại)."
+    },
+    "remainingErrors": [],
+    "updatedAt": "2026-12-30T15:43:38.036Z"
+  }
+}

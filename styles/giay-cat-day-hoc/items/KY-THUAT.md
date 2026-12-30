@@ -125,3 +125,23 @@ Mỗi cú máy có 1–3 biến tiến độ `u` / sự kiện, rồi **nhiều 
 ## 10. Chữ, phụ đề, HUD, đếm ngược
 
 - Chữ / phụ đề / bong bóng thoại / thẻ đáp án / đếm ngược trong `demo/index.html`: **`không có`** (demo hoàn toàn không lời).
+
+---
+
+## 11. Thư viện chuyển động `chuyen-dong.js` — ví dụ trích từ `canh-mau-2.html`
+
+> Cảnh mẫu chính hiện hành là [canh-mau-2.html](canh-mau-2.html) (7 cú máy, 30 giây, `16:9` & `9:16`, dùng `chuan.js` + `chuyen-dong.js`). Bản `canh-mau.html` cũ được giữ lại để đối chiếu nhưng **không bắt buộc đọc**.
+
+| Hàm (`ChuyenDong.*`) | Số dòng thực tế | Ví dụ ngắn |
+| --- | --- | --- |
+| `chuyenTuThe(A, B, k, opts)` | Định nghĩa `chuyen-dong.js:127` (được `chuoiTuThe` & `diBo` gọi bên trong) | `CD.chuyenTuThe(poseDung, poseChi, u, { doCongTay: 18 })` — tay đi theo đường cong Bézier, giữ nguyên dấu khuỷu/gối |
+| `chuoiTuThe(danhSach, t, opts)` | `canh-mau-2.html:837`, `1100`, `1109` | `const pLan = CD.chuoiTuThe([{ t: 0, tuThe: ... }, { t: 0.94, tuThe: { hipY: -40, torsoLean: 1.02 }, layDa: 0.04 }, { t: 2.1, tuThe: ..., nhun: 0.55 }], local);` |
+| `diBo(quangDuongHoacCauHinh, opts)` | `canh-mau-2.html:684` | `const di = CD.diBo(local * 138, { s: boyS, strideLocal: 36, tocDo: 138 });` — khóa chân 1:1 mặt đường (`< 1px/frame` trượt) |
+| `voiLay(ten, tuDau, denDau, t, moc)` | `canh-mau-2.html:1067`, `1328` | `const nhat = CD.voiLay("butChi", pencilGround, lanHoldPt, local, { tBatDau: 0.30, tCham: 0.92, tNam: 1.16, tDen: 2.08 });` — đồ chỉ rời mặt khi `t >= tNam` |
+| `datXuong(ten, tuDau, denDau, t, moc)` | `canh-mau-2.html:1319` | `const dat = CD.datXuong("butChi", [butStart.ax, butStart.objY], [butRest.ax, butRest.objY], local, { tBatDau: 0.25, tDat: 1.15, tNha: 1.38, tXong: 1.92 });` |
+| `duaCho(ten, tuTay, denTay, t, moc)` | `canh-mau-2.html:1078` | `const trao = CD.duaCho("butChi", lanHoldPt, namHoldPt, local, { diemTrao: midHand, tBatDau: 2.25, tCham: 3.05, tChuyen: 3.38, tXong: 4.35 });` — giữ chung rồi đổi chủ nguyên tử tại `diemTrao` |
+| `roiNay(ten, tuDau, matDat, t, opts)` | `canh-mau-2.html:791`, `816`, `951` | `const roll = CD.roiNay("butChi", pStart, groundY, local, { denDung: stopX, banKinh: 0.425 * tiLeCm, maSatLan: 220 });` — nảy giảm dần & lăn xoay theo `quangDuongLan / r` |
+| `songDong(t, hatGiong, opts)` | `canh-mau-2.html:685`, `778`, `1058–1059`, `1224`, `1344` | `const lifeNam = CD.songDong(t, 11, { gio: 0.16 }); const lifeLan = CD.songDong(t, 29, { gio: 0.16 });` — hai nhân vật lệch nhịp thở/chớp mắt |
+| `nhinTheo(vat, viTriDau, t, opts)` | `canh-mau-2.html:840`, `1116–1117`, `1343` | `const nhinNam = CD.nhinTheo(() => viTriBut, [namX, groundY - 165 * s], local, { treDau: 0.18 });` — mắt nhìn trước, đầu quay sau `0.18s` |
+| `mayQuay(moc, t, opts)` | `canh-mau-2.html:686`, `779` (`rung`), `965`, `1123`, `1234`, `1282`, `1385` | `const cam = CD.mayQuay([{ t: 0, x: -16, y: 0, zoom: 1.0 }, { t: 5.0, x: 24, y: 0, zoom: 1.045 }], local, { W: LW, H: LH, overdrawX: 340, overdrawY: 120 });` |
+| Tiện ích `easeTheoTen` / `diemCong` | `canh-mau-2.html:1419`, `1467`, `1469` | `const drawU = CD.easeTheoTen(K.clamp((local - 0.90) / 2.30, 0, 1), "muot");` · `penTip = CD.diemCong(restTip, [zeroX, rulerTopY - 2], enterU, 26, true);` |

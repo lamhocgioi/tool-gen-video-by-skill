@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẹo làm tròn tiền ở cửa hàng văn phòng phẩm</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script src="/styles/giay-cat-day-hoc/items/item.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/chuan.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/chuyen-dong.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/shots.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/scenes.js"></script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #2B2420;
+  }
+</style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { lerp, smoothstep, createRng } from "/core/runtime/motion.js";
+
+/*STUDIO_TIMING_START*/
+const THOI_GIAN = {
+  "ten": "Mẹo làm tròn tiền ở cửa hàng văn phòng phẩm",
+  "loaiVideo": "khoi-dong",
+  "khungHinh": "16:9",
+  "tongThoiLuong": 37.71,
+  "cau": {
+    "c1": {
+      "ma": "c1",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình có 50.000 đồng để mua đồ cho năm học mới.",
+      "batDau": 0.4,
+      "ketThuc": 3.412,
+      "thoiLuong": 3.012,
+      "maCuMay": "m1"
+    },
+    "c2": {
+      "ma": "c2",
+      "nguoiNoi": "nam",
+      "noiDung": "Ba quyển vở 11.000 đồng, thêm hộp bút màu 19.000 đồng.",
+      "batDau": 3.972,
+      "ketThuc": 8.396,
+      "thoiLuong": 4.424,
+      "maCuMay": "m2"
+    },
+    "c3": {
+      "ma": "c3",
+      "nguoiNoi": "nam",
+      "noiDung": "Mười một cộng mười một... ôi, số lẻ khó nhẩm quá!",
+      "batDau": 8.956,
+      "ketThuc": 11.452,
+      "thoiLuong": 2.496,
+      "maCuMay": "m3"
+    },
+    "c4": {
+      "ma": "c4",
+      "nguoiNoi": "nam",
+      "noiDung": "Lỡ không đủ tiền phải đặt đồ lại thì ngại lắm!",
+      "batDau": 12.756,
+      "ketThuc": 15.185,
+      "thoiLuong": 2.429,
+      "maCuMay": "m4"
+    },
+    "c5": {
+      "ma": "c5",
+      "nguoiNoi": "nam",
+      "noiDung": "À! Làm tròn vở thành 10.000, bút màu 20.000 xem nào!",
+      "batDau": 15.956,
+      "ketThuc": 20.34,
+      "thoiLuong": 4.384,
+      "maCuMay": "m5"
+    },
+    "c6": {
+      "ma": "c6",
+      "nguoiNoi": "nam",
+      "noiDung": "Tròn 50.000 rồi, cộng thêm 3.000 lẻ nữa là thiếu mất!",
+      "batDau": 20.9,
+      "ketThuc": 25.051,
+      "thoiLuong": 4.151,
+      "maCuMay": "m6"
+    },
+    "c7": {
+      "ma": "c7",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình cất bớt một quyển vở lên kệ trước thôi.",
+      "batDau": 25.611,
+      "ketThuc": 27.804,
+      "thoiLuong": 2.193,
+      "maCuMay": "m7"
+    },
+    "c8": {
+      "ma": "c8",
+      "nguoiNoi": "nu",
+      "noiDung": "Hai quyển vở và hộp bút là 41.000, còn dư 9.000 nhé!",
+      "batDau": 29.211,
+      "ketThuc": 33.419,
+      "thoiLuong": 4.208,
+      "maCuMay": "m8"
+    },
+    "c9": {
+      "ma": "c9",
+      "nguoiNoi": "nu",
+      "noiDung": "Nhờ làm tròn mà ước lượng rất nhanh. Cùng học mẹo nhé?",
+      "batDau": 33.979,
+      "ketThuc": 36.864,
+      "thoiLuong": 2.885,
+      "maCuMay": "m9"
+    }
+  },
+  "cuMay": [
+    {
+      "ma": "m1",
+      "gocMay": "toan",
+      "diaDiem": "choNho",
+      "batDau": 0,
+      "ketThuc": 3.732,
+      "thoiLuong": 3.732,
+      "cauThoai": [
+        "c1"
+      ]
+    },
+    {
+      "ma": "m2",
+      "gocMay": "can-do-vat",
+      "diaDiem": "choNho",
+      "batDau": 3.732,
+      "ketThuc": 8.716,
+      "thoiLuong": 4.984,
+      "cauThoai": [
+        "c2"
+      ]
+    },
+    {
+      "ma": "m3",
+      "gocMay": "trung",
+      "diaDiem": "choNho",
+      "batDau": 8.716,
+      "ketThuc": 12.516,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c3"
+      ]
+    },
+    {
+      "ma": "m4",
+      "gocMay": "can-mat",
+      "diaDiem": "choNho",
+      "batDau": 12.516,
+      "ketThuc": 15.716,
+      "thoiLuong": 3.2,
+      "cauThoai": [
+        "c4"
+      ]
+    },
+    {
+      "ma": "m5",
+      "gocMay": "trung",
+      "diaDiem": "choNho",
+      "batDau": 15.716,
+      "ketThuc": 20.66,
+      "thoiLuong": 4.944,
+      "cauThoai": [
+        "c5"
+      ]
+    },
+    {
+      "ma": "m6",
+      "gocMay": "can-do-vat",
+      "diaDiem": "choNho",
+      "batDau": 20.66,
+      "ketThuc": 25.371,
+      "thoiLuong": 4.711,
+      "cauThoai": [
+        "c6"
+      ]
+    },
+    {
+      "ma": "m7",
+      "gocMay": "trung",
+      "diaDiem": "choNho",
+      "batDau": 25.371,
+      "ketThuc": 28.971,
+      "thoiLuong": 3.6,
+      "cauThoai": [
+        "c7"
+      ]
+    },
+    {
+      "ma": "m8",
+      "gocMay": "toan",
+      "diaDiem": "choNho",
+      "batDau": 28.971,
+      "ketThuc": 33.739,
+      "thoiLuong": 4.768,
+      "cauThoai": [
+        "c8"
+      ]
+    },
+    {
+      "ma": "m9",
+      "gocMay": "can-mat",
+      "diaDiem": "choNho",
+      "batDau": 33.739,
+      "ketThuc": 37.714,
+      "thoiLuong": 3.975,
+      "cauThoai": [
+        "c9"
+      ]
+    }
+  ],
+  "thuTuCau": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9"
+  ],
+  "thuTuCuMay": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8",
+    "m9"
+  ]
+};
+const DUR = 37.71;
+/*STUDIO_TIMING_END*/
+
+const shotOf = (ma) => THOI_GIAN.cuMay.find((m) => m.ma === ma) || THOI_GIAN.cuMay[0];
+const activeShot = (t) => THOI_GIAN.cuMay.find((m) => t >= m.batDau && t < m.ketThuc) || THOI_GIAN.cuMay[THOI_GIAN.cuMay.length - 1];
+const activeCue = (t) => THOI_GIAN.thuTuCau.map((id) => THOI_GIAN.cau[id]).find((q) => q && t >= q.batDau && t <= q.ketThuc + 0.14) || null;
+
+const I = window.Items;
+const K = I.kit;
+const C = window.Chuan;
+const CD = window.ChuyenDong;
+const clamp = K.clamp;
+
+const SHOP = {
+  wallTop: "#F5E9CE",
+  wallBot: "#E8D2A2",
+  dado: "#D8BC87",
+  dadoTrim: "#B59660",
+  floorTop: "#BA8C66",
+  floorBot: "#9C704E",
+  awningA: "#D44738",
+  awningB: "#FFF7E2",
+  teal: "#4E9A8A",
+  navy: "#272849",
+  gold: "#F3AF45",
+  cream: "#FFF8E6",
+};
+
+const BOY = {
+  skin: "#F8D2BA",
+  hair: "#573226",
+  shirt: "#FEFAF0",
+  pants: "#272849",
+  scarf: "#D44738",
+  bag: "#D76343",
+};
+
+const rngBg = createRng(2026);
+const flagColors = ["#D44738", "#F3AF45", "#4E9A8A", "#5A8CB9", "#E67E51"];
+const flagSeeds = Array.from({ length: 12 }, (_, i) => ({
+  color: flagColors[i % flagColors.length],
+  tilt: (rngBg() - 0.5) * 0.08,
+}));
+
+// Vẽ tờ tiền Việt Nam nhỏ gọn đúng tỉ lệ tay cầm (24x11 cm logic)
+function veToTien(c, x, y, w, h, nhan, mau, vien, rot = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  K.roundRect(-w / 2, -h / 2, w, h, 3.5, mau, vien, 1.8);
+  K.roundRect(-w / 2 + 4, -h / 2 + 3.5, w - 8, h - 7, 2, "rgba(255,255,255,0.22)", null, 0);
+  K.oval(-w * 0.24, 0, h * 0.28, h * 0.30, "rgba(255,248,230,0.45)", null, 0);
+  c.fillStyle = "#243038";
+  c.font = `900 ${Math.round(h * 0.42)}px Inter, "Segoe UI", sans-serif`;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.fillText(nhan, w * 0.14, 1);
+  c.restore();
+}
+
+// Vẽ nền cửa hàng văn phòng phẩm ấm cúng (có overdraw >= 340px cho lia máy)
+function veNenCuaHang(c, t, LW, LH, floorY, opts = {}) {
+  const wallH = floorY;
+  // Tường kem màu nước
+  K.washBackdrop(-380, -140, LW + 760, wallH + 160, SHOP.wallTop, SHOP.wallBot, 0.38);
+  // Tường ốp gỗ dưới
+  K.roundRect(-380, wallH - 135, LW + 760, 140, 0, SHOP.dado, null, 0);
+  K.roundRect(-380, wallH - 139, LW + 760, 9, 0, SHOP.dadoTrim, K.INK.wood, 1.4);
+  for (let gx = -360; gx <= LW + 380; gx += 64) {
+    K.strokeLine(gx, wallH - 130, gx, wallH, "rgba(130,96,54,0.22)", 1.2);
+  }
+
+  // Cửa sổ kính phía sau trái-giữa
+  const winX = opts.winX ?? 500;
+  const winY = wallH - 350;
+  const winW = 240;
+  const winH = 190;
+  K.roundRect(winX - 8, winY - 8, winW + 16, winH + 22, 6, "#83593E", K.INK.wood, 2.0);
+  c.save();
+  c.beginPath();
+  c.rect(winX, winY, winW, winH);
+  c.clip();
+  K.washBackdrop(winX, winY, winW, winH, "#B8D6DB", "#E2E9D4", 0.28);
+  K.drawSoftCloud(winX + 80 + Math.sin(t * 0.22) * 8, winY + 46, 0.38, "#FFFBE8");
+  K.shape(`M${winX - 10} ${winY + winH - 28}Q${winX + 110} ${winY + winH - 86} ${winX + winW + 12} ${winY + winH - 32}L${winX + winW + 12} ${winY + winH + 10}L${winX - 10} ${winY + winH + 10}Z`, "#9EB27B", null, 0);
+  K.roundRect(winX + winW / 2 - 4, winY, 8, winH, 0, "#F5EED8", K.INK.wood, 1.3);
+  K.roundRect(winX, winY + winH * 0.48, winW, 8, 0, "#F5EED8", K.INK.wood, 1.3);
+  c.restore();
+  K.roundRect(winX - 14, winY + winH, winW + 28, 12, 3, "#9B6D4B", K.INK.wood, 1.8);
+
+  // Mái hiên trang trí bên trong phía trên cửa sổ
+  for (let i = 0; i < 8; i++) {
+    const sx = winX - 12 + i * 33;
+    K.roundRect(sx, winY - 26, 33, 24, 6, i % 2 === 0 ? SHOP.awningA : SHOP.awningB, K.INK.terra, 1.3);
+  }
+
+  // Biển hiệu cửa hàng nhỏ trên tường
+  const signX = opts.signX ?? 590;
+  const signY = opts.signY ?? 62;
+  K.roundRect(signX - 160, signY, 320, 44, 10, SHOP.teal, K.INK.wood, 2.2);
+  c.fillStyle = SHOP.cream;
+  c.font = '900 20px Inter, "Segoe UI", sans-serif';
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.fillText("CỬA HÀNG VĂN PHÒNG PHẨM", signX, signY + 23);
+
+  // Dây cờ tam giác nhẹ trên trần
+  const sway = Math.sin(t * 1.4) * 3;
+  K.shape(`M-120 42Q${LW * 0.5} ${78 + sway} ${LW + 120} 42`, null, "#6B574E", 1.8);
+  for (let i = 0; i < flagSeeds.length; i++) {
+    const u = (i + 0.5) / flagSeeds.length;
+    const fx = lerp(-80, LW + 80, u);
+    const fy = (1 - u) * (1 - u) * 42 + 2 * (1 - u) * u * (78 + sway) + u * u * 42;
+    K.poly([[fx - 13, fy], [fx + 13, fy], [fx, fy + 22]], flagSeeds[i].color, "#574640", 1.2);
+  }
+
+  // Sàn gỗ ấm phối cảnh
+  K.washBackdrop(-380, floorY, LW + 760, LH - floorY + 240, SHOP.floorTop, SHOP.floorBot, 0.3);
+  K.roundRect(-380, floorY - 5, LW + 760, 10, 0, "#7E563B", K.INK.wood, 1.5);
+  for (let gx = -320; gx <= LW + 320; gx += 120) {
+    K.strokeLine(gx, floorY, gx + (gx - LW * 0.5) * 0.25, LH + 120, "rgba(76,55,43,0.18)", 1.3);
+  }
+  for (let gy = floorY + 42; gy < LH + 100; gy += 48) {
+    K.strokeLine(-380, gy, LW + 380, gy, "rgba(76,55,43,0.12)", 1.1);
+  }
+}
+
+// Bàn tay phải cận cảnh nhặt đồ trên kệ (dùng cho m2)
+function veTayNamNhatDo(c, tipX, tipY, opts = {}) {
+  const skin = BOY.skin;
+  const skinShade = K.shadeHex(skin, -0.14);
+  const sleeve = BOY.shirt;
+  const sleeveShade = K.shadeHex(sleeve, -0.1);
+  const rot = opts.rot ?? 0;
+  const s = opts.s ?? 1;
+  const grip = clamp(opts.grip ?? 0, 0, 1);
+
+  c.save();
+  c.translate(tipX, tipY);
+  c.rotate(rot);
+  c.scale(s, s);
+  K.oval(24, 14, 48, 18, "rgba(56,40,43,0.16)", null, 0);
+  // Ngón cái & các ngón kẹp
+  const gap = lerp(18, 4, grip);
+  K.shape(`M4 ${6 + gap * 0.5}Q-18 14 -24 -2Q-12 -14 10 -6Z`, skinShade, K.INK.wood, 2.2);
+  K.shape(`M22 -24L-6 -20Q-22 -16 -20 -2Q-8 8 14 -2L36 -6Z`, skin, K.INK.wood, 2.2);
+  K.shape("M92 -18Q58 -38 22 -22Q6 -10 8 10Q14 28 46 28Q84 26 102 10Z", skin, K.INK.wood, 2.2);
+  K.shape("M96 4Q70 26 32 26Q14 24 10 8Q40 16 96 -4Z", skinShade, null, 0);
+  // Cổ tay & tay áo đồng phục trắng kéo dài hẳn ra ngoài khung
+  K.shape("M90 -24L300 -42L300 32L92 18Z", skin, K.INK.wood, 2.2);
+  K.shape("M134 -30L164 -32L168 28L134 24Z", "#F2EAD4", K.INK.soft, 2.0);
+  K.shape("M162 -32L920 -98L920 92L162 28Z", sleeve, K.INK.soft, 2.3);
+  K.shape("M162 12L920 52L920 92L162 28Z", sleeveShade, null, 0);
+  c.restore();
+}
+
+// Chân dung cận mặt bạn nam (dùng cho m4 và m9)
+function veCanMatNam(c, t, opts = {}) {
+  const cx = opts.x ?? 600;
+  const cy = opts.y ?? 325;
+  const faceRx = 152;
+  const faceRy = 174;
+  const skin = BOY.skin;
+  const skinShade = K.shadeHex(skin, -0.14);
+  const hair = BOY.hair;
+  const hairHi = K.shadeHex(hair, 0.34);
+  const hairDeep = K.shadeHex(hair, -0.35);
+  const smileU = clamp(opts.smileU ?? 0.5, 0, 1);
+  const eyeOpen = clamp(opts.eyeOpen ?? 1, 0.08, 1);
+  const gazeX = opts.gazeX ?? 0;
+  const gazeY = opts.gazeY ?? 0;
+  const headTilt = opts.headTilt ?? 0;
+  const breathe = Math.sin(t * 2.1) * 2.8;
+  const hairSway = Math.sin(t * 2.6) * 2.2;
+  const shY = cy + faceRy + 70 + breathe * 0.5;
+  const mouthTalk = opts.mouthTalk ? Math.abs(Math.sin(t * 14.2)) * 0.65 : 0;
+
+  c.save();
+  // Vai & cổ áo đồng phục trắng
+  K.shape(
+    `M${cx - 310} ${cy + 560}Q${cx - 265} ${shY + 12} ${cx - 88} ${shY - 26}L${cx + 88} ${shY - 26}Q${cx + 265} ${shY + 12} ${cx + 310} ${cy + 560}Z`,
+    BOY.shirt, K.INK.soft, 3.0
+  );
+  K.shape(
+    `M${cx - 310} ${cy + 560}Q${cx - 265} ${shY + 12} ${cx - 88} ${shY - 26}L${cx - 46} ${cy + 560}Z`,
+    K.shadeHex(BOY.shirt, -0.09), null, 0
+  );
+  K.roundRect(cx - 48, cy + faceRy - 36 + breathe * 0.5, 96, 124, 22, skinShade, K.INK.wood, 2.4);
+  K.poly([[cx - 94, shY - 28], [cx - 10, shY + 18], [cx - 120, shY + 34]], "#FFFBF0", K.INK.soft, 2.4);
+  K.poly([[cx + 94, shY - 28], [cx + 10, shY + 18], [cx + 120, shY + 34]], "#FFFBF0", K.INK.soft, 2.4);
+  // Khăn quàng đỏ
+  K.shape(
+    `M${cx - 86} ${shY - 20}Q${cx} ${shY + 60} ${cx + 90} ${shY - 22}L${cx + 68} ${shY - 36}Q${cx} ${shY + 16} ${cx - 64} ${shY - 36}Z`,
+    BOY.scarf, K.INK.terra, 2.6
+  );
+  K.shape(
+    `M${cx - 18} ${shY + 16}L${cx + 22} ${shY + 14}Q${cx + 38} ${shY + 115} ${cx + 18} ${cy + 560}L${cx - 26} ${cy + 560}Z`,
+    K.shadeHex(BOY.scarf, -0.1), K.INK.terra, 2.4
+  );
+
+  // Đầu
+  c.save();
+  c.translate(cx, cy + breathe);
+  c.rotate(headTilt);
+
+  // Tóc sau
+  K.shape(
+    `M${-faceRx - 18} -20C${-faceRx - 34} ${-faceRy - 48} -40 ${-faceRy - 76} 20 ${-faceRy - 66}C${faceRx + 42} ${-faceRy - 44} ${faceRx + 36} -20 ${faceRx + 14} 18L${-faceRx - 12} 14Z`,
+    hair, K.INK.hero, 2.8
+  );
+  // Tai
+  for (const side of [-1, 1]) {
+    const ex = side * (faceRx + 4);
+    K.oval(ex, 14, 30, 44, side < 0 ? skinShade : skin, K.INK.wood, 2.6, side * 0.14);
+    K.shape(`M${ex - side * 8} -2Q${ex + side * 8} 12 ${ex - side * 4} 32`, null, "#B86E58", 2.2);
+  }
+  // Mặt
+  K.shape(
+    `M${-faceRx} -10C${-faceRx - 4} ${-faceRy * 0.92} ${-faceRx * 0.56} ${-faceRy} 0 ${-faceRy}C${faceRx * 0.56} ${-faceRy} ${faceRx + 4} ${-faceRy * 0.92} ${faceRx} -10C${faceRx - 4} ${faceRy * 0.72} ${faceRx * 0.44} ${faceRy} 0 ${faceRy}C${-faceRx * 0.44} ${faceRy} ${-faceRx + 4} ${faceRy * 0.72} ${-faceRx} -10Z`,
+    skin, K.INK.wood, 2.8
+  );
+  K.shape(
+    `M${-faceRx + 2} -10C${-faceRx} ${-faceRy * 0.72} ${-faceRx * 0.5} ${-faceRy + 12} ${-faceRx * 0.24} ${-faceRy + 20}C${-faceRx * 0.62} -16 ${-faceRx * 0.58} ${faceRy * 0.58} ${-faceRx * 0.08} ${faceRy - 4}C${-faceRx * 0.46} ${faceRy - 4} ${-faceRx + 2} ${faceRy * 0.68} ${-faceRx + 2} -10Z`,
+    skinShade, null, 0
+  );
+  // Má hồng
+  for (const side of [-1, 1]) {
+    const bx = side * 90;
+    const by = 44;
+    K.oval(bx, by, 36, 19, `rgba(244,158,140,${(0.24 + smileU * 0.24).toFixed(2)})`, null, 0);
+  }
+  // Mũi
+  K.shape("M-4 8Q18 32 -2 44", null, K.shadeHex(skin, -0.34), 2.5);
+
+  // Mắt & lông mày
+  const eyeY = -10;
+  for (const side of [-1, 1]) {
+    const ex = side * 66;
+    const erY = Math.max(2, (32 + smileU * 4) * eyeOpen);
+    const erX = 28;
+    if (eyeOpen < 0.24) {
+      K.shape(`M${ex - 28} ${eyeY + 4}Q${ex} ${eyeY + 12} ${ex + 28} ${eyeY + 4}`, null, K.INK.hero, 5.2);
+    } else {
+      K.oval(ex, eyeY, erX, erY, "#FFFDF5", K.INK.hero, 2.8);
+      c.save();
+      c.beginPath();
+      c.ellipse(ex, eyeY, erX - 1.5, erY - 1.5, 0, 0, K.TAU);
+      c.clip();
+      const px = ex + gazeX * 0.6;
+      const py = eyeY + gazeY * 0.6;
+      K.oval(px, py, 16.5, 22, "#3E2A26", null, 0);
+      K.oval(px, py + 4, 13, 14, "#5C3D34", null, 0);
+      K.oval(px, py - 1, 8.8, 12.2, "#241918", null, 0);
+      K.oval(px - 6.5, py - 9, 5.4 + smileU * 1.4, 6.0 + smileU * 1.4, "#FFFDF5", null, 0);
+      K.oval(px + 8, py + 7.5, 2.6 + smileU * 1.1, 2.6 + smileU * 1.1, "rgba(255,253,245,0.78)", null, 0);
+      c.restore();
+      K.shape(`M${ex - erX - 4} ${eyeY - 4}Q${ex} ${eyeY - erY - 12} ${ex + erX + 5} ${eyeY - 4}`, null, K.INK.hero, 4.8);
+    }
+    const innerLift = lerp(-16, 2, smileU);
+    const outerDrop = lerp(12, 2, smileU);
+    const browY = eyeY - 56 - smileU * 4;
+    const bxInner = ex - side * 26;
+    const bxOuter = ex + side * 26;
+    const midLift = lerp(-2, -16, smileU);
+    K.shape(`M${bxInner} ${browY + innerLift}Q${ex} ${browY + midLift} ${bxOuter} ${browY + outerDrop}`, null, hair, 5.8);
+  }
+
+  // Miệng
+  const my = 94;
+  if (mouthTalk > 0.14) {
+    const mw = lerp(24, 34, mouthTalk);
+    const mh = lerp(10, 26, mouthTalk);
+    K.oval(0, my + 6, mw, mh, "#B85348", K.INK.hero, 3.0);
+    K.oval(0, my + 12, mw * 0.55, mh * 0.42, "#E88F7F", null, 0);
+  } else if (smileU < 0.55) {
+    const k = smileU / 0.55;
+    const curve = lerp(-24, 6, k);
+    const mw = lerp(28, 30, k);
+    K.shape(`M${-mw} ${my + 6}Q0 ${my + 6 + curve} ${mw} ${my + 6}`, null, K.INK.hero, 4.4);
+  } else {
+    const k = (smileU - 0.55) / 0.45;
+    const mw = lerp(30, 46, k);
+    const depth = lerp(12, 58, k);
+    K.shape(`M${-mw} ${my - 4}Q0 ${my + depth} ${mw} ${my - 4}Q0 ${my + 8} ${-mw} ${my - 4}Z`, "#FFF7E2", K.INK.hero, 3.0);
+    K.shape(`M${-mw * 0.6} ${my + 12}Q0 ${my + depth * 0.64} ${mw * 0.6} ${my + 12}Q0 ${my + 18} ${-mw * 0.6} ${my + 12}Z`, "#E08474", null, 0);
+  }
+
+  // Tóc mái đặc trưng Nam
+  K.shape(
+    `M${-faceRx - 8} -16C${-faceRx - 18} ${-faceRy - 36} ${-faceRx * 0.5} ${-faceRy - 66} -22 ${-faceRy - 48}L-4 ${-faceRy - 86}L36 ${-faceRy - 48}C${faceRx * 0.72} ${-faceRy - 58} ${faceRx + 24} ${-faceRy - 20} ${faceRx + 10} -14Q${faceRx * 0.5} -84 18 -64Q-24 -102 -84 -58Q${-faceRx * 0.75} -88 ${-faceRx - 8} -16Z`,
+    hair, K.INK.hero, 2.8
+  );
+  K.shape(`M-104 ${-faceRy + 12}Q-16 ${-faceRy - 24} 96 ${-faceRy + 18}Q-10 ${-faceRy - 4} -104 ${-faceRy + 12}Z`, hairHi, null, 0);
+  K.shape(`M-112 ${-faceRy + 42}Q-86 ${-108 + hairSway} -52 ${-82 + hairSway * 0.6}`, null, hairDeep, 2.4);
+
+  c.restore();
+  c.restore();
+}
+
+// --- 9 CÚ MÁY ĐỘC LẬP ---
+
+// M1: TOÀN — Bạn nam cầm tờ 50.000đ bước từ cửa vào cửa hàng về phía kệ VPP
+function shotM1(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const u = clamp(local / sh.thoiLuong, 0, 1);
+  const boyS = 1.05;
+  const tiLeCm = boyS * C.UNITS_PER_CM;
+  const floorY = 532;
+  const distPx = u * 265;
+  const boyX = 180 + distPx;
+  const di = CD.diBo(distPx, { s: boyS, strideLocal: 34, tocDo: 265 / sh.thoiLuong });
+  const life = CD.songDong(t, 17, { gio: 0.25 });
+  const noiNam = !!cue && cue.nguoiNoi === "nam";
+
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: -24, y: 0, zoom: 1.0 },
+      { t: sh.thoiLuong, x: 24, y: 0, zoom: 1.035 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 340, overdrawY: 120 }
+  );
+
+  cam.veLop(c, {
+    far: () => {
+      I.begin(c, t, { strokeComp: false });
+      veNenCuaHang(c, t, LW, LH, floorY, { winX: 485, signX: 605, signY: 56 });
+    },
+    mid: () => {
+      // Kệ gỗ VPP bày đủ 3 vở + 1 hộp bút màu ở phía trái-giữa
+      C.begin(c, t, { refScale: tiLeCm });
+      C.ve("keVanPhongPham", 540, floorY + 8, tiLeCm * 1.15, { soVo: 3, coHopBut: true, hienGia: true });
+    },
+    main: () => {
+      // Quầy thanh toán & cô bán hàng phía bên phải
+      const counterX = 965;
+      const counterY = floorY + 26;
+      const sShop = tiLeCm * 1.08;
+      C.begin(c, t, { refScale: sShop });
+      C.ve("nhanVienBanHang", counterX - 24, counterY + 2, sShop, { bieuCam: "vui", noi: false });
+      C.ve("quayThanhToan", counterX, counterY, sShop, { lop: "than" });
+      C.ve("quayThanhToan", counterX, counterY, sShop, { lop: "may", manHinh: "0đ" });
+
+      // Bạn nam bước vào, tay phải cầm tờ 50.000đ
+      let boyAnchors = null;
+      const pose = Object.assign({}, di.pose, {
+        rHand: [26, -106 + Math.sin(local * 4.8) * 3],
+        elbowBendR: 1,
+        headOffsetY: (di.pose.headOffsetY ?? 0) + life.dauNhun * 0.35,
+      });
+      const charOpts = {
+        s: boyS,
+        huong: "ngang",
+        capSach: true,
+        mauCap: BOY.bag,
+        bieuCam: "vui",
+        noi: noiNam,
+        eyeOpen: life.eyeOpen,
+        pose,
+        onAnchors: (a) => { boyAnchors = a; },
+      };
+      I.begin(c, t, { strokeComp: true });
+      I.banNam(boyX, floorY + 34, Object.assign({}, charOpts, { lop: "sau" }));
+      if (boyAnchors) {
+        veToTien(c, boyAnchors.rHand[0] + 16, boyAnchors.rHand[1] - 4, 46, 22, "50K", "#74B8D8", "#2B5670", -0.14);
+      }
+      I.begin(c, t, { strokeComp: true });
+      I.banNam(boyX, floorY + 34, Object.assign({}, charOpts, { lop: "tayPhai" }));
+    },
+  }, { far: 0.2, mid: 0.65, main: 1.0 });
+}
+
+// M2: CẬN ĐỒ VẬT — Cận kệ bày 3 quyển vở (11.000đ) và hộp bút màu (19.000đ); tay nam nhặt lần lượt
+function shotM2(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const u = clamp(local / sh.thoiLuong, 0, 1);
+
+  // Nền gỗ ấm của tầng kệ cận cảnh
+  I.begin(c, t, { strokeComp: false });
+  K.washBackdrop(-80, -80, LW + 160, LH + 160, "#7C5236", "#5E3B26", 0.3);
+  K.roundRect(-80, 445, LW + 160, 260, 0, "#B88458", K.INK.wood, 2.2);
+  K.roundRect(-80, 445, LW + 160, 18, 0, "#D49E6E", null, 0);
+  K.drawWoodGrain(0, 462, LW, 220, "rgba(76,55,43,0.18)", 44, 12);
+
+  // 4 món đồ trên kệ: 3 vở đóng gáy + 1 hộp bút màu
+  const sObj = 11.2;
+  const shelfY = 470;
+  const items = [
+    { kind: "vo", x: 250, col: "#5A8CB9", pickAt: 0.14, pickEnd: 0.28 },
+    { kind: "vo", x: 430, col: "#6BA89B", pickAt: 0.32, pickEnd: 0.46 },
+    { kind: "vo", x: 610, col: "#E07A5F", pickAt: 0.50, pickEnd: 0.64 },
+    { kind: "hop", x: 890, col: "#F3AF45", pickAt: 0.69, pickEnd: 0.86 },
+  ];
+
+  // Xác định bàn tay đang nhặt món nào (chuyển động cong qua CD.voiLay)
+  let handPos = [1220, 320];
+  let activeGrip = 0;
+  const offPos = [1240, 560];
+  let activeItem = null;
+
+  for (const it of items) {
+    const startP = [it.x, shelfY - 120];
+    const t0 = it.pickAt * sh.thoiLuong;
+    const t1 = (it.pickAt + 0.06) * sh.thoiLuong;
+    const t2 = (it.pickAt + 0.09) * sh.thoiLuong;
+    const t3 = it.pickEnd * sh.thoiLuong;
+
+    if (local >= t0 && local <= t3) {
+      const nhat = CD.voiLay(it.kind, startP, offPos, local, {
+        tBatDau: t0,
+        tCham: t1,
+        tNam: t2,
+        tDen: t3,
+      });
+      activeItem = it;
+      activeGrip = local >= t1 ? 1 : smoothstep(t0, t1, local);
+      handPos = nhat.tay || startP;
+    }
+
+    // Vẽ món nếu chưa bị lấy khỏi kệ
+    if (local < t2) {
+      C.begin(c, t, { refScale: sObj });
+      if (it.kind === "vo") {
+        C.ve("voDongBia", it.x, shelfY, sObj, { mauBia: it.col, soQuyen: 1, hienGia: true, gia: "11.000đ" });
+      } else {
+        C.ve("hopButMau", it.x, shelfY, sObj * 1.15, { hienGia: true, gia: "19.000đ" });
+      }
+    } else if (local <= t3) {
+      // Đang bay theo tay -> luôn 1 món, 0 nhảy vị trí!
+      const moveU = smoothstep(t2, t3, local);
+      const px = lerp(startP[0], offPos[0], moveU);
+      const py = lerp(startP[1], offPos[1], moveU);
+      C.begin(c, t, { refScale: sObj });
+      if (it.kind === "vo") {
+        C.ve("voDongBia", px, py + 120, sObj * (1 - moveU * 0.12), { mauBia: it.col, soQuyen: 1, hienGia: true, gia: "11.000đ" });
+      } else {
+        C.ve("hopButMau", px, py + 110, sObj * 1.05, { hienGia: true, gia: "19.000đ" });
+      }
+    }
+  }
+
+  // Vẽ bàn tay bạn nam chạm/nhặt
+  if (activeItem) {
+    I.begin(c, t, { strokeComp: false });
+    veTayNamNhatDo(c, handPos[0], handPos[1], { s: 1.05, grip: activeGrip, rot: 0.08 });
+  }
+}
+
+// M3: TRUNG — Bạn nam ôm 3 vở + hộp bút màu, giơ tay bấm ngón cộng nhẩm bối rối
+function shotM3(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const life = CD.songDong(t, 23, { gio: 0.15 });
+  const boyS = 2.08;
+  const tiLeCm = boyS * C.UNITS_PER_CM;
+  const boyX = 560;
+  const groundY = 748; // góc trung từ hông trở lên
+  const noiNam = !!cue && cue.nguoiNoi === "nam";
+
+  // Nền cửa hàng mờ dịu
+  I.begin(c, t, { strokeComp: false });
+  veNenCuaHang(c, t, LW, LH, 520, { winX: 720, signX: 600, signY: 36 });
+  C.begin(c, t, { refScale: 2.2 });
+  C.ve("keVanPhongPham", 160, 560, 2.2, { soVo: 0, coHopBut: false, hienGia: false });
+  C.ve("quayThanhToan", 1040, 585, 2.1, { lop: "all", manHinh: "---" });
+
+  // Tay phải bấm ngón nhịp nhàng theo suy nghĩ
+  const tap = Math.sin(local * 9.2) * 10;
+  const shake = Math.sin(local * 5.6) * 0.045;
+  let boyAnchors = null;
+  const charOpts = {
+    s: boyS,
+    huong: "thang",
+    bieuCam: "thacMac",
+    noi: noiNam,
+    eyeOpen: life.eyeOpen,
+    pose: {
+      hipX: 0,
+      hipY: -96,
+      torsoLean: 0.03,
+      elbowBendL: 1,
+      elbowBendR: -1,
+      lHand: [-22, -124 + life.dauNhun * 0.5],
+      rHand: [36, -158 + tap],
+      headTilt: shake,
+      headOffsetY: life.dauNhun * 0.5,
+    },
+    onAnchors: (a) => { boyAnchors = a; },
+  };
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "sau" }));
+  if (boyAnchors) {
+    // Chồng 3 vở + hộp bút màu ôm bên tay trái
+    C.begin(c, t, { refScale: tiLeCm });
+    C.ve("voDongBia", boyAnchors.lHand[0] - 8, boyAnchors.lHand[1] + 54, tiLeCm * 1.15, { soQuyen: 3, hienGia: true, gia: "11.000đ" });
+    C.ve("hopButMau", boyAnchors.lHand[0] + 10, boyAnchors.lHand[1] - 6, tiLeCm * 0.95, { hienGia: true, gia: "19.000đ" });
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayTrai" }));
+  I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayPhai" }));
+}
+
+// M4: CẬN MẶT — Bạn nam lo lắng, liếc nhìn tờ 50.000đ rồi nhìn về quầy thanh toán
+function shotM4(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const u = clamp(local / sh.thoiLuong, 0, 1);
+  const noiNam = !!cue && cue.nguoiNoi === "nam";
+  const life = CD.songDong(t, 41, { gio: 0.1 });
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: 0, y: 0, zoom: 1.0 },
+      { t: sh.thoiLuong, x: 0, y: -10, zoom: 1.06 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 200, overdrawY: 120 }
+  );
+
+  cam.veLop(c, {
+    far: () => {
+      I.begin(c, t, { strokeComp: false });
+      K.washBackdrop(-240, -160, LW + 480, LH + 320, "#EBD6B4", "#D5B58B", 0.45);
+      K.oval(220, 190, 210, 180, "rgba(255,245,216,0.34)", null, 0);
+      K.oval(980, 480, 240, 200, "rgba(184,214,219,0.28)", null, 0);
+    },
+    main: () => {
+      I.begin(c, t, { strokeComp: false });
+      const gazeX = u < 0.48 ? lerp(0, -18, smoothstep(0.08, 0.36, u)) : lerp(-18, 16, smoothstep(0.5, 0.85, u));
+      veCanMatNam(c, t, {
+        x: 600,
+        y: 325,
+        smileU: 0.12,
+        eyeOpen: life.eyeOpen,
+        gazeX,
+        gazeY: 6,
+        headTilt: Math.sin(local * 1.8) * 0.03 - 0.02,
+        mouthTalk: noiNam,
+      });
+    },
+  }, { far: 0.25, main: 1.0 });
+}
+
+// M5: TRUNG — Bóng đèn ý tưởng bật sáng + thẻ làm tròn số phía trên bên phải
+function shotM5(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const ideaU = smoothstep(0.06, 0.22, local / sh.thoiLuong);
+  const life = CD.songDong(t, 59, { gio: 0.15 });
+  const boyS = 2.04;
+  const tiLeCm = boyS * C.UNITS_PER_CM;
+  const boyX = 430;
+  const groundY = 742;
+  const noiNam = !!cue && cue.nguoiNoi === "nam";
+
+  I.begin(c, t, { strokeComp: false });
+  veNenCuaHang(c, t, LW, LH, 520, { winX: 740, signX: 600, signY: 36 });
+
+  let boyAnchors = null;
+  const charOpts = {
+    s: boyS,
+    huong: "thang",
+    bieuCam: ideaU > 0.3 ? "ngacNhien" : "thacMac",
+    noi: noiNam,
+    eyeOpen: life.eyeOpen,
+    eyeSparkle: ideaU,
+    pose: {
+      hipX: 0,
+      hipY: -96,
+      torsoLean: 0.02,
+      elbowBendL: 1,
+      elbowBendR: -1,
+      lHand: [-22, -124],
+      rHand: [44, lerp(-140, -186, ideaU)],
+      headOffsetY: life.dauNhun * 0.45,
+    },
+    onAnchors: (a) => { boyAnchors = a; },
+  };
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "sau" }));
+  if (boyAnchors) {
+    C.begin(c, t, { refScale: tiLeCm });
+    C.ve("voDongBia", boyAnchors.lHand[0] - 8, boyAnchors.lHand[1] + 54, tiLeCm * 1.1, { soQuyen: 3, hienGia: true, gia: "11.000đ" });
+    C.ve("hopButMau", boyAnchors.lHand[0] + 10, boyAnchors.lHand[1] - 4, tiLeCm * 0.9, { hienGia: true, gia: "19.000đ" });
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayTrai" }));
+  I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayPhai" }));
+
+  // Bóng đèn ý tưởng bật sáng ngay cạnh đầu bạn nam
+  if (ideaU > 0.05) {
+    I.begin(c, t, { strokeComp: false });
+    I.bongDen(boyX + 168, 178, { s: 0.85 * lerp(0.5, 1.0, ideaU), sang: ideaU > 0.35 });
+  }
+}
+
+// M6: CẬN ĐỒ VẬT — 3 vở, hộp bút màu, tờ 50.000đ & thẻ phép tính làm tròn
+function shotM6(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const u = clamp(local / sh.thoiLuong, 0, 1);
+
+  I.begin(c, t, { strokeComp: false });
+  K.washBackdrop(-80, -80, LW + 160, LH + 160, "#EFE1C4", "#DEC497", 0.3);
+  K.roundRect(-80, 420, LW + 160, 290, 0, "#C99666", K.INK.wood, 2.2);
+  K.roundRect(-80, 420, LW + 160, 18, 0, "#DCAC7B", null, 0);
+  K.drawWoodGrain(0, 438, LW, 220, "rgba(76,55,43,0.16)", 71, 14);
+
+  // 3 quyển vở bên trái
+  const sObj = 9.0;
+  const baseY = 472;
+  C.begin(c, t, { refScale: sObj });
+  C.ve("voDongBia", 240, baseY, sObj, { mauBia: "#5A8CB9", soQuyen: 1, hienGia: true, gia: "11.000đ" });
+  C.ve("voDongBia", 390, baseY, sObj, { mauBia: "#6BA89B", soQuyen: 1, hienGia: true, gia: "11.000đ" });
+  C.ve("voDongBia", 540, baseY, sObj, { mauBia: "#E07A5F", soQuyen: 1, hienGia: true, gia: "11.000đ" });
+  // Hộp bút màu ở giữa-phải
+  C.ve("hopButMau", 790, baseY, sObj * 1.05, { hienGia: true, gia: "19.000đ" });
+  // Tờ tiền 50.000đ bên phải
+  I.begin(c, t, { strokeComp: false });
+  veToTien(c, 1020, 410, 152, 74, "50.000đ", "#74B8D8", "#2B5670", -0.06);
+  void u;
+}
+
+// M7: TRUNG — Bạn nam quay lại kệ gỗ, cất bớt 1 quyển vở lên kệ rồi bước về phía quầy
+function shotM7(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const tPutStart = sh.thoiLuong * 0.14;
+  const tPutPlace = sh.thoiLuong * 0.42;
+  const tPutRelease = sh.thoiLuong * 0.50;
+  const walkAwayU = smoothstep(sh.thoiLuong * 0.58, sh.thoiLuong * 0.98, local);
+  const boyX = lerp(470, 680, walkAwayU);
+  const groundY = 668;
+  const boyS = 1.66;
+  const tiLeCm = boyS * C.UNITS_PER_CM;
+  const life = CD.songDong(t, 67, { gio: 0.2 });
+  const noiNam = !!cue && cue.nguoiNoi === "nam";
+
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: -18, y: 0, zoom: 1.0 },
+      { t: sh.thoiLuong, x: 24, y: 0, zoom: 1.02 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 340, overdrawY: 120 }
+  );
+
+  cam.veLop(c, {
+    far: () => {
+      I.begin(c, t, { strokeComp: false });
+      veNenCuaHang(c, t, LW, LH, 520, { winX: 600, signX: 640, signY: 40 });
+    },
+    mid: () => {
+      // Kệ gỗ VPP: số vở chuyển từ 0 -> 1 đúng lúc bạn nam đặt xong!
+      const shelfVo = local >= tPutRelease ? 1 : 0;
+      C.begin(c, t, { refScale: tiLeCm });
+      C.ve("keVanPhongPham", 240, 560, tiLeCm * 1.15, { soVo: shelfVo, coHopBut: false, hienGia: true });
+      // Quầy thanh toán ở phía xa bên phải dẫn hướng
+      C.ve("quayThanhToan", 1045, 565, tiLeCm * 0.92, { lop: "all", manHinh: "0đ" });
+    },
+    main: () => {
+      const shelfTarget = [190, 420];
+      const holdStart = [440, 470];
+      const dat = CD.datXuong("voDongBia", holdStart, shelfTarget, local, {
+        tBatDau: tPutStart,
+        tDat: tPutPlace,
+        tNha: tPutRelease,
+        tXong: sh.thoiLuong * 0.56,
+      });
+
+      const isWalking = walkAwayU > 0.02;
+      const walkPose = isWalking ? CD.diBo(walkAwayU * 210, { s: boyS, strideLocal: 32, tocDo: 140 }).pose : null;
+      let boyAnchors = null;
+      const pose = Object.assign(
+        walkPose || { hipX: 0, hipY: -96, torsoLean: 0.02, kneeBend: 1 },
+        {
+          elbowBendL: 1,
+          elbowBendR: 1,
+          lHand: [-18, -116 + life.dauNhun * 0.4],
+          rHand: isWalking ? [18, -112] : undefined,
+        }
+      );
+      const charOpts = {
+        s: boyS,
+        huong: isWalking ? "ngang" : "cheo",
+        flip: !isWalking,
+        capSach: true,
+        mauCap: BOY.bag,
+        bieuCam: "vui",
+        noi: noiNam,
+        eyeOpen: life.eyeOpen,
+        pose,
+        rHandWorld: (!isWalking && dat.tay) ? dat.tay : undefined,
+        onAnchors: (a) => { boyAnchors = a; },
+      };
+
+      I.begin(c, t, { strokeComp: true });
+      I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "sau" }));
+      if (boyAnchors) {
+        C.begin(c, t, { refScale: tiLeCm });
+        // Bạn nam luôn giữ 2 quyển vở + 1 hộp bút màu ở tay trái
+        C.ve("voDongBia", boyAnchors.lHand[0] - 6, boyAnchors.lHand[1] + 42, tiLeCm * 1.0, { soQuyen: 2, hienGia: true, gia: "11.000đ" });
+        C.ve("hopButMau", boyAnchors.lHand[0] + 10, boyAnchors.lHand[1] - 4, tiLeCm * 0.85, { hienGia: true, gia: "19.000đ" });
+      }
+      // Quyển vở thứ 3 đang được đặt lên kệ (vẽ giữa lop sau và tayPhai)
+      if (local < tPutRelease && dat.viTri) {
+        C.begin(c, t, { refScale: tiLeCm });
+        C.ve("voDongBia", dat.viTri[0], dat.viTri[1] + 24, tiLeCm * 0.95, { mauBia: "#E07A5F", soQuyen: 1, hienGia: true, gia: "11.000đ" });
+      }
+      I.begin(c, t, { strokeComp: true });
+      I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayTrai" }));
+      I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayPhai" }));
+    },
+  }, { far: 0.22, mid: 0.65, main: 1.0 });
+}
+
+// M8: TOÀN — Quầy thanh toán: Nam trao 50.000đ, cô bán hàng vui vẻ trả lại 9.000đ + đồ
+function shotM8(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const tPay = sh.thoiLuong * 0.34;
+  const tChange = sh.thoiLuong * 0.62;
+  const floorY = 532;
+  const boyS = 1.08;
+  const tiLeCm = boyS * C.UNITS_PER_CM;
+  const life = CD.songDong(t, 83, { gio: 0.12 });
+  const noiNu = !!cue && cue.nguoiNoi === "nu";
+
+  I.begin(c, t, { strokeComp: false });
+  veNenCuaHang(c, t, LW, LH, floorY, { winX: 430, signX: 600, signY: 56 });
+
+  // Kệ gỗ phía xa trái có 1 quyển vở vừa cất lại
+  C.begin(c, t, { refScale: tiLeCm });
+  C.ve("keVanPhongPham", 205, floorY + 8, tiLeCm * 1.12, { soVo: 1, coHopBut: false, hienGia: true });
+
+  // Quầy thu ngân + cô bán hàng ở bên phải
+  const counterX = 775;
+  const counterY = floorY + 38;
+  const sShop = tiLeCm * 1.12;
+  const showChange = local >= tChange;
+  C.begin(c, t, { refScale: sShop });
+  C.ve("nhanVienBanHang", counterX - 18, counterY + 2, sShop, {
+    bieuCam: "vui",
+    noi: noiNu,
+    vayTay: showChange ? 0.35 : 0.08,
+    camTien: showChange,
+  });
+  C.ve("quayThanhToan", counterX, counterY, sShop, { lop: "than" });
+  // Đặt 2 quyển vở + 1 hộp bút màu trên mặt quầy thanh toán
+  C.ve("voDongBia", counterX - 110, counterY - 92 * sShop + 6, sShop * 1.25, { soQuyen: 2, hienGia: true, gia: "11.000đ" });
+  C.ve("hopButMau", counterX - 42, counterY - 92 * sShop + 6, sShop * 1.15, { hienGia: true, gia: "19.000đ" });
+  C.ve("quayThanhToan", counterX, counterY, sShop, { lop: "may", manHinh: "41.000" });
+
+  // Bạn nam đứng trước quầy bên trái trao tờ 50.000đ
+  const boyX = 485;
+  const boyY = floorY + 46;
+  const handReach = CD.duaCho("tien50k", [boyX + 58, boyY - 122], [counterX - 75, counterY - 92 * sShop - 18], local, {
+    tBatDau: 0.2,
+    tCham: tPay,
+    tChuyen: tPay + 0.25,
+    tXong: tPay + 0.65,
+  });
+
+  let boyAnchors = null;
+  const charOpts = {
+    s: boyS,
+    huong: "ngang",
+    capSach: true,
+    mauCap: BOY.bag,
+    bieuCam: "vui",
+    eyeOpen: life.eyeOpen,
+    pose: {
+      hipX: 0,
+      hipY: -96,
+      torsoLean: 0.03,
+      elbowBendL: 1,
+      elbowBendR: 1,
+    },
+    rHandWorld: local < tChange ? (handReach.tayA || [boyX + 58, boyY - 122]) : [boyX + 46, boyY - 108],
+    onAnchors: (a) => { boyAnchors = a; },
+  };
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(boyX, boyY, Object.assign({}, charOpts, { lop: "sau" }));
+  if (local < tPay + 0.25 && boyAnchors) {
+    veToTien(c, boyAnchors.rHand[0] + 16, boyAnchors.rHand[1] - 4, 48, 22, "50K", "#74B8D8", "#2B5670", -0.08);
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(boyX, boyY, Object.assign({}, charOpts, { lop: "tayPhai" }));
+}
+
+// M9: CẬN MẶT — Bạn nam mỉm cười nhẹ nhõm, ôm 2 vở + hộp bút màu, kết mở bài học
+function shotM9(c, t, sh, cue, LW, LH) {
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const u = clamp(local / sh.thoiLuong, 0, 1);
+  const life = CD.songDong(t, 97, { gio: 0.1 });
+  const nod = Math.sin(clamp((u - 0.1) / 0.35, 0, 1) * Math.PI) * 0.06;
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: 0, y: 0, zoom: 1.045 },
+      { t: sh.thoiLuong, x: 0, y: 0, zoom: 1.0 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 200, overdrawY: 120 }
+  );
+
+  cam.veLop(c, {
+    far: () => {
+      I.begin(c, t, { strokeComp: false });
+      K.washBackdrop(-240, -160, LW + 480, LH + 320, "#DCE8DC", "#BFD4C4", 0.45);
+      K.oval(240, 210, 220, 190, "rgba(255,248,216,0.36)", null, 0);
+      K.oval(980, 470, 260, 200, "rgba(243,175,69,0.22)", null, 0);
+    },
+    main: () => {
+      I.begin(c, t, { strokeComp: false });
+      veCanMatNam(c, t, {
+        x: 600,
+        y: 300,
+        smileU: 1.0,
+        eyeOpen: life.eyeOpen,
+        gazeX: 0,
+        gazeY: -2,
+        headTilt: nod,
+        mouthTalk: false,
+      });
+      // Hai quyển vở + hộp bút màu ôm trước ngực (gọn ở phần giữa, không bị phụ đề che)
+      C.begin(c, t, { refScale: 4.8 });
+      C.ve("voDongBia", 535, 622, 4.9, { soQuyen: 2, hienGia: true, gia: "11.000đ" });
+      C.ve("hopButMau", 665, 620, 4.9, { hienGia: true, gia: "19.000đ" });
+    },
+  }, { far: 0.25, main: 1.0 });
+}
+
+const stage = new ExplainerStage({ duration: DUR });
+
+stage.start((t, st) => {
+  const c = st.ctx;
+  const S_UNIT = 1.6;
+  const LW = st.W / S_UNIT;
+  const LH = st.H / S_UNIT;
+  const sh = activeShot(t);
+  const cue = activeCue(t);
+  const local = clamp(t - sh.batDau, 0, sh.thoiLuong);
+  const u = clamp(local / sh.thoiLuong, 0, 1);
+
+  c.save();
+  c.scale(S_UNIT, S_UNIT);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  switch (sh.ma) {
+    case "m1": shotM1(c, t, sh, cue, LW, LH); break;
+    case "m2": shotM2(c, t, sh, cue, LW, LH); break;
+    case "m3": shotM3(c, t, sh, cue, LW, LH); break;
+    case "m4": shotM4(c, t, sh, cue, LW, LH); break;
+    case "m5": shotM5(c, t, sh, cue, LW, LH); break;
+    case "m6": shotM6(c, t, sh, cue, LW, LH); break;
+    case "m7": shotM7(c, t, sh, cue, LW, LH); break;
+    case "m8": shotM8(c, t, sh, cue, LW, LH); break;
+    case "m9": shotM9(c, t, sh, cue, LW, LH); break;
+    default: shotM1(c, t, sh, cue, LW, LH); break;
+  }
+  c.restore();
+
+  // Lớp phủ cố định ngoài camera: thẻ ghi chú ý tưởng/phép tính + thớ giấy + phụ đề chuẩn
+  Items.kit.withScreenOverlay((sc) => {
+    // M5: thẻ ghi chú mẹo làm tròn gọn phía trên phải (không đè mặt bạn nam)
+    if (sh.ma === "m5") {
+      const a = smoothstep(0.18, 0.34, u);
+      if (a > 0.02) {
+        sc.save();
+        sc.globalAlpha = a;
+        Items.kit.roundRect(960, 120, 790, 260, 26, "#FFF9EA", "#38282B", 4);
+        Items.kit.roundRect(960, 120, 790, 56, 20, "#4E9A8A", "#38282B", 3);
+        sc.fillStyle = "#FFF8E6";
+        sc.font = '900 28px Inter, "Segoe UI", sans-serif';
+        sc.textAlign = "center";
+        sc.textBaseline = "middle";
+        sc.fillText("MẸO LÀM TRÒN SỐ", 1355, 148);
+        sc.fillStyle = "#272849";
+        sc.font = '800 42px Inter, "Segoe UI", sans-serif';
+        sc.fillText("11.000đ  →  10.000đ", 1355, 240);
+        sc.fillText("19.000đ  →  20.000đ", 1355, 318);
+        sc.restore();
+      }
+    }
+
+    // M6: thẻ phép tính cộng nhẩm & phát hiện dư 3.000đ lẻ
+    if (sh.ma === "m6") {
+      const a1 = smoothstep(0.08, 0.24, u);
+      const a2 = smoothstep(0.45, 0.62, u);
+      if (a1 > 0.02) {
+        sc.save();
+        sc.globalAlpha = a1;
+        Items.kit.roundRect(220, 96, 1480, 132, 24, "#FFF9EA", "#38282B", 4);
+        sc.fillStyle = "#272849";
+        sc.font = '900 48px Inter, "Segoe UI", sans-serif';
+        sc.textAlign = "center";
+        sc.textBaseline = "middle";
+        sc.fillText("3 × 10.000đ  +  20.000đ  =  50.000đ", 960, 162);
+        sc.restore();
+      }
+      if (a2 > 0.02) {
+        sc.save();
+        sc.globalAlpha = a2;
+        Items.kit.roundRect(270, 260, 1380, 132, 24, "#FDE8E4", "#D44738", 5);
+        sc.fillStyle = "#A92D22";
+        sc.font = '900 46px Inter, "Segoe UI", sans-serif';
+        sc.textAlign = "center";
+        sc.textBaseline = "middle";
+        sc.fillText("+ 3.000đ lẻ  →  53.000đ  >  50.000đ  (THIẾU!)", 960, 326);
+        sc.restore();
+      }
+    }
+
+    // Thớ giấy cố định ngoài camera (1 lần duy nhất)
+    Items.kit.applyPaperGrain(sc, st.W, st.H, 0.34, 0.10);
+
+    // Phụ đề chuẩn DUY NHẤT qua Items.kit.drawSubtitle
+    if (cue && cue.noiDung) {
+      Items.kit.drawSubtitle(sc, {
+        speaker: cue.nguoiNoi,
+        text: cue.noiDung,
+        W: st.W,
+        H: st.H,
+        isPortrait: st.isPortrait,
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>

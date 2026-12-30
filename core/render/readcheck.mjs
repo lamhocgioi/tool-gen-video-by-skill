@@ -54,13 +54,30 @@ export async function runReadcheck({
 
       const pageErrors = [];
       page.on("pageerror", (e) => pageErrors.push(e.message));
+      page.on("console", (m) => { if (m.type() === "error") pageErrors.push(m.text()); });
 
       const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
       const url = `${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`;
       await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
-      await page.waitForFunction(() => window.READY === true && typeof window.__EXPLAINER_READCHECK__ === "function", null, {
-        timeout: 12000,
-      });
+      try {
+        await page.waitForFunction(() => window.READY === true && typeof window.__EXPLAINER_READCHECK__ === "function", null, {
+          timeout: 12000,
+        });
+      } catch (err) {
+        const jsMsgs = pageErrors.length
+          ? pageErrors.map((m) => `JS pageerror: ${m}`)
+          : [`READY timeout: ${err.message}`];
+        report.passed = false;
+        report.aspects[aspect] = {
+          passed: false,
+          duration: 0,
+          minPixelStd: 0,
+          maxMotionDiff: 0,
+          issues: jsMsgs,
+        };
+        await context.close();
+        continue;
+      }
 
       const dur = await page.evaluate(() => window.DUR || 12);
       const issues = [];

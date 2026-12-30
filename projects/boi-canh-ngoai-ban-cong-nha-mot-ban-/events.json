@@ -1,0 +1,21 @@
+[
+  { "time": 0.4, "sfx": "pop", "gain": 0.45, "label": "Minh giới thiệu hai chậu hoa" },
+  { "time": 3.319, "sfx": "chime", "gain": 0.35, "label": "Mẹ nhắc xem đáy chậu" },
+  { "time": 6.043, "sfx": "whoosh", "gain": 0.5, "label": "Chuyển sang m2 tưới nước" },
+  { "time": 6.6, "sfx": "radar_ping", "gain": 0.25, "label": "Tưới thật đẫm nước" },
+  { "time": 9.843, "sfx": "paper_flip", "gain": 0.45, "label": "Cắt cận đáy hai chậu cây" },
+  { "time": 10.6, "sfx": "data_tick", "gain": 0.35, "label": "Giọt nước thoát qua lỗ chậu trái" },
+  { "time": 13.643, "sfx": "whoosh", "gain": 0.5, "label": "Vài ngày sau trên ban công" },
+  { "time": 15.1, "sfx": "sub_drop", "gain": 0.45, "label": "Minh ngạc nhiên thấy cây vàng úa" },
+  { "time": 17.843, "sfx": "click", "gain": 0.4, "label": "Cắt cận mặt Minh" },
+  { "time": 18.2, "sfx": "pop", "gain": 0.4, "label": "Dấu hỏi xuất hiện cạnh đầu" },
+  { "time": 21.243, "sfx": "paper_flip", "gain": 0.45, "label": "Cắt cận cắm que gỗ kiểm tra đất" },
+  { "time": 23.4, "sfx": "marker", "gain": 0.35, "label": "Phát hiện bùn nhão ướt sũng" },
+  { "time": 25.643, "sfx": "whoosh", "gain": 0.5, "label": "Chuyển sang cảnh Bố giúp khoan lỗ" },
+  { "time": 26.8, "sfx": "keystroke", "gain": 0.45, "label": "Khoan lỗ thoát nước" },
+  { "time": 29.643, "sfx": "paper_flip", "gain": 0.45, "label": "Cắt cận kê khay hứng nước" },
+  { "time": 30.8, "sfx": "stamp", "gain": 0.35, "label": "Đặt chậu gọn lên khay hứng" },
+  { "time": 33.643, "sfx": "whoosh", "gain": 0.45, "label": "Cắt cận mặt kết bài" },
+  { "time": 34.4, "sfx": "chime", "gain": 0.5, "label": "Minh hiểu ra bài học" },
+  { "time": 36.849, "sfx": "riser", "gain": 0.35, "label": "Mở vào bài học mới" }
+]

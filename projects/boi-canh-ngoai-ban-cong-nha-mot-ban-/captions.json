@@ -1,0 +1,140 @@
+{
+  "title": "Chăm hoa ngoài ban công: Sao một cây lại úng nước?",
+  "targetDuration": 40,
+  "duration": 40.49,
+  "cues": [
+    {
+      "ma": "c1",
+      "maCuMay": "m1",
+      "speaker": "nam",
+      "text": "Hai chậu hoa giống hệt nhau, mình sẽ tự chăm sóc!",
+      "bubble": "Hai chậu hoa giống hệt nhau, mình sẽ tự chăm sóc!",
+      "gap": 0.34,
+      "start": 0.4,
+      "end": 2.979,
+      "voice": "omnivoice-nam",
+      "duration": 2.579
+    },
+    {
+      "ma": "c2",
+      "maCuMay": "m1",
+      "speaker": "nu",
+      "text": "Nhớ xem kỹ cả đáy chậu trước khi tưới nhé con.",
+      "bubble": "Nhớ xem kỹ cả đáy chậu trước khi tưới nhé con.",
+      "gap": 0.34,
+      "start": 3.319,
+      "end": 5.723,
+      "voice": "omnivoice-nu",
+      "duration": 2.404
+    },
+    {
+      "ma": "c3",
+      "maCuMay": "m2",
+      "speaker": "nam",
+      "text": "Sợ cây khát, sáng nào mình cũng tưới thật đẫm nước.",
+      "bubble": "Sợ cây khát, sáng nào mình cũng tưới thật đẫm nước.",
+      "gap": 0.34,
+      "start": 6.283,
+      "end": 9.025,
+      "voice": "omnivoice-nam",
+      "duration": 2.742
+    },
+    {
+      "ma": "c4",
+      "maCuMay": "m3",
+      "speaker": "nu",
+      "text": "Chậu này có lỗ thoát nước, còn chậu kia bị bít kín.",
+      "bubble": "Chậu này có lỗ thoát nước, còn chậu kia bị bít kín.",
+      "gap": 0.34,
+      "start": 10.083,
+      "end": 12.756,
+      "voice": "omnivoice-nu",
+      "duration": 2.673
+    },
+    {
+      "ma": "c5",
+      "maCuMay": "m4",
+      "speaker": "nam",
+      "text": "Ơ kìa, sao chăm y hệt mà một cây lại vàng úa?",
+      "bubble": "Ơ kìa, sao chăm y hệt mà một cây lại vàng úa?",
+      "gap": 0.34,
+      "start": 13.883,
+      "end": 16.113,
+      "voice": "omnivoice-nam",
+      "duration": 2.23
+    },
+    {
+      "ma": "c6",
+      "maCuMay": "m5",
+      "speaker": "nam",
+      "text": "Mình tưới đủ nước mỗi sáng rồi mà, lạ thật đấy!",
+      "bubble": "Mình tưới đủ nước mỗi sáng rồi mà, lạ thật đấy!",
+      "gap": 0.34,
+      "start": 18.083,
+      "end": 20.52,
+      "voice": "omnivoice-nam",
+      "duration": 2.437
+    },
+    {
+      "ma": "c7",
+      "maCuMay": "m6",
+      "speaker": "nu",
+      "text": "Đất chậu bị bít nhão nhoẹt, làm rễ cây bị ngạt thở.",
+      "bubble": "Đất chậu bị bít nhão nhoẹt, làm rễ cây bị ngạt thở.",
+      "gap": 0.34,
+      "start": 21.483,
+      "end": 24.164,
+      "voice": "omnivoice-nu",
+      "duration": 2.681
+    },
+    {
+      "ma": "c8",
+      "maCuMay": "m7",
+      "speaker": "nam",
+      "text": "Bố giúp con khoan lỗ thoát nước dưới đáy chậu nhé!",
+      "bubble": "Bố giúp con khoan lỗ thoát nước dưới đáy chậu nhé!",
+      "gap": 0.34,
+      "start": 25.883,
+      "end": 28.382,
+      "voice": "omnivoice-nam",
+      "duration": 2.499
+    },
+    {
+      "ma": "c9",
+      "maCuMay": "m8",
+      "speaker": "nu",
+      "text": "Kê thêm khay hứng, và chỉ tưới khi mặt đất hơi khô.",
+      "bubble": "Kê thêm khay hứng, và chỉ tưới khi mặt đất hơi khô.",
+      "gap": 0.34,
+      "start": 29.883,
+      "end": 32.587,
+      "voice": "omnivoice-nu",
+      "duration": 2.704
+    },
+    {
+      "ma": "c10",
+      "maCuMay": "m9",
+      "speaker": "nam",
+      "text": "Hóa ra tưới nhiều quá cũng khiến cây bị úng nước!",
+      "bubble": "Hóa ra tưới nhiều quá cũng khiến cây bị úng nước!",
+      "gap": 0.34,
+      "start": 33.883,
+      "end": 36.509,
+      "voice": "omnivoice-nam",
+      "duration": 2.626
+    },
+    {
+      "ma": "c11",
+      "maCuMay": "m9",
+      "speaker": "nu",
+      "text": "Vậy trồng và chăm hoa thế nào cho đúng? Cùng học nhé!",
+      "bubble": "Vậy trồng và chăm hoa thế nào cho đúng? Cùng học nhé!",
+      "gap": 0.34,
+      "start": 36.849,
+      "end": 39.64,
+      "voice": "omnivoice-nu",
+      "duration": 2.791
+    }
+  ],
+  "engine": "omnivoice-vulkan"
+}

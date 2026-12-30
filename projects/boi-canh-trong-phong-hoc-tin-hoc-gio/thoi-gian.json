@@ -1,0 +1,234 @@
+{
+  "ten": "Chiếc ổ khóa không cần chìa",
+  "loaiVideo": "khoi-dong",
+  "khungHinh": "16:9",
+  "tongThoiLuong": 36.8,
+  "cau": {
+    "c1": {
+      "ma": "c1",
+      "nguoiNoi": "nam",
+      "noiDung": "Tớ mới đặt mật khẩu tên kèm ngày sinh, dễ nhớ cực!",
+      "batDau": 0.4,
+      "ketThuc": 3.008,
+      "thoiLuong": 2.608,
+      "maCuMay": "m1"
+    },
+    "c2": {
+      "ma": "c2",
+      "nguoiNoi": "nam",
+      "noiDung": "Ghi ra giấy nhớ dán dưới góc màn hình cho chắc.",
+      "batDau": 4.04,
+      "ketThuc": 6.492,
+      "thoiLuong": 2.452,
+      "maCuMay": "m2"
+    },
+    "c3": {
+      "ma": "c3",
+      "nguoiNoi": "nu",
+      "noiDung": "Ơ, mật khẩu viết ngay đây à? Để tớ thử xem!",
+      "batDau": 7.84,
+      "ketThuc": 9.9,
+      "thoiLuong": 2.06,
+      "maCuMay": "m3"
+    },
+    "c4": {
+      "ma": "c4",
+      "nguoiNoi": "nu",
+      "noiDung": "Trời ơi, mới gõ hai giây đã mở được điểm số!",
+      "batDau": 11.64,
+      "ketThuc": 13.915,
+      "thoiLuong": 2.275,
+      "maCuMay": "m4"
+    },
+    "c5": {
+      "ma": "c5",
+      "nguoiNoi": "nam",
+      "noiDung": "Khoan đã! Sao tài khoản của tớ bị đăng nhập rồi?",
+      "batDau": 15.24,
+      "ketThuc": 17.769,
+      "thoiLuong": 2.529,
+      "maCuMay": "m5"
+    },
+    "c6": {
+      "ma": "c6",
+      "nguoiNoi": "nam",
+      "noiDung": "Mật khẩu dễ đoán chẳng khác chiếc ổ khóa không cần chìa!",
+      "batDau": 18.44,
+      "ketThuc": 21.289,
+      "thoiLuong": 2.849,
+      "maCuMay": "m6"
+    },
+    "c7": {
+      "ma": "c7",
+      "nguoiNoi": "nu",
+      "noiDung": "Tớ xin lỗi nhé, tớ chỉ tò mò gõ thử thôi.",
+      "batDau": 22.24,
+      "ketThuc": 24.319,
+      "thoiLuong": 2.079,
+      "maCuMay": "m7"
+    },
+    "c8": {
+      "ma": "c8",
+      "nguoiNoi": "nam",
+      "noiDung": "Đủ chữ hoa, chữ thường, số và ký tự đặc biệt rồi!",
+      "batDau": 25.84,
+      "ketThuc": 28.317,
+      "thoiLuong": 2.477,
+      "maCuMay": "m8"
+    },
+    "c9": {
+      "ma": "c9",
+      "nguoiNoi": "nam",
+      "noiDung": "Thanh bảo mật xanh lá rồi, yên tâm quá đi!",
+      "batDau": 30.04,
+      "ketThuc": 32.215,
+      "thoiLuong": 2.175,
+      "maCuMay": "m9"
+    },
+    "c10": {
+      "ma": "c10",
+      "nguoiNoi": "nu",
+      "noiDung": "Còn lớp mình, làm sao để đặt mật khẩu thật an toàn?",
+      "batDau": 33.24,
+      "ketThuc": 35.954,
+      "thoiLuong": 2.714,
+      "maCuMay": "m10"
+    }
+  },
+  "cuMay": [
+    {
+      "ma": "m1",
+      "gocMay": "toan",
+      "diaDiem": "phongMayTinh",
+      "batDau": 0,
+      "ketThuc": 3.8,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c1"
+      ]
+    },
+    {
+      "ma": "m2",
+      "gocMay": "can-do-vat",
+      "diaDiem": "phongMayTinh",
+      "batDau": 3.8,
+      "ketThuc": 7.6,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c2"
+      ]
+    },
+    {
+      "ma": "m3",
+      "gocMay": "trung",
+      "diaDiem": "phongMayTinh",
+      "batDau": 7.6,
+      "ketThuc": 11.4,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c3"
+      ]
+    },
+    {
+      "ma": "m4",
+      "gocMay": "can-do-vat",
+      "diaDiem": "phongMayTinh",
+      "batDau": 11.4,
+      "ketThuc": 15,
+      "thoiLuong": 3.6,
+      "cauThoai": [
+        "c4"
+      ]
+    },
+    {
+      "ma": "m5",
+      "gocMay": "toan",
+      "diaDiem": "phongMayTinh",
+      "batDau": 15,
+      "ketThuc": 18.2,
+      "thoiLuong": 3.2,
+      "cauThoai": [
+        "c5"
+      ]
+    },
+    {
+      "ma": "m6",
+      "gocMay": "can-mat",
+      "diaDiem": "phongMayTinh",
+      "batDau": 18.2,
+      "ketThuc": 22,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c6"
+      ]
+    },
+    {
+      "ma": "m7",
+      "gocMay": "trung",
+      "diaDiem": "phongMayTinh",
+      "batDau": 22,
+      "ketThuc": 25.6,
+      "thoiLuong": 3.6,
+      "cauThoai": [
+        "c7"
+      ]
+    },
+    {
+      "ma": "m8",
+      "gocMay": "can-do-vat",
+      "diaDiem": "phongMayTinh",
+      "batDau": 25.6,
+      "ketThuc": 29.8,
+      "thoiLuong": 4.2,
+      "cauThoai": [
+        "c8"
+      ]
+    },
+    {
+      "ma": "m9",
+      "gocMay": "can-mat",
+      "diaDiem": "phongMayTinh",
+      "batDau": 29.8,
+      "ketThuc": 33,
+      "thoiLuong": 3.2,
+      "cauThoai": [
+        "c9"
+      ]
+    },
+    {
+      "ma": "m10",
+      "gocMay": "toan",
+      "diaDiem": "phongMayTinh",
+      "batDau": 33,
+      "ketThuc": 36.804,
+      "thoiLuong": 3.804,
+      "cauThoai": [
+        "c10"
+      ]
+    }
+  ],
+  "thuTuCau": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10"
+  ],
+  "thuTuCuMay": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8",
+    "m9",
+    "m10"
+  ]
+}
