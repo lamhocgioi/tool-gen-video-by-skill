@@ -16,3 +16,4 @@ projects/**/*.wav
 projects/**/*.mp3
 projects/**/tts_clips/
 projects/**/versions/
+studio/.tts-tmp/

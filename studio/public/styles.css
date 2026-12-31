@@ -948,3 +948,76 @@ body:not(.show-qa-reports) .qa-only { display: none !important; }
   .kb-cue-row input { order: 3; flex: 1 1 100%; min-width: 0; }
   .lib-controls input { width: 100%; }
 }
+
+/* Tab 4: Text -> MP3 (OmniVoice) */
+.tts-stats-line { font-size: 12px; color: var(--muted); }
+.tts-meta-line { font-size: 12.5px; margin: 0 0 8px; }
+.tts-subpanel {
+  background: rgba(242, 226, 186, 0.34);
+  border: 1.5px dashed rgba(109, 89, 79, 0.45);
+  border-radius: 13px;
+  padding: 12px;
+  margin-bottom: 13px;
+}
+.tts-audio { width: 100%; height: 38px; display: block; margin-top: 6px; }
+.tts-transcript-box {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.tts-transcript-box summary { cursor: pointer; font-weight: 700; user-select: none; margin-bottom: 6px; }
+.tts-transcript-box textarea { min-height: 70px; font-size: 12.5px; }
+.tts-inline-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+.tts-upload-drop {
+  background: #fffdf5;
+  border: 1.8px dashed var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tts-upload-label strong { display: block; font-size: 13.5px; color: var(--navy); }
+.tts-upload-label small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.tts-upload-drop input[type="file"] { font-size: 13px; }
+.tts-opts-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tts-opts-row input[type="number"] {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: #fffdf5;
+  border: 1.6px solid rgba(109, 89, 79, 0.65);
+  border-radius: 9px;
+  padding: 6px 9px;
+  width: 100%;
+}
+.tts-history-list { display: flex; flex-direction: column; gap: 9px; }
+.tts-hist-item {
+  background: #fffdf5;
+  border: 1.5px solid rgba(109, 89, 79, 0.5);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tts-hist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tts-hist-title { font-weight: 800; font-size: 14px; color: var(--navy); }
+.tts-hist-snippet { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.tts-hist-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+.tts-hist-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .tts-opts-row { grid-template-columns: 1fr; }
+}

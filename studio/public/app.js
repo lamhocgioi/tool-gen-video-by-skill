@@ -31,6 +31,13 @@
     muted: false,
     usage: null,
     elapsedTimer: null,
+    // Tab 4: Text -> MP3 state
+    voices: [],
+    ttsVoiceMode: "builtin",
+    ttsRefId: null,
+    ttsRefUploading: false,
+    ttsHistory: [],
+    ttsCurrentResult: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -122,8 +129,9 @@
       } else if (st === "skipped") {
         durText = " bỏ qua";
       }
+      const tokText = s.tokens ? ` · ${fmtTokens(s.tokens)} tok` : "";
       const liveAttr = st === "running" && s.startedAt ? ` data-stage-start="${escapeHtml(s.startedAt)}"` : "";
-      return `<span class="stage-chip ${escapeHtml(st)}" title="${escapeHtml(s.label)}">${icons[st] || "·"} ${escapeHtml(s.label)}<span${liveAttr}>${escapeHtml(durText)}</span></span>`;
+      return `<span class="stage-chip ${escapeHtml(st)}" title="${escapeHtml(s.label)}">${icons[st] || "·"} ${escapeHtml(s.label)}<span${liveAttr}>${escapeHtml(durText)}</span>${escapeHtml(tokText)}</span>`;
     }).join("")}</div>`;
   }
 
@@ -226,6 +234,7 @@
         modelBuild: $("inModelBuild").value,
         approvalMode: $("inApprovalMode") ? $("inApprovalMode").value : "auto",
         subtitles: $("inSubtitles").checked,
+        aiReview: $("inAiReview") ? $("inAiReview").checked : true,
         autoRender: $("inAutoRender") ? $("inAutoRender").checked : false,
       }));
     } catch {}
@@ -234,6 +243,8 @@
   function syncApprovalModeUi() {
     const mode = ($("inApprovalMode") && $("inApprovalMode").value) || "auto";
     const autoRender = !!($("inAutoRender") && $("inAutoRender").checked);
+    const aiReview = $("inAiReview") ? $("inAiReview").checked : true;
+    const revStep = aiReview ? " → AI xem lại hình" : "";
     const tail = autoRender ? "Xuất MP4" : "Xem trước HTML";
     const btn = $("btnGenerate");
     const hint = $("generateHint");
@@ -244,8 +255,8 @@
     }
     if (hint) {
       hint.innerHTML = mode === "manual"
-        ? `Quy trình thủ công: <strong>Viết kịch bản → Bạn duyệt/sửa → Giọng đọc → Dựng hình → Kiểm tra tự động → ${tail}</strong>.`
-        : `Quy trình tự động: <strong>Viết kịch bản → Tự duyệt → Giọng đọc → Dựng hình → Kiểm tra tự động → ${tail}</strong>.`;
+        ? `Quy trình thủ công: <strong>Viết kịch bản → Bạn duyệt/sửa → Giọng đọc → Dựng hình → Kiểm tra${revStep} → Trộn âm → ${tail}</strong>.`
+        : `Quy trình tự động: <strong>Viết kịch bản → Tự duyệt → Giọng đọc → Dựng hình → Kiểm tra${revStep} → Trộn âm → ${tail}</strong>.`;
     }
   }
 
@@ -266,6 +277,7 @@
       if (d.aspect) setAspect(d.aspect);
       if (d.durationMode === "fixed" && d.duration) setDuration(String(d.duration));
       if (typeof d.subtitles === "boolean") $("inSubtitles").checked = d.subtitles;
+      if ($("inAiReview") && typeof d.aiReview === "boolean") $("inAiReview").checked = d.aiReview;
       if ($("inAutoRender") && typeof d.autoRender === "boolean") $("inAutoRender").checked = d.autoRender;
       if ($("inApprovalMode") && (d.approvalMode === "manual" || d.approvalMode === "auto")) {
         $("inApprovalMode").value = d.approvalMode;
@@ -285,6 +297,10 @@
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
     if (name === "library") refreshLibrary();
+    if (name === "tts") {
+      if (!state.voices.length) loadVoices();
+      loadTtsHistory();
+    }
   }
 
   function setAspect(aspect) {
@@ -570,6 +586,11 @@
     if (!cd || cd.daKiemTra === false || cd.trangThai === "chua-kiem-tra") {
       tag.textContent = "Chưa kiểm tra";
       tag.style.cssText = "background:#fde9bd;color:#5b3f0e;border-color:#c99230";
+    } else if (cd.kieu === "ai-1-anh") {
+      tag.textContent = cd.datTatCa ? "AI đã xem & đạt" : `AI đã xem · còn ${(cd.cuMay || []).filter((m) => !m.dat).length} lưu ý`;
+      tag.style.cssText = cd.datTatCa
+        ? "background:#dce9de;color:#244a34;border-color:#6b957c"
+        : "background:#fde9bd;color:#5b3f0e;border-color:#c99230";
     } else if (cd.kieu === "readcheck") {
       tag.textContent = cd.datTatCa ? "Đạt (readcheck · 0 token)" : "Có lưu ý (readcheck)";
       tag.style.cssText = cd.datTatCa
@@ -600,8 +621,14 @@
   const ANGLE_LABELS = [
     ["toan", "Toàn cảnh"],
     ["trung", "Trung cảnh"],
-    ["can-mat", "Cận mặt"],
+    ["can-nua-nguoi", "Cận nửa người"],
+    ["can-hai-nguoi", "Cận hai người"],
+    ["qua-vai", "Qua vai"],
+    ["can-tay", "Cận bàn tay"],
+    ["tu-tren-xuong", "Từ trên xuống"],
+    ["sat-dat", "Sát mặt đất"],
     ["can-do-vat", "Cận đồ vật"],
+    ["can-mat", "Cận mặt (tối đa 1 lần)"],
   ];
 
   async function openScriptEditor(slug) {
@@ -788,6 +815,7 @@
         body: JSON.stringify({
           modelBuild: $("inModelBuild").value,
           quality: $("inQuality").value,
+          aiReview: $("inAiReview") ? $("inAiReview").checked : true,
           autoRender: !!($("inAutoRender") && $("inAutoRender").checked),
         }),
       });
@@ -854,7 +882,7 @@
       const logOpen = state.expandedLogIds.has(job.id);
       const barCol = job.status === "error" ? "#b93832" : job.status === "cancelled" ? "#8c7f70" : isWait ? "#e8b455" : job.status === "done" ? "#3f8d7c" : "#5fb7a5";
       const remErrs = (job.remainingErrors || []).length
-        ? `<div class="qa-shot-item fail qa-only" style="margin-top:6px">Lỗi hình còn lại sau kiểm tra: ${escapeHtml(job.remainingErrors.join(" | "))}</div>`
+        ? `<div class="qa-shot-item fail" style="margin-top:6px">Cảnh báo kiểm tra (${job.remainingErrors.length}): ${escapeHtml(job.remainingErrors.slice(0, 5).join(" | "))}${job.remainingErrors.length > 5 ? ` (+${job.remainingErrors.length - 5} cảnh báo khác)` : ""}</div>`
         : "";
       return `
         <div class="job-item status-${escapeHtml(job.status)}">
@@ -939,11 +967,15 @@
     $("jobsList").querySelectorAll("[data-open-job]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const j = state.jobs.find((x) => x.id === btn.dataset.openJob);
-        if (j && j.result && j.result.project) {
+        if (j && j.type === "tts" && j.result && j.result.tts) {
+          switchTab("tts");
+          showTtsResult(j.result.tts, true);
+        } else if (j && j.result && j.result.project) {
           openProjectPreview(j.result.project, j.result.project.hasMp4 ? "mp4" : "html");
         }
       });
     });
+    renderTtsJobCard();
   }
 
   async function refreshJobs({ notifyDone = true } = {}) {
@@ -961,13 +993,19 @@
         } else if (j.status === "done" && !state.knownDoneIds.has(j.id)) {
           state.knownDoneIds.add(j.id);
           if (notifyDone) {
-            if (j.result && j.result.project) {
-              if (j.slug === state.scriptSlug) closeScriptEditor();
-              openProjectPreview(j.result.project, j.result.project.hasMp4 ? "mp4" : "html");
+            if (j.type === "tts" && j.result && j.result.tts) {
+              showTtsResult(j.result.tts, false);
+              loadTtsHistory();
+              toast(`Đã tạo xong file MP3: ${j.result.tts.title}!`);
+            } else {
+              if (j.result && j.result.project) {
+                if (j.slug === state.scriptSlug) closeScriptEditor();
+                openProjectPreview(j.result.project, j.result.project.hasMp4 ? "mp4" : "html");
+              }
+              const hasMp4 = !!(j.result && j.result.project && j.result.project.hasMp4);
+              toast(j.type === "render" ? "Xuất MP4 hoàn tất! Bấm Tải MP4 để lưu." : hasMp4 ? "Hoàn tất video MP4!" : "Bản xem trước HTML đã sẵn sàng! Xem/sửa rồi bấm Xuất MP4.");
+              refreshLibrary();
             }
-            const hasMp4 = !!(j.result && j.result.project && j.result.project.hasMp4);
-            toast(j.type === "render" ? "Xuất MP4 hoàn tất! Bấm Tải MP4 để lưu." : hasMp4 ? "Hoàn tất video MP4!" : "Bản xem trước HTML đã sẵn sàng! Xem/sửa rồi bấm Xuất MP4.");
-            refreshLibrary();
           }
         } else if (j.status === "error" && !state.knownDoneIds.has(j.id)) {
           state.knownDoneIds.add(j.id);
@@ -1190,6 +1228,7 @@
           modelBuild: $("inModelBuild").value,
           quality: $("inQuality").value,
           subtitles: $("inSubtitles").checked,
+          aiReview: $("inAiReview") ? $("inAiReview").checked : true,
           autoApprove: ($("inApprovalMode") ? $("inApprovalMode").value : "auto") !== "manual",
           autoRender: !!($("inAutoRender") && $("inAutoRender").checked),
         }),
@@ -1217,6 +1256,7 @@
           targetAspect,
           modelBuild: $("inModelBuild").value,
           quality: $("inQuality").value,
+          aiReview: $("inAiReview") ? $("inAiReview").checked : true,
           autoRender: !!($("inAutoRender") && $("inAutoRender").checked),
         }),
       });
@@ -1240,6 +1280,7 @@
           slug: p.slug,
           prompt,
           modelBuild: $("inModelBuild").value,
+          aiReview: $("inAiReview") ? $("inAiReview").checked : true,
         }),
       });
       $("inEditPrompt").value = "";
@@ -1302,6 +1343,289 @@
     }
   }
 
+  // --- Tab 4: Text -> MP3 (OmniVoice) ---
+  function updateTtsTextStats() {
+    const el = $("ttsText");
+    const st = $("ttsTextStats");
+    if (!el || !st) return;
+    const raw = el.value.trim();
+    const chars = raw.length;
+    const words = raw ? raw.split(/\s+/).length : 0;
+    const speed = Number(($("ttsSpeed") && $("ttsSpeed").value) || 1) || 1;
+    const estSec = words ? Math.max(1, Math.round(words / (3.6 * speed))) : 0;
+    const chunks = raw ? Math.max(1, Math.ceil(chars / 200)) : 0;
+    st.textContent = `${chars.toLocaleString("vi-VN")} ký tự · ${words.toLocaleString("vi-VN")} từ${chunks ? ` · ~${chunks} đoạn · ước tính ~${estSec} giây` : " · ước tính ~0 giây"}`;
+  }
+
+  function setTtsVoiceMode(mode) {
+    state.ttsVoiceMode = mode === "upload" ? "upload" : "builtin";
+    document.querySelectorAll("[data-tts-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.ttsMode === state.ttsVoiceMode);
+    });
+    if ($("ttsBuiltinPanel")) $("ttsBuiltinPanel").classList.toggle("hidden", state.ttsVoiceMode !== "builtin");
+    if ($("ttsUploadPanel")) $("ttsUploadPanel").classList.toggle("hidden", state.ttsVoiceMode !== "upload");
+  }
+
+  function syncSelectedBuiltinVoice() {
+    const sel = $("ttsVoiceSelect");
+    if (!sel) return;
+    const v = state.voices.find((x) => x.id === sel.value) || state.voices[0];
+    if (!v) {
+      if ($("ttsVoiceMeta")) $("ttsVoiceMeta").textContent = "Chưa có giọng mẫu trong studio/voices/.";
+      if ($("ttsVoicePreview")) $("ttsVoicePreview").removeAttribute("src");
+      if ($("ttsBuiltinTranscript")) $("ttsBuiltinTranscript").value = "";
+      return;
+    }
+    if ($("ttsVoiceMeta")) {
+      $("ttsVoiceMeta").textContent = `Thời lượng mẫu: ${v.duration ? `${v.duration.toFixed(1)}s` : "?"} · 24 kHz mono WAV`;
+    }
+    const audio = $("ttsVoicePreview");
+    if (audio && audio.getAttribute("src") !== v.previewUrl) {
+      audio.src = v.previewUrl;
+    }
+    if ($("ttsBuiltinTranscript")) $("ttsBuiltinTranscript").value = v.transcript || "";
+  }
+
+  async function loadVoices() {
+    try {
+      const data = await api("/api/voices");
+      state.voices = data.voices || [];
+      const sel = $("ttsVoiceSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      fillSelect("ttsVoiceSelect", state.voices.map((v) => ({
+        id: v.id,
+        label: `${v.label}${v.duration ? ` (${v.duration.toFixed(1)}s)` : ""}`,
+      })));
+      if (prev && state.voices.some((v) => v.id === prev)) sel.value = prev;
+      syncSelectedBuiltinVoice();
+    } catch (err) {
+      toast(`Không tải được danh sách giọng: ${err.message}`, 4500);
+    }
+  }
+
+  async function handleSaveVoiceTranscript() {
+    const sel = $("ttsVoiceSelect");
+    const vid = sel ? sel.value : "";
+    const txt = ($("ttsBuiltinTranscript") ? $("ttsBuiltinTranscript").value : "").trim();
+    if (!vid) return;
+    if (!txt) return toast("Transcript không được để trống.");
+    try {
+      const data = await api(`/api/voices/${encodeURIComponent(vid)}/transcript`, {
+        method: "PUT",
+        body: JSON.stringify({ transcript: txt }),
+      });
+      const idx = state.voices.findIndex((x) => x.id === vid);
+      if (idx >= 0 && data.voice) state.voices[idx] = data.voice;
+      toast("Đã lưu transcript cho giọng mẫu!");
+    } catch (err) {
+      toast(err.message, 4500);
+    }
+  }
+
+  async function handleUploadRefFile(file) {
+    if (!file) return;
+    const statusEl = $("ttsUploadStatus");
+    const wrap = $("ttsUploadPreviewWrap");
+    if (file.size > 20 * 1024 * 1024) {
+      toast("File quá lớn (tối đa 20 MB).", 4500);
+      return;
+    }
+    state.ttsRefUploading = true;
+    state.ttsRefId = null;
+    if ($("btnTtsGenerate")) $("btnTtsGenerate").disabled = true;
+    if (wrap) wrap.classList.add("hidden");
+    if (statusEl) {
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `Đang tải "${file.name}", cắt 7 giây và nhận diện lời nói bằng Whisper cục bộ...`;
+    }
+    try {
+      const res = await fetch(`/api/tts/upload-ref?name=${encodeURIComponent(file.name)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: file,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.ttsRefId = data.refId;
+      if (statusEl) statusEl.classList.add("hidden");
+      if (wrap) wrap.classList.remove("hidden");
+      if ($("ttsUploadInfo")) {
+        const fb = data.usedFallback
+          ? " · (đoạn 1–8s bị lặng, đã tự chọn đoạn nói rõ hơn)"
+          : "";
+        $("ttsUploadInfo").textContent = `Đã cắt: ${Number(data.startSec || 0).toFixed(1)}s → ${Number(data.endSec || 0).toFixed(1)}s (${Number(data.duration || 0).toFixed(1)}s / gốc ${Number(data.sourceDuration || 0).toFixed(1)}s)${fb}`;
+      }
+      if ($("ttsUploadPreview")) $("ttsUploadPreview").src = `${data.previewUrl}?t=${Date.now()}`;
+      if ($("ttsUploadTranscript")) $("ttsUploadTranscript").value = data.transcript || "";
+      toast("Đã cắt giọng mẫu 7 giây & nhận diện transcript!");
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Lỗi: ${err.message}`;
+      toast(`Tải giọng mẫu thất bại: ${err.message}`, 5000);
+    } finally {
+      state.ttsRefUploading = false;
+      if ($("btnTtsGenerate")) $("btnTtsGenerate").disabled = false;
+    }
+  }
+
+  function showTtsResult(rec, autoPlay = false) {
+    if (!rec) return;
+    state.ttsCurrentResult = rec;
+    const card = $("ttsResultCard");
+    if (!card) return;
+    card.classList.remove("hidden");
+    $("ttsResultTitle").textContent = rec.title || "File MP3";
+    $("ttsResultMeta").innerHTML = [
+      rec.voiceLabel ? `<span class="tag">${escapeHtml(rec.voiceLabel)}</span>` : "",
+      rec.duration ? `<span class="tag ok">${Number(rec.duration).toFixed(1)}s</span>` : "",
+      rec.sizeBytes ? `<span class="tag">${fmtBytes(rec.sizeBytes)}</span>` : "",
+      rec.speed && Math.abs(rec.speed - 1) >= 0.02 ? `<span class="tag">${rec.speed}x</span>` : "",
+      rec.chunks ? `<span class="tag">${rec.chunks} đoạn</span>` : "",
+    ].filter(Boolean).join("");
+    const audio = $("ttsResultAudio");
+    audio.src = rec.url;
+    if (autoPlay) audio.play().catch(() => {});
+    const dl = $("btnTtsDownload");
+    dl.href = `${rec.url}?dl=1`;
+    dl.download = rec.fileName || "audio.mp3";
+  }
+
+  function renderTtsJobCard() {
+    const emptyEl = $("ttsJobEmpty");
+    const listEl = $("ttsJobList");
+    if (!emptyEl || !listEl) return;
+    const ttsJobs = state.jobs.filter((j) =>
+      j.type === "tts" && (j.status === "running" || j.status === "queued" || (!j.dismissedAt && !state.hiddenJobIds.has(j.id)))
+    ).slice(0, 5);
+    if (!ttsJobs.length) {
+      emptyEl.classList.remove("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+    emptyEl.classList.add("hidden");
+    listEl.innerHTML = ttsJobs.map((job) => {
+      const canStop = job.status === "running" || job.status === "queued";
+      const canDismiss = job.status === "done" || job.status === "error" || job.status === "cancelled";
+      const barCol = job.status === "error" ? "#b93832" : job.status === "cancelled" ? "#8c7f70" : job.status === "done" ? "#3f8d7c" : "#5fb7a5";
+      return `
+        <div class="job-item status-${escapeHtml(job.status)}">
+          <div class="job-item-head">
+            <span class="job-item-title">${escapeHtml(job.title || "MP3")}</span>
+            <div class="job-item-actions">
+              ${statusBadge(job)}
+              ${canStop ? `<button class="btn btn-sm btn-danger" data-tts-cancel="${escapeHtml(job.id)}" type="button">■ Dừng</button>` : ""}
+              ${job.status === "done" && job.result && job.result.tts ? `<button class="btn btn-sm btn-teal" data-tts-open="${escapeHtml(job.id)}" type="button">Nghe</button>` : ""}
+              ${canDismiss ? `<button class="btn-dismiss" data-tts-dismiss="${escapeHtml(job.id)}" type="button" title="Ẩn khỏi danh sách">✕</button>` : ""}
+            </div>
+          </div>
+          <div class="job-step-line">
+            <span>${escapeHtml(job.step || "")}</span>
+            <strong>${job.progress || 0}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" style="width:${job.progress || 0}%;background:${barCol}"></div>
+          </div>
+          <div class="job-metrics">
+            <span class="metric-pill">⏱ <strong${job.status === "running" && job.startedAt ? ` data-job-start="${escapeHtml(job.startedAt)}"` : ""}>${job.startedAt ? fmtDurationMs(job.status === "running" ? Date.now() - Date.parse(job.startedAt) : (job.totalDurationMs || 0)) : "0.0s"}</strong></span>
+            ${job.status === "running" ? `<span class="metric-pill">OmniVoice · cục bộ</span>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll("[data-tts-cancel]").forEach((b) => b.addEventListener("click", () => handleCancelJob(b.dataset.ttsCancel)));
+    listEl.querySelectorAll("[data-tts-dismiss]").forEach((b) => b.addEventListener("click", () => handleDismissJob(b.dataset.ttsDismiss)));
+    listEl.querySelectorAll("[data-tts-open]").forEach((b) => b.addEventListener("click", () => {
+      const j = state.jobs.find((x) => x.id === b.dataset.ttsOpen);
+      if (j && j.result && j.result.tts) showTtsResult(j.result.tts, true);
+    }));
+  }
+
+  async function handleTtsGenerate() {
+    if (state.ttsRefUploading) return toast("Chờ cắt xong file giọng mẫu đã nhé!");
+    const text = ($("ttsText") ? $("ttsText").value : "").trim();
+    if (!text) return toast("Hãy nhập nội dung cần chuyển thành MP3.");
+    const body = {
+      title: ($("ttsTitle") ? $("ttsTitle").value : "").trim(),
+      text,
+      voiceMode: state.ttsVoiceMode,
+      speed: Number(($("ttsSpeed") && $("ttsSpeed").value) || 1),
+      gapSentence: Number(($("ttsGapSentence") && $("ttsGapSentence").value) || 0.28),
+      gapParagraph: Number(($("ttsGapParagraph") && $("ttsGapParagraph").value) || 0.55),
+    };
+    if (state.ttsVoiceMode === "upload") {
+      if (!state.ttsRefId) return toast("Hãy tải một file giọng mẫu lên trước.");
+      const refTr = ($("ttsUploadTranscript") ? $("ttsUploadTranscript").value : "").trim();
+      if (!refTr) return toast("Hãy nhập nội dung chữ khớp với đoạn audio mẫu 7s.");
+      body.refId = state.ttsRefId;
+      body.refTranscript = refTr;
+    } else {
+      const vid = $("ttsVoiceSelect") ? $("ttsVoiceSelect").value : "";
+      if (!vid) return toast("Chưa chọn giọng đọc mẫu.");
+      body.voiceId = vid;
+    }
+    try {
+      await api("/api/tts/generate", { method: "POST", body: JSON.stringify(body) });
+      toast("Đã xếp hàng chuyển đổi văn bản sang MP3!");
+      await refreshJobs({ notifyDone: false });
+      $("ttsJobCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (err) {
+      toast(err.message, 5000);
+    }
+  }
+
+  async function loadTtsHistory() {
+    const listEl = $("ttsHistoryList");
+    if (!listEl) return;
+    try {
+      const data = await api("/api/tts/history");
+      state.ttsHistory = data.items || [];
+      if (!state.ttsHistory.length) {
+        listEl.innerHTML = `<div class="jobs-empty">Chưa có file MP3 nào được tạo.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.ttsHistory.map((it) => `
+        <div class="tts-hist-item">
+          <div class="tts-hist-head">
+            <span class="tts-hist-title">${escapeHtml(it.title || it.fileName)}</span>
+            <span class="muted" style="font-size:11.5px">${fmtDate(it.createdAt)}</span>
+          </div>
+          <div class="tts-hist-snippet">${escapeHtml(it.textSnippet || "")}</div>
+          <div class="tts-hist-meta">
+            <span>${escapeHtml(it.voiceLabel || "")}</span>
+            <span>· ${Number(it.duration || 0).toFixed(1)}s</span>
+            <span>· ${fmtBytes(it.sizeBytes)}</span>
+            ${it.speed && Math.abs(it.speed - 1) >= 0.02 ? `<span>· ${it.speed}x</span>` : ""}
+          </div>
+          <div class="tts-hist-actions">
+            <button class="btn btn-sm btn-teal" data-hist-play="${escapeHtml(it.id)}" type="button">▶ Nghe</button>
+            <a class="btn btn-sm btn-cream" href="${escapeHtml(it.url)}?dl=1" download="${escapeHtml(it.fileName)}">⬇ Tải MP3</a>
+            <button class="btn btn-sm btn-danger" data-hist-del="${escapeHtml(it.id)}" type="button">Xoá</button>
+          </div>
+        </div>
+      `).join("");
+      listEl.querySelectorAll("[data-hist-play]").forEach((b) => b.addEventListener("click", () => {
+        const rec = state.ttsHistory.find((x) => x.id === b.dataset.histPlay);
+        if (rec) showTtsResult(rec, true);
+      }));
+      listEl.querySelectorAll("[data-hist-del]").forEach((b) => b.addEventListener("click", async () => {
+        const id = b.dataset.histDel;
+        try {
+          await api(`/api/tts/history/${encodeURIComponent(id)}`, { method: "DELETE" });
+          if (state.ttsCurrentResult && state.ttsCurrentResult.id === id) {
+            $("ttsResultAudio").pause();
+            $("ttsResultCard").classList.add("hidden");
+            state.ttsCurrentResult = null;
+          }
+          toast("Đã xoá file MP3.");
+          loadTtsHistory();
+        } catch (err) { toast(err.message, 4500); }
+      }));
+    } catch (err) {
+      listEl.innerHTML = `<div class="jobs-empty">Không tải được lịch sử: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
   // --- Wire events ---
   async function init() {
     document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -1310,10 +1634,10 @@
     document.querySelectorAll(".q-chip").forEach((c) => c.addEventListener("click", () => { $("inEditPrompt").value = c.dataset.q; $("inEditPrompt").focus(); }));
     document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).classList.add("hidden")));
 
-    ["inTitle", "inPrompt", "inLoaiVideo", "inStyle", "inPreset", "inVoice", "inBgm", "inModelScript", "inModelBuild", "inApprovalMode", "inSubtitles", "inAutoRender"].forEach((id) => {
+    ["inTitle", "inPrompt", "inLoaiVideo", "inStyle", "inPreset", "inVoice", "inBgm", "inModelScript", "inModelBuild", "inApprovalMode", "inSubtitles", "inAiReview", "inAutoRender"].forEach((id) => {
       if (!$(id)) return;
-      $(id).addEventListener("input", () => { saveDraft(); if (id === "inApprovalMode" || id === "inAutoRender") syncApprovalModeUi(); });
-      $(id).addEventListener("change", () => { saveDraft(); if (id === "inApprovalMode" || id === "inAutoRender") syncApprovalModeUi(); });
+      $(id).addEventListener("input", () => { saveDraft(); if (id === "inApprovalMode" || id === "inAutoRender" || id === "inAiReview") syncApprovalModeUi(); });
+      $(id).addEventListener("change", () => { saveDraft(); if (id === "inApprovalMode" || id === "inAutoRender" || id === "inAiReview") syncApprovalModeUi(); });
     });
 
     // Ẩn nút & toàn bộ báo cáo lỗi kiểm tra hình trên giao diện (log đầy đủ vẫn ghi vào projects/<slug>/studio-log.txt)
@@ -1387,6 +1711,31 @@
     $("btnRefreshLib").addEventListener("click", refreshLibrary);
     $("libSearch").addEventListener("input", renderLibrary);
     $("btnConfirmDelete").addEventListener("click", handleConfirmDelete);
+
+    // Tab 4: Text -> MP3 listeners
+    document.querySelectorAll("[data-tts-mode]").forEach((b) => {
+      b.addEventListener("click", () => setTtsVoiceMode(b.dataset.ttsMode));
+    });
+    if ($("ttsText")) $("ttsText").addEventListener("input", updateTtsTextStats);
+    if ($("ttsSpeed")) $("ttsSpeed").addEventListener("change", updateTtsTextStats);
+    if ($("btnTtsClear")) {
+      $("btnTtsClear").addEventListener("click", () => {
+        if ($("ttsTitle")) $("ttsTitle").value = "";
+        if ($("ttsText")) $("ttsText").value = "";
+        updateTtsTextStats();
+      });
+    }
+    if ($("ttsVoiceSelect")) $("ttsVoiceSelect").addEventListener("change", syncSelectedBuiltinVoice);
+    if ($("btnSaveVoiceTxt")) $("btnSaveVoiceTxt").addEventListener("click", handleSaveVoiceTranscript);
+    if ($("ttsRefFile")) {
+      $("ttsRefFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleUploadRefFile(f);
+      });
+    }
+    if ($("btnTtsGenerate")) $("btnTtsGenerate").addEventListener("click", handleTtsGenerate);
+    if ($("btnTtsRefreshHist")) $("btnTtsRefreshHist").addEventListener("click", loadTtsHistory);
+    updateTtsTextStats();
 
     try {
       const info = await api("/api/info");

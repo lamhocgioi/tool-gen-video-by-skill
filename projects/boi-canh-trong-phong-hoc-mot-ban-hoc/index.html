@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẹo đo thể tích viên sỏi bằng bình nước</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script src="/styles/giay-cat-day-hoc/items/item.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/chuan.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/chuyen-dong.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/shots.js"></script>
+<script src="/styles/giay-cat-day-hoc/items/scenes.js"></script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { lerp, smoothstep, createRng } from "/core/runtime/motion.js";
+
+/*STUDIO_TIMING_START*/
+const THOI_GIAN = {
+  "ten": "Mẹo đo thể tích viên sỏi bằng bình nước",
+  "loaiVideo": "khoi-dong",
+  "khungHinh": "16:9",
+  "tongThoiLuong": 32.53,
+  "cau": {
+    "c1": {
+      "ma": "c1",
+      "nguoiNoi": "nam",
+      "noiDung": "Này cậu, làm sao đo thể tích viên sỏi méo mó này nhỉ?",
+      "batDau": 0.4,
+      "ketThuc": 3.205,
+      "thoiLuong": 2.805,
+      "maCuMay": "m1"
+    },
+    "c2": {
+      "ma": "c2",
+      "nguoiNoi": "nam",
+      "noiDung": "Chỗ nào cũng lồi lõm, thước thẳng chẳng áp sát được.",
+      "batDau": 3.765,
+      "ketThuc": 6.587,
+      "thoiLuong": 2.822,
+      "maCuMay": "m2"
+    },
+    "c3": {
+      "ma": "c3",
+      "nguoiNoi": "nu",
+      "noiDung": "Không đo dài, rộng, cao được thì tính kiểu gì đây?",
+      "batDau": 7.565,
+      "ketThuc": 10.18,
+      "thoiLuong": 2.615,
+      "maCuMay": "m3"
+    },
+    "c4": {
+      "ma": "c4",
+      "nguoiNoi": "nu",
+      "noiDung": "Ơ, nhìn chiếc bình chia độ đựng hai trăm mi-li-lít nước kia!",
+      "batDau": 11.165,
+      "ketThuc": 14.347,
+      "thoiLuong": 3.182,
+      "maCuMay": "m4"
+    },
+    "c5": {
+      "ma": "c5",
+      "nguoiNoi": "nam",
+      "noiDung": "À! Mình nhớ ra mẹo đo bằng nước rồi!",
+      "batDau": 14.965,
+      "ketThuc": 16.766,
+      "thoiLuong": 1.801,
+      "maCuMay": "m5"
+    },
+    "c6": {
+      "ma": "c6",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình thả nhẹ viên sỏi chìm hẳn xuống đáy bình nhé.",
+      "batDau": 17.965,
+      "ketThuc": 20.546,
+      "thoiLuong": 2.581,
+      "maCuMay": "m6"
+    },
+    "c7": {
+      "ma": "c7",
+      "nguoiNoi": "nu",
+      "noiDung": "Ồ, nước dâng đúng vạch hai trăm năm mươi mi-li-lít!",
+      "batDau": 21.765,
+      "ketThuc": 24.469,
+      "thoiLuong": 2.704,
+      "maCuMay": "m7"
+    },
+    "c8": {
+      "ma": "c8",
+      "nguoiNoi": "nam",
+      "noiDung": "Lấy hai trăm năm mươi trừ hai trăm, ra năm mươi mi-li-lít!",
+      "batDau": 25.565,
+      "ketThuc": 28.516,
+      "thoiLuong": 2.951,
+      "maCuMay": "m8"
+    },
+    "c9": {
+      "ma": "c9",
+      "nguoiNoi": "nu",
+      "noiDung": "Đo gián tiếp hay quá! Cùng học cách đo thể tích nhé!",
+      "batDau": 28.856,
+      "ketThuc": 31.678,
+      "thoiLuong": 2.822,
+      "maCuMay": "m8"
+    }
+  },
+  "cuMay": [
+    {
+      "ma": "m1",
+      "gocMay": "toan",
+      "diaDiem": "lopHoc",
+      "batDau": 0,
+      "ketThuc": 3.525,
+      "thoiLuong": 3.525,
+      "cauThoai": [
+        "c1"
+      ]
+    },
+    {
+      "ma": "m2",
+      "gocMay": "tu-tren-xuong",
+      "diaDiem": "lopHoc",
+      "batDau": 3.525,
+      "ketThuc": 7.325,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c2"
+      ]
+    },
+    {
+      "ma": "m3",
+      "gocMay": "can-hai-nguoi",
+      "diaDiem": "lopHoc",
+      "batDau": 7.325,
+      "ketThuc": 10.925,
+      "thoiLuong": 3.6,
+      "cauThoai": [
+        "c3"
+      ]
+    },
+    {
+      "ma": "m4",
+      "gocMay": "can-do-vat",
+      "diaDiem": "lopHoc",
+      "batDau": 10.925,
+      "ketThuc": 14.725,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c4"
+      ]
+    },
+    {
+      "ma": "m5",
+      "gocMay": "can-mat",
+      "diaDiem": "lopHoc",
+      "batDau": 14.725,
+      "ketThuc": 17.725,
+      "thoiLuong": 3,
+      "cauThoai": [
+        "c5"
+      ]
+    },
+    {
+      "ma": "m6",
+      "gocMay": "can-tay",
+      "diaDiem": "lopHoc",
+      "batDau": 17.725,
+      "ketThuc": 21.525,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c6"
+      ]
+    },
+    {
+      "ma": "m7",
+      "gocMay": "can-do-vat",
+      "diaDiem": "lopHoc",
+      "batDau": 21.525,
+      "ketThuc": 25.325,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c7"
+      ]
+    },
+    {
+      "ma": "m8",
+      "gocMay": "trung",
+      "diaDiem": "lopHoc",
+      "batDau": 25.325,
+      "ketThuc": 32.528,
+      "thoiLuong": 7.203,
+      "cauThoai": [
+        "c8",
+        "c9"
+      ]
+    }
+  ],
+  "thuTuCau": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9"
+  ],
+  "thuTuCuMay": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8"
+  ]
+};
+const DUR = 32.53;
+/*STUDIO_TIMING_END*/
+
+const I = window.Items;
+const K = I.kit;
+const C = window.Chuan;
+const CD = window.ChuyenDong;
+const S = window.Shots;
+
+// Tra cứu mốc thời gian hoàn toàn ĐỘNG theo mã (không ghi số giây cứng)
+const shotOf = (ma) => THOI_GIAN.cuMay.find((m) => m.ma === ma) || THOI_GIAN.cuMay[0];
+const activeShot = (t) => THOI_GIAN.cuMay.find((m) => t >= m.batDau && t < m.ketThuc) || THOI_GIAN.cuMay[THOI_GIAN.cuMay.length - 1];
+const activeCue = (t) => THOI_GIAN.thuTuCau.map((id) => THOI_GIAN.cau[id]).find((q) => q && t >= q.batDau && t <= q.ketThuc + 0.14) || null;
+const cueOf = (ma) => THOI_GIAN.cau[ma] || null;
+const isSpeakingCue = (t, ma) => {
+  const q = cueOf(ma);
+  return !!(q && t >= q.batDau && t <= q.ketThuc);
+};
+const shotProg = (t, sh) => K.clamp((t - sh.batDau) / Math.max(0.001, sh.thoiLuong), 0, 1);
+
+// Bảng màu thống nhất cho cả lớp học & nhân vật qua 8 cú máy
+const ROOM = {
+  wallTop: "#F1E3C1",
+  wallBot: "#E6D0A1",
+  dado: "#D5C38A",
+  dadoTrim: "#B5A26B",
+  deskTop: "#C99666",
+  deskTopLight: "#DCAC7B",
+  deskEdge: "#A9764C",
+  deskLeg: "#7A5033",
+  board: "#476050",
+  chalk: "#FFF7E2",
+};
+const BOY = {
+  skin: "#F8D2BA",
+  hair: "#573226",
+  shirt: "#FEFAF0",
+  pants: "#272849",
+  scarf: "#D44738",
+};
+const GIRL = {
+  skin: "#F8D2BA",
+  hair: "#38282B",
+  shirt: "#FEFAF0",
+  skirt: "#272849",
+  scarf: "#D44738",
+};
+const STONE_COLOR = "#8F969A";
+
+// --- PHỤ TRỢ NỀN CẬN CẢNH LỚP HỌC (cùng DNA màu phòng học, vẽ lại nền giàu chi tiết) ---
+function veNenBanCanDoVat(c, LW, LH, deskFrontY, t, opts = {}) {
+  const backY = opts.backY ?? deskFrontY - 122;
+  // Tường lớp ấm phía sau với ánh nắng xéo nhẹ từ cửa sổ bên trái
+  K.washBackdrop(-380, -180, LW + 760, backY + 220, ROOM.wallTop, ROOM.wallBot, 0.44);
+  K.poly([[-220, -140], [310, -140], [560, backY + 12], [-10, backY + 12]], "rgba(255,249,224,0.19)", null, 0);
+  // Bóng ghế gỗ & mép bảng xanh mờ xa để giữ không gian lớp học thống nhất
+  K.roundRect(120, backY - 210, 210, 230, 20, "rgba(122,80,51,0.14)", null, 0);
+  K.roundRect(740, backY - 240, 380, 220, 12, "rgba(71,96,80,0.14)", null, 0);
+  K.roundRect(-380, backY - 16, LW + 760, 18, 0, ROOM.dadoTrim, null, 0);
+
+  // Mặt bàn gỗ phối cảnh (chiếm ~52% chiều cao khung)
+  K.shape(`M-420 ${backY}L${LW + 420} ${backY}L${LW + 560} ${LH + 220}L-560 ${LH + 220}Z`, ROOM.deskTop, K.INK.wood, 2.4);
+  K.shape(`M-420 ${backY}L${LW + 420} ${backY}L${LW + 450} ${backY + 62}L-450 ${backY + 62}Z`, ROOM.deskTopLight, null, 0);
+  K.shape(`M130 ${backY}L590 ${backY}L490 ${LH + 160}L-80 ${LH + 160}Z`, "rgba(255,248,224,0.15)", null, 0);
+  for (let px = -300; px <= LW + 300; px += 220) {
+    K.strokeLine(px, backY, px + (px - LW * 0.5) * 0.28, LH + 200, "rgba(92,58,34,0.19)", 1.9);
+  }
+  K.drawWoodGrain(-360, backY + 10, LW + 720, LH - backY + 180, "rgba(86,52,30,0.16)", 59, 18);
+  K.roundRect(-420, backY - 8, LW + 840, 11, 0, ROOM.deskEdge, K.INK.wood, 1.9);
+  if (opts.coHạtBui !== false) {
+    S.drawSunMotes(c, t, 12, 712, [0, 0, LW, backY + 20], "rgba(255,248,220,0.34)");
+  }
+}
+
+// Hộp bút / cánh tay áo đồng phục học sinh nam từ ngoài mép khung vào (không cụt!)
+function veTayAoNam(c, tipX, tipY, opts = {}) {
+  const skin = BOY.skin;
+  const skinShade = K.shadeHex(skin, -0.14);
+  const sleeve = BOY.shirt;
+  const sleeveShade = K.shadeHex(sleeve, -0.10);
+  const rot = opts.rot ?? 0;
+  const s = opts.s ?? 1;
+  const pinch = K.clamp(opts.pinch ?? 0.65, 0, 1);
+  const flip = opts.flip ? -1 : 1;
+  const kieu = opts.kieu || "cam";
+
+  c.save();
+  c.translate(tipX, tipY);
+  c.rotate(rot);
+  c.scale(s * flip, s);
+
+  if (kieu === "giuThuoc") {
+    // Bàn tay úp xuống giữ thước kẻ từ cạnh phải/dưới
+    K.oval(14, 10, 62, 20, "rgba(56,40,43,0.16)", null, 0);
+    const fXs = [-32, -11, 10, 29];
+    const fHs = [32, 40, 36, 28];
+    for (let i = 0; i < 4; i++) {
+      K.roundRect(fXs[i] - 9, -fHs[i] + 10, 18, fHs[i] + 18, 9, skin, K.INK.wood, 2.0);
+      K.oval(fXs[i], -fHs[i] + 18, 5, 3.8, "#F7E1D2", null, 0);
+    }
+    K.shape("M34 26Q60 16 66 35Q56 54 30 50Z", skinShade, K.INK.wood, 2.0);
+    K.shape("M-44 12Q-46 72 0 78Q46 72 42 12Q2 -4 -44 12Z", skin, K.INK.wood, 2.1);
+    K.shape("M-44 38Q-18 76 38 68Q42 46 40 24Q10 58 -44 38Z", skinShade, null, 0);
+    // Cổ tay + tay áo kéo dài 1200px ngoài khung dưới (phủ kín cẳng tay, không hở mép)
+    K.shape("M-38 66L-50 132L42 138L38 66Z", skin, K.INK.wood, 2.1);
+    K.shape("M-48 112L44 122L40 152L-52 140Z", "#F2EAD4", K.INK.soft, 1.9);
+    K.shape("M-54 140L44 150L128 1220L-184 1210Z", sleeve, K.INK.soft, 2.2);
+    K.shape("M10 146L44 150L128 1220L36 1214Z", sleeveShade, null, 0);
+  } else if (kieu === "thaSoi") {
+    // Bàn tay cầm hoặc mở ngón thả viên sỏi vào miệng bình (từ phải-trên vào)
+    const gap = lerp(18, 1, pinch);
+    K.shape(`M4 ${8 + gap * 0.65}Q-16 ${18 + gap * 0.7} -22 ${6 + gap * 0.35}Q-16 -10 8 -6Z`, skinShade, K.INK.wood, 2.1);
+    K.shape(`M26 -24L-2 -20Q-20 ${-16 - gap * 0.45} -18 ${-4 - gap * 0.35}Q-8 6 12 -4L34 -8Z`, skin, K.INK.wood, 2.1);
+    K.shape("M92 -20Q58 -40 24 -24Q8 -12 10 8Q16 28 46 28Q84 26 102 10Z", skin, K.INK.wood, 2.2);
+    K.shape("M96 4Q70 26 34 26Q16 24 12 8Q42 16 96 -4Z", skinShade, null, 0);
+    K.strokeLine(10, -14, 14, -2, "#A65E49", 1.5);
+    K.shape("M90 -24L154 -30L154 24L92 18Z", skin, K.INK.wood, 2.1);
+    K.shape("M134 -30L166 -34L170 28L134 24Z", "#F2EAD4", K.INK.soft, 1.9);
+    K.shape("M162 -34L1260 -132L1260 118L162 30Z", sleeve, K.INK.soft, 2.2);
+    K.shape("M162 12L1260 66L1260 118L162 30Z", sleeveShade, null, 0);
+  } else {
+    // Bàn tay trái giữ & xoay viên sỏi nhẹ từ bên trái (phủ kín cẳng tay)
+    const gap = lerp(16, 2, pinch);
+    K.shape(`M4 ${8 + gap * 0.55}Q-14 ${16 + gap * 0.55} -18 4Q-12 -10 8 -6Z`, skinShade, K.INK.wood, 2.1);
+    K.shape(`M24 -24L-4 -20Q-20 ${-16 - gap * 0.3} -18 ${-4 - gap * 0.2}Q-8 6 12 -4L34 -8Z`, skin, K.INK.wood, 2.1);
+    K.shape("M90 -20Q58 -40 24 -24Q8 -12 10 8Q16 26 44 26Q82 26 100 10Z", skin, K.INK.wood, 2.1);
+    K.shape("M94 4Q68 24 34 24Q16 22 12 8Q40 16 94 -4Z", skinShade, null, 0);
+    K.shape("M88 -24L152 -30L152 24L90 18Z", skin, K.INK.wood, 2.1);
+    K.shape("M132 -30L164 -34L168 26L132 22Z", "#F2EAD4", K.INK.soft, 1.9);
+    K.shape("M160 -34L1260 -122L1260 116L160 28Z", sleeve, K.INK.soft, 2.2);
+    K.shape("M160 12L1260 62L1260 116L160 28Z", sleeveShade, null, 0);
+  }
+  c.restore();
+}
+
+// --- PHỤ TRỢ VẼ BÀN HỌC CHUNG CHO 2 HỌC SINH (đúng thứ tự Z của Chuan.ngoiSauBan!) ---
+function veHaiHocSinhSauBan(c, t, ban, opts = {}) {
+  const tiLe = ban.tiLe;
+  const charS = tiLe / C.UNITS_PER_CM;
+  const seatFloorY = ban.floorY - 14 * tiLe;
+  const seatH = 46;
+  const seatTopY = seatFloorY - seatH * tiLe;
+  const charY = seatTopY + 56 * charS;
+  const xNamCm = opts.xNamCm ?? -36;
+  const xNuCm = opts.xNuCm ?? 36;
+  const namX = ban.cx + xNamCm * tiLe;
+  const nuX = ban.cx + xNuCm * tiLe;
+  const ngồi = opts.ngoi !== false;
+
+  const standFloorY = ban.floorY - 2 * tiLe;
+  const yNam = ngồi ? charY : standFloorY;
+  const yNu = ngồi ? charY : standFloorY;
+
+  // 1. Ghế (nếu đang ngồi)
+  if (ngồi) {
+    C.begin(c, t, { refScale: tiLe });
+    c.save(); c.translate(namX, seatFloorY); c.scale(tiLe, tiLe); C.ghe(0, 0, { caoGhe: seatH, caoTua: 78 }); c.restore();
+    c.save(); c.translate(nuX, seatFloorY); c.scale(tiLe, tiLe); C.ghe(0, 0, { caoGhe: seatH, caoTua: 78 }); c.restore();
+  }
+
+  const baseSitPose = (huong) => ({
+    hipX: 0,
+    hipY: -56,
+    torsoLean: 0.02,
+    elbowBendL: 1,
+    elbowBendR: huong === "thang" ? -1 : 1,
+    kneeBend: -1,
+  });
+
+  const buildOpts = (tuThe, xCm, sx) => {
+    const huong = tuThe.huong || "cheo";
+    const defL = C.diemTrenBan(ban, xCm - 14, 14, 0);
+    const defR = C.diemTrenBan(ban, xCm + 14, 14, 0);
+    const o = Object.assign({}, tuThe, {
+      s: charS,
+      huong,
+      cam: null,
+      lFootWorld: ngồi ? [sx - 9 * tiLe, seatFloorY - 4 * tiLe] : undefined,
+      rFootWorld: ngồi ? [sx + 9 * tiLe, seatFloorY - 4 * tiLe] : undefined,
+    });
+    if (ngồi) {
+      o.hanhDong = "ngoi";
+      o.tayTrenBan = true;
+      o.pose = Object.assign(baseSitPose(huong), tuThe.pose || {});
+      o.lHandWorld = tuThe.lHandWorld || [defL.ax, defL.objY];
+      o.rHandWorld = tuThe.rHandWorld || [defR.ax, defR.objY];
+    } else {
+      o.hanhDong = tuThe.hanhDong || "dung";
+      o.pose = Object.assign({
+        elbowBendL: 1,
+        elbowBendR: huong === "thang" ? -1 : 1,
+        kneeBend: -1,
+      }, tuThe.pose || {});
+    }
+    return o;
+  };
+
+  const namOpts = buildOpts(opts.nam || {}, xNamCm, namX);
+  const nuOpts = buildOpts(opts.nu || {}, xNuCm, nuX);
+
+  // 2. Thân 2 học sinh (lop: "sau")
+  let ancNam = null;
+  let ancNu = null;
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(namX, yNam, Object.assign({}, namOpts, { lop: "sau", onAnchors: (a) => { ancNam = a; } }));
+  I.banNu(nuX, yNu, Object.assign({}, nuOpts, { lop: "sau", onAnchors: (a) => { ancNu = a; } }));
+
+  // 3. Bàn học gỗ (một chiếc dùng chung cho cả 2 học sinh)
+  C.begin(c, t, { refScale: tiLe });
+  c.save();
+  c.translate(ban.cx, ban.floorY);
+  c.scale(tiLe, tiLe);
+  C.banHoc(0, 0, {
+    rong: ban.rong,
+    cao: ban.cao,
+    sau: ban.sau,
+    matSauTiLe: ban.matSauTiLe,
+    thuNhoSau: ban.thuNhoSau,
+    lop: "all",
+  });
+  c.restore();
+
+  // 4. Đồ vật đặt trên mặt bàn (xa trước, gần sau)
+  const placed = C.xepDo(ban, opts.doTrenBan || []);
+
+  // 5. Đồ cầm tay + 2 tay trước của từng học sinh
+  const aNam = ancNam || K.humanAnchors(namX, yNam, namOpts);
+  const aNu = ancNu || K.humanAnchors(nuX, yNu, nuOpts);
+
+  if (namOpts.camTrai && namOpts.camTrai.ten) {
+    C.begin(c, t, { refScale: tiLe });
+    C.cam(namOpts.camTrai.ten, aNam.lHand, tiLe, namOpts.camTrai);
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(namX, yNam, Object.assign({}, namOpts, { lop: "tayTrai" }));
+
+  if (namOpts.camPhai && namOpts.camPhai.ten) {
+    C.begin(c, t, { refScale: tiLe });
+    C.cam(namOpts.camPhai.ten, aNam.rHand, tiLe, namOpts.camPhai);
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNam(namX, yNam, Object.assign({}, namOpts, { lop: "tayPhai" }));
+
+  if (nuOpts.camTrai && nuOpts.camTrai.ten) {
+    C.begin(c, t, { refScale: tiLe });
+    C.cam(nuOpts.camTrai.ten, aNu.lHand, tiLe, nuOpts.camTrai);
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNu(nuX, yNu, Object.assign({}, nuOpts, { lop: "tayTrai" }));
+
+  if (nuOpts.camPhai && nuOpts.camPhai.ten) {
+    C.begin(c, t, { refScale: tiLe });
+    C.cam(nuOpts.camPhai.ten, aNu.rHand, tiLe, nuOpts.camPhai);
+  }
+  I.begin(c, t, { strokeComp: true });
+  I.banNu(nuX, yNu, Object.assign({}, nuOpts, { lop: "tayPhai" }));
+
+  return { ancNam: aNam, ancNu: aNu, placed, charS, namX, nuX, yNam, yNu };
+}
+
+// --- 8 CÚ MÁY ĐỘC LẬP ---
+
+// m1 (toan): Toàn cảnh lớp học — Nam & Nu ngồi sau bàn, Nam giơ viên sỏi + thước kẻ, bình chia độ ở góc bàn
+function drawM1(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const tiLeCm = 2.34;
+  const camYCm = -88;
+  const banYCm = 14;
+  const charS = tiLeCm / C.UNITS_PER_CM;
+
+  const lifeNam = CD.songDong(t, 11, { cuongDo: 0.75 });
+  const lifeNu = CD.songDong(t, 29, { cuongDo: 0.75 });
+
+  C.begin(c, t, { refScale: tiLeCm });
+  const ban = C.lopHoc({
+    W: LW,
+    H: LH,
+    tiLe: tiLeCm,
+    camX: 0,
+    camY: camYCm,
+    banXCm: 0,
+    banYCm,
+    banOpts: { rong: 152 },
+    tieuDeBang: "THỂ TÍCH",
+    noiDungBang: "?",
+    gio: 8,
+    phut: 15,
+  });
+
+  // Nam giơ viên sỏi bên phải, tay trái cầm thước bên trái (huong: "thang", elbowBendR: 1 để khuỷu tay phải hạ tự nhiên!)
+  const swayPebble = Math.sin(u * Math.PI * 3.0) * 0.36;
+  const pSoi = C.diemTrenBan(ban, -12, 16, 26 + Math.sin(u * Math.PI * 2.0) * 1.8);
+  const pThuoc = C.diemTrenBan(ban, -54, 14, 15 + Math.cos(u * Math.PI * 2.0) * 1.5);
+  const nhinNam = CD.nhinTheo([pSoi.ax, pSoi.objY], [ban.cx - 34 * tiLeCm, ban.frontTopY - 46 * tiLeCm], local, { treDau: 0.14 });
+  // Bạn nữ nghiêng đầu phản ứng trễ 0.18s!
+  const nhinNu = CD.nhinTheo([pSoi.ax, pSoi.objY], [ban.cx + 34 * tiLeCm, ban.frontTopY - 46 * tiLeCm], local, { treDau: 0.18 });
+  const nuLean = smoothstep(0.18, 0.55, u) * 0.06;
+
+  // Chậu cây trang trí góc sàn trái phòng học cho ấm cúng
+  C.begin(c, t, { refScale: tiLeCm });
+  C.ve("chauCay", ban.cx - 140 * tiLeCm, ban.floorY - 6 * tiLeCm, tiLeCm, { muc: 0.9, matDat: ban.floorY - 6 * tiLeCm });
+
+  const m1Res = veHaiHocSinhSauBan(c, t, ban, {
+    ngoi: true,
+    xNamCm: -34,
+    xNuCm: 34,
+    doTrenBan: [
+      { ten: "voGhi", x: -46, sau: 26, tieuDe: "Toán" },
+      { ten: "hopBut", x: 10, sau: 32, mo: 0, mau: "#5A8CB9" },
+      { ten: "binhChiaDo", x: 58, sau: 26, mucMl: 200, songNuoc: Math.sin(t * 2.6) * 0.08 },
+    ],
+    nam: {
+      huong: "thang",
+      flip: false,
+      bieuCam: "thacMac",
+      noi: isSpeakingCue(t, "c1"),
+      eyeOpen: lifeNam.eyeOpen,
+      rHandWorld: [pSoi.ax, pSoi.objY],
+      lHandWorld: [pThuoc.ax, pThuoc.objY],
+      lookAtWorld: nhinNam.lookAtWorld,
+      autoHeadTrack: false,
+      pose: {
+        elbowBendL: 1,
+        elbowBendR: 1,
+        torsoLean: 0.02,
+        headTilt: nhinNam.headTilt * 0.30 + lifeNam.dauNghieng,
+        headOffsetY: lifeNam.dauNhun * 0.3,
+        scarfWave: lifeNam.khanBay * 0.25,
+      },
+      camTrai: { ten: "thuocKe", rot: -0.28 - Math.sin(u * Math.PI * 2.0) * 0.06 },
+    },
+    nu: {
+      huong: "thang",
+      flip: false,
+      bieuCam: u > 0.3 ? "thacMac" : "binhThuong",
+      eyeOpen: lifeNu.eyeOpen,
+      lookAtWorld: nhinNu.lookAtWorld,
+      autoHeadTrack: false,
+      pose: {
+        torsoLean: nuLean,
+        headTilt: -0.05 * smoothstep(0.18, 0.6, u) + lifeNu.dauNghieng,
+        headOffsetY: lifeNu.dauNhun * 0.3,
+        scarfWave: lifeNu.khanBay * 0.25,
+      },
+    },
+  });
+  // Vẽ viên sỏi nằm ngay trên lòng bàn tay phải của Nam để nhìn rõ hình lồi lõm ở góc toàn
+  C.begin(c, t, { refScale: tiLeCm });
+  C.cam("vienSoi", [m1Res.ancNam.rHand[0], m1Res.ancNam.rHand[1] - 1.8 * tiLeCm], tiLeCm * 1.15, { rot: swayPebble, mau: STONE_COLOR });
+
+  // Vệt nắng nhẹ lấp lánh bên cửa sổ
+  I.begin(c, t, { strokeComp: false });
+  S.drawSunMotes(c, t, 10, 105, [40, 60, 460, 380]);
+  void charS;
+}
+
+// m2 (tu-tren-xuong): Nhìn thẳng xuống mặt bàn gỗ — xoay viên sỏi & áp thước kẻ 2 lần thất bại rồi đặt thước xuống
+function drawM2(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const tiLeCm = 22.0;
+
+  S.tuTrenXuong(c, t, {
+    W: LW,
+    H: LH,
+    thuTu: ["nen", "doVat", "nhanVat"],
+    veNen: (cc) => {
+      C.begin(cc, t, { refScale: tiLeCm });
+      C.matBanTrenXuong(LW, LH, { tiLe: tiLeCm, camX: 0, camY: -1.0 });
+    },
+    veDoVat: (cc) => {
+      C.begin(cc, t, { refScale: tiLeCm });
+      const ban = {
+        cx: LW * 0.5,
+        floorY: LH * 0.5 + (25 + 1.0) * tiLeCm,
+        tiLe: tiLeCm,
+        rong: 112,
+        cao: 0,
+        sau: 50,
+        matSauTiLe: 1.0,
+        thuNhoSau: 0,
+        namFlat: 1.0,
+        frontTopY: LH * 0.5 + 26 * tiLeCm,
+        backTopY: LH * 0.5 - 24 * tiLeCm,
+        depthPx: 50 * tiLeCm,
+        trenXuong: true,
+      };
+      // Vở ghi mở rộng bên dưới trái làm nền giấy sạch giúp viên sỏi & thước nổi bật
+      C.datLen("voGhi", ban, { x: -1.5, sau: 20.5, rot: -0.025, tieuDe: "Thử đo viên sỏi" });
+
+      // Góc xoay viên sỏi quanh CHÍNH TÂM (0, -2.0 cm) để bóng & tay cầm luôn ăn khớp 0px lệch!
+      const rotSoi = u < 0.28
+        ? lerp(-0.1, 0.35, smoothstep(0.02, 0.24, u))
+        : u < 0.56
+          ? lerp(0.35, 1.48, smoothstep(0.30, 0.46, u))
+          : lerp(1.48, 0.92, smoothstep(0.58, 0.72, u));
+      const pSoi = C.diemTrenBan(ban, -2.5, 31.5, 0);
+      const soiCenterX = pSoi.ax;
+      const soiCenterY = pSoi.ay;
+
+      // Bóng tiếp xúc bám đúng tâm viên sỏi
+      K.oval(soiCenterX + 8, soiCenterY + 10, 2.55 * tiLeCm, 1.85 * tiLeCm, "rgba(56,40,43,0.16)", null, 0, rotSoi * 0.4);
+      cc.save();
+      cc.translate(soiCenterX, soiCenterY);
+      cc.rotate(rotSoi);
+      cc.translate(0, 2.0 * tiLeCm);
+      C.ve("vienSoi", 0, 0, tiLeCm, {
+        mau: STONE_COLOR,
+        matDat: 0,
+      });
+      cc.restore();
+
+      // Thước kẻ: 2 lần áp sát viên sỏi rồi đặt nằm xuống bằng ChuyenDong.datXuong
+      const tLen = sh.thoiLuong;
+      const datThuoc = CD.datXuong(
+        "thuocKe",
+        [soiCenterX + 145, soiCenterY + 16],
+        [soiCenterX + 185, soiCenterY + 150],
+        local,
+        {
+          tBatDau: tLen * 0.66,
+          tDat: tLen * 0.82,
+          tNha: tLen * 0.86,
+          tXong: tLen * 0.98,
+          gocDau: -0.35,
+          gocCuoi: 0.06,
+          tayRut: [soiCenterX + 335, soiCenterY + 190],
+        }
+      );
+
+      let rulerX = soiCenterX + 125;
+      let rulerY = soiCenterY + 128;
+      let rulerRot = 0.02;
+      if (u < 0.34) {
+        // Lần 1: đẩy thước từ dưới lên gần sát đáy lồi lõm viên sỏi
+        const push1 = smoothstep(0.05, 0.22, u) * (1 - smoothstep(0.27, 0.34, u));
+        rulerX = lerp(soiCenterX + 65, soiCenterX + 12, push1);
+        rulerY = lerp(soiCenterY + 152, soiCenterY + 108, push1);
+        rulerRot = lerp(0.06, -0.02, push1);
+      } else if (u < 0.66) {
+        // Lần 2: xoay thước áp xéo vào sườn phải viên sỏi
+        const push2 = smoothstep(0.35, 0.50, u) * (1 - smoothstep(0.58, 0.66, u));
+        rulerX = lerp(soiCenterX + 145, soiCenterX + 114, push2);
+        rulerY = lerp(soiCenterY + 110, soiCenterY + 34, push2);
+        rulerRot = lerp(-0.08, -0.96, push2);
+      } else {
+        rulerX = datThuoc.viTriVat[0];
+        rulerY = datThuoc.viTriVat[1];
+        rulerRot = datThuoc.gocVat;
+      }
+
+      // Bóng dưới thước kẻ (dịu sát khi đặt xuống mặt bàn)
+      cc.save();
+      cc.translate(rulerX, rulerY);
+      cc.rotate(rulerRot);
+      K.oval(4, -22, 10.2 * tiLeCm, 1.8 * tiLeCm, "rgba(56,40,43,0.14)", null, 0);
+      cc.restore();
+
+      C.ve("thuocKe", rulerX, rulerY, tiLeCm, { rot: rulerRot, matDat: rulerY });
+
+      // Nét đứt đỏ nhấn khe hở chỗ lõm (vẽ TRÊN thước & sỏi để thấy rõ vì sao không đo khít được!)
+      const gap1 = smoothstep(0.16, 0.24, u) * (1 - smoothstep(0.30, 0.35, u));
+      const gap2 = smoothstep(0.45, 0.53, u) * (1 - smoothstep(0.60, 0.66, u));
+      const gapAlpha = Math.max(gap1, gap2);
+      if (gapAlpha > 0.05) {
+        cc.save();
+        cc.globalAlpha = gapAlpha * 0.92;
+        cc.strokeStyle = "#D44738";
+        cc.lineWidth = 4.2;
+        cc.lineCap = "round";
+        cc.setLineDash([7, 6]);
+        cc.beginPath();
+        if (gap1 >= gap2) {
+          cc.arc(soiCenterX + 8, soiCenterY + 26, 22, Math.PI * 0.12, Math.PI * 0.88);
+        } else {
+          cc.arc(soiCenterX + 34, soiCenterY - 8, 22, -Math.PI * 0.35, Math.PI * 0.45);
+        }
+        cc.stroke();
+        cc.restore();
+      }
+
+      // Lưu tọa độ để lớp bàn tay nắm đúng vào tâm sỏi & thước
+      cc._m2 = { pSoi: { ax: soiCenterX, ay: soiCenterY }, rulerX, rulerY, rulerRot, datThuoc, u };
+    },
+    veTay: (cc) => {
+      const m = cc._m2;
+      if (!m) return;
+      const { pSoi, rulerX, rulerY, rulerRot, datThuoc, u } = m;
+      // Tay trái từ trái vào xoay viên sỏi rồi buông nhẹ lùi sang trái
+      const lPull = smoothstep(0.72, 0.92, u);
+      const lx = lerp(pSoi.ax - 44, pSoi.ax - 135, lPull) + Math.sin(u * Math.PI * 3.2) * 8 * (1 - lPull);
+      const ly = lerp(pSoi.ay - 4, pSoi.ay + 36, lPull) + Math.cos(u * Math.PI * 2.5) * 6 * (1 - lPull);
+      I.begin(cc, t, { strokeComp: false });
+      veTayAoNam(cc, lx, ly, { kieu: "cam", s: 0.88, rot: 0.16, flip: true, pinch: lerp(0.82, 0.18, lPull) });
+
+      // Tay phải nắm cạnh thước kẻ đưa áp thử 2 góc, rồi đặt xuống và rút ra ngoài phải
+      const cs = Math.cos(rulerRot), sn = Math.sin(rulerRot);
+      const gripOnRuler = [rulerX + (5.2 * tiLeCm) * cs - (-1.4 * tiLeCm) * sn, rulerY + (5.2 * tiLeCm) * sn + (-1.4 * tiLeCm) * cs];
+      const rx = u < 0.66 ? gripOnRuler[0] : lerp(gripOnRuler[0], datThuoc.viTriTay[0], smoothstep(0.82, 0.98, u));
+      const ry = u < 0.66 ? gripOnRuler[1] : lerp(gripOnRuler[1], datThuoc.viTriTay[1], smoothstep(0.82, 0.98, u));
+      veTayAoNam(cc, rx, ry, {
+        kieu: "giuThuoc",
+        s: 0.88,
+        rot: u < 0.66 ? rulerRot * 0.45 + 0.08 : lerp(rulerRot * 0.45 + 0.08, 0.25, smoothstep(0.82, 0.98, u)),
+      });
+    },
+  });
+}
+
+// m3 (can-hai-nguoi): Cận 2 bạn ngồi đối diện sau bàn — Nam nhún vai, Nu chống cằm rồi liếc phải về bình chia độ
+function drawM3(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const s = 2.38;
+  const tiLeCm = s * C.UNITS_PER_CM;
+
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: -24, y: 0, zoom: 1.0 },
+      { t: sh.thoiLuong, x: 46, y: 0, zoom: 1.03 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 340, overdrawY: 160 }
+  );
+
+  const lifeNam = CD.songDong(t, 11, { cuongDo: 0.7 });
+  const lifeNu = CD.songDong(t, 29, { cuongDo: 0.7 });
+
+  S.canHaiNguoi(c, t, {
+    W: LW,
+    H: LH,
+    s,
+    cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
+    veNen: (cc) => {
+      C.begin(cc, t, { refScale: tiLeCm });
+      C.lopHoc({
+        W: LW,
+        H: LH,
+        tiLe: tiLeCm,
+        camX: 0,
+        camY: -54,
+        banYCm: 56,
+        tieuDeBang: "THỂ TÍCH",
+        noiDungBang: "?",
+      });
+    },
+    veNhanVat: (cc) => {
+      C.begin(cc, t, { refScale: tiLeCm });
+      const ban = C.banTao(LW * 0.5, 692, tiLeCm, { rong: 148, matSauTiLe: 0.30 });
+      const seatFloorY = ban.floorY - 14 * tiLeCm;
+      const seatTopY = seatFloorY - 46 * tiLeCm;
+      const charY = seatTopY + 56 * s;
+      const namX = ban.cx - 32 * tiLeCm;
+      const nuX = ban.cx + 22 * tiLeCm;
+
+      // Vị trí bình chia độ mép phải bàn để Nu liếc sang đúng hướng!
+      const cylPt = C.diemTrenBan(ban, 55, 22, 0);
+      const cylEyeTarget = [cylPt.ax, cylPt.objY - 13 * tiLeCm];
+
+      // Nam nhún vai thắc mắc (huong: "thang", tọa độ seated: vai ở y=-104, bàn ở y=-74!)
+      const shrug = CD.chuoiTuThe(
+        [
+          { t: 0, tuThe: { torsoLean: 0.01, headTilt: 0.0, lHand: [-22, -74], rHand: [22, -74] } },
+          { t: 0.36, tuThe: { torsoLean: -0.02, headTilt: -0.06, lHand: [-34, -84], rHand: [34, -84] }, layDa: 0.04 },
+          { t: 0.72, tuThe: { torsoLean: -0.01, headTilt: -0.03, lHand: [-32, -82], rHand: [32, -82] } },
+          { t: 1.0, tuThe: { torsoLean: 0.01, headTilt: 0.01, lHand: [-24, -74], rHand: [24, -74] } },
+        ],
+        u
+      );
+
+      // Nu suy nghĩ (0..0.38) rồi quay mắt trước + đầu sau về phía bình chia độ bên phải!
+      const lookTargetFn = (tau) => {
+        const uu = K.clamp(tau / Math.max(0.001, sh.thoiLuong), 0, 1);
+        return uu < 0.38 ? [namX, charY - 142 * s] : cylEyeTarget;
+      };
+      const nhinNu = CD.nhinTheo(lookTargetFn, [nuX, charY - 142 * s], local, { treDau: 0.14 });
+      const nhinNam = CD.nhinTheo(() => (u < 0.62 ? [nuX, charY - 142 * s] : cylEyeTarget), [namX, charY - 142 * s], local, { treDau: 0.16 });
+
+      // Nu: tay trái đặt yên trên bàn, tay phải mở nhẹ cạnh vai suy nghĩ rồi chỉ sang bình chia độ (KHÔNG che mặt!)
+      const nuPointU = smoothstep(0.42, 0.78, u);
+      const deskNuL = C.diemTrenBan(ban, 8, 12, 0);
+      const deskNuRStart = C.diemTrenBan(ban, 34, 14, 10);
+      const chinR = [deskNuRStart.ax, deskNuRStart.objY];
+      const pointR = [cylPt.ax - 18 * tiLeCm, cylPt.objY - 12 * tiLeCm];
+      const nuHandR = [lerp(chinR[0], pointR[0], nuPointU), lerp(chinR[1], pointR[1], nuPointU)];
+
+      veHaiHocSinhSauBan(cc, t, ban, {
+        ngoi: true,
+        xNamCm: -32,
+        xNuCm: 22,
+        doTrenBan: [
+          { ten: "voGhi", x: -40, sau: 28, tieuDe: "Toán" },
+          { ten: "thuocKe", x: -4, sau: 12, rot: -0.05 },
+          { ten: "vienSoi", x: -8, sau: 26, mau: STONE_COLOR },
+          { ten: "binhChiaDo", x: 55, sau: 22, mucMl: 200, songNuoc: Math.sin(t * 2.4) * 0.08 },
+        ],
+        nam: {
+          huong: "thang",
+          flip: false,
+          bieuCam: u > 0.76 ? "ngacNhien" : "thacMac",
+          eyeOpen: lifeNam.eyeOpen,
+          lookAtWorld: nhinNam.lookAtWorld,
+          autoHeadTrack: false,
+          pose: {
+            torsoLean: shrug.torsoLean,
+            headTilt: shrug.headTilt + lifeNam.dauNghieng,
+            headOffsetY: lifeNam.dauNhun * 0.35,
+            scarfWave: lifeNam.khanBay * 0.25,
+          },
+          lHandWorld: [namX + shrug.lHand[0] * s, charY + shrug.lHand[1] * s],
+          rHandWorld: [namX + shrug.rHand[0] * s, charY + shrug.rHand[1] * s],
+        },
+        nu: {
+          huong: "thang",
+          flip: false,
+          bieuCam: u > 0.62 ? "ngacNhien" : "thacMac",
+          noi: isSpeakingCue(t, "c3"),
+          eyeOpen: lifeNu.eyeOpen,
+          lookAtWorld: nhinNu.lookAtWorld,
+          autoHeadTrack: false,
+          lHandWorld: [deskNuL.ax, deskNuL.objY],
+          rHandWorld: nuHandR,
+          pose: {
+            elbowBendL: 1,
+            elbowBendR: -1,
+            torsoLean: lerp(0.01, 0.04, nuPointU),
+            headTilt: (u < 0.56 ? -0.04 : 0.04) + lifeNu.dauNghieng,
+            headOffsetY: lifeNu.dauNhun * 0.35,
+            scarfWave: lifeNu.khanBay * 0.25,
+          },
+        },
+      });
+    },
+  });
+}
+
+// m4 (can-do-vat): Cận chiếc bình chia độ đựng đúng 200 ml nước, mặt nước lắng yên & vạch 200 ml rõ nét
+function drawM4(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const tiLeCm = 17.5;
+  const deskY = 552;
+  const cylX = 620;
+  // Tâm vạch 200 ml để máy zoom nhẹ vào đúng vạch!
+  const y200 = deskY - 14.5 * tiLeCm;
+
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: -10, y: 0, zoom: 1.0 },
+      { t: sh.thoiLuong, x: 10, y: -12, zoom: 1.12 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 340, overdrawY: 160, pivotX: cylX, pivotY: y200 }
+  );
+
+  cam.veLop(c, {
+    far: () => {
+      I.begin(c, t, { strokeComp: false });
+      veNenBanCanDoVat(c, LW, LH, deskY, t, { backY: 422 });
+    },
+    main: () => {
+      C.begin(c, t, { refScale: tiLeCm });
+      // Mép quyển vở (có dòng kẻ ô ly) & viên sỏi góc trái tạo chiều sâu tự nhiên (cùng bàn!)
+      c.save();
+      c.translate(220, 492);
+      c.rotate(-0.18);
+      K.roundRect(-140, -68, 250, 128, 6, "#5FB7A5", K.INK.slate, 2.0);
+      K.roundRect(-126, -58, 224, 108, 4, "#FFFDF4", K.INK.cream, 1.4);
+      for (let ly = -38; ly <= 38; ly += 16) {
+        K.strokeLine(-114, ly, 86, ly, "rgba(90,140,185,0.30)", 1.3);
+      }
+      K.strokeLine(-88, -54, -88, 46, "rgba(212,71,56,0.38)", 1.4);
+      c.restore();
+      // Viên sỏi nằm chờ gần bên trái bình
+      K.oval(390, deskY - 14, 2.7 * 13.5, 0.9 * 13.5, "rgba(56,40,43,0.18)", null, 0);
+      C.ve("vienSoi", 390, deskY - 16, 13.5, { mau: STONE_COLOR, matDat: deskY - 16 });
+
+      // Bóng tiếp xúc chân đế bình chia độ
+      K.oval(cylX + 6, deskY + 4, 6.2 * tiLeCm, 1.15 * tiLeCm, "rgba(56,40,43,0.22)", null, 0);
+
+      // Mặt nước dao động nhẹ rồi lắng yên đúng vạch 200 ml
+      const wave = Math.exp(-u * 2.8) * 0.42;
+      C.ve("binhChiaDo", cylX, deskY, tiLeCm, {
+        mucMl: 200,
+        songNuoc: wave,
+        phaSong: local * 7.2,
+        coSoi: false,
+        nhanMuc: 200,
+        matDat: deskY,
+      });
+
+      // Mũi tên giấy cắt nhỏ trỏ vào vạch 200 ml khi lời thoại nhắc tới
+      const callA = smoothstep(0.16, 0.36, u);
+      if (callA > 0.02) {
+        c.save();
+        c.globalAlpha = callA;
+        const ax = cylX - 3.6 * tiLeCm - 38 - Math.sin(u * Math.PI * 2) * 5;
+        K.shape(`M${ax - 44} ${y200 - 16}L${ax + 6} ${y200 - 16}L${ax + 6} ${y200 - 24}L${ax + 28} ${y200}L${ax + 6} ${y200 + 24}L${ax + 6} ${y200 + 16}L${ax - 44} ${y200 + 16}Z`, "#D44738", K.INK.hero, 2.0);
+        K.drawText("200 ml", ax - 64, y200 + 1, { size: 28, weight: 900, color: "#D44738", align: "right" });
+        c.restore();
+      }
+    },
+  }, { far: 0.35, main: 1.0 });
+}
+
+// m5 (can-mat): Cận mặt bạn Nam (chỉ 1 lần duy nhất trong video!) + bongDen sáng bên cạnh đầu
+function drawM5(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const bulbLit = u >= 0.16;
+  const bulbPop = smoothstep(0.08, 0.30, u);
+  const bulbScale = lerp(0.75, 1.06, bulbPop) + Math.sin(local * 4.5) * 0.02 * bulbPop;
+  const expr = u < 0.18 ? "suyNghi" : u < 0.48 ? "ngacNhien" : "vui";
+  const sparkle = smoothstep(0.14, 0.38, u);
+  const thinkHand = 1 - smoothstep(0.12, 0.28, u);
+  const nod = u > 0.55 ? Math.sin(((u - 0.55) / 0.45) * Math.PI * 2) * 0.032 : 0;
+
+  // Nền màu nước lớp học tối giản (không phóng to lớp cũ!)
+  K.washBackdrop(-120, -80, LW + 240, LH + 160, "#EFE5C7", "#D6C99E", 0.52);
+  K.oval(920, 178, 280, 220, bulbLit ? "rgba(246,203,114,0.34)" : "rgba(184,214,219,0.22)", null, 0);
+  K.oval(180, 520, 260, 200, "rgba(71,96,80,0.14)", null, 0);
+
+  I.begin(c, t, { strokeComp: false });
+  S.drawCloseupPortrait(c, t, {
+    x: 545,
+    y: 318,
+    W: LW,
+    H: LH,
+    faceRx: 150,
+    faceRy: 172,
+    gioiTinh: "nam",
+    huong: "cheo",
+    expr,
+    eyeSparkle: sparkle,
+    speaking: isSpeakingCue(t, "c5"),
+    thinkingHand: thinkHand,
+    gazeX: lerp(-4, 12, sparkle),
+    gazeY: lerp(-6, -3, sparkle),
+    headTilt: lerp(-0.05, 0.03, sparkle) + nod,
+    skin: BOY.skin,
+    hair: BOY.hair,
+    shirt: BOY.shirt,
+    scarf: BOY.scarf,
+  });
+
+  // Bóng đèn ý tưởng bật sáng ngay cạnh đầu Nam
+  I.begin(c, t, { strokeComp: false });
+  I.bongDen(808, 186, { s: bulbScale * 1.12, sang: bulbLit });
+  S.drawSunMotes(c, t, 8, 523, [0, 0, LW, LH], "rgba(255,250,224,0.42)");
+}
+
+// m6 (can-tay): Cận bàn tay thả nhẹ viên sỏi qua miệng bình chia độ, chìm xuống đáy kèm bọt khí
+function drawM6(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const tiLeCm = 16.0;
+  const deskY = 548;
+  const cylX = 600;
+  // Tọa độ hệ cm của bình: miệng ở y = -23.1, mặt nước 200 ml ở y = -14.5, đáy trong ở y = -1.9
+  const yMouth = -23.1;
+  const yWater = -14.5;
+  const yFloor = -1.9;
+
+  // Quỹ đạo viên sỏi: 0..0.30 giữ trên miệng -> 0.30..0.52 rơi tự do -> 0.52..0.78 chìm êm trong nước -> 0.78..1.0 nằm đáy
+  const tDrop = 0.30;
+  const tSplash = 0.52;
+  const tSettle = 0.78;
+  let soiYCm = -28.2;
+  let soiXCm = 0.1;
+  let soiRot = 0.12;
+  if (u < tDrop) {
+    const k = smoothstep(0.0, tDrop, u);
+    soiXCm = lerp(3.4, 0.05, k);
+    soiYCm = lerp(-29.8, -27.2, k);
+    soiRot = lerp(0.32, 0.05, k);
+  } else if (u < tSplash) {
+    const k = (u - tDrop) / (tSplash - tDrop);
+    // Rơi nhanh dần theo trọng lực!
+    soiYCm = lerp(-27.2, yWater, k * k);
+    soiXCm = lerp(0.05, 0.15, k);
+    soiRot = lerp(0.05, 0.35, k);
+  } else if (u < tSettle) {
+    const k = (u - tSplash) / (tSettle - tSplash);
+    // Giảm tốc trong nước, lắc nhẹ sang đáy
+    const ease = 1 - Math.pow(1 - k, 2.2);
+    soiYCm = lerp(yWater, yFloor, ease);
+    soiXCm = 0.15 + Math.sin(k * Math.PI * 2.0) * 0.42 * (1 - k);
+    soiRot = lerp(0.35, -0.08, ease);
+  } else {
+    soiXCm = 0.15;
+    soiYCm = yFloor;
+    soiRot = -0.08;
+  }
+
+  // Sóng mặt nước & bọt khí bùng lên đúng lúc chạm mặt nước (`u >= tSplash`)
+  const splashDt = Math.max(0, u - tSplash);
+  const waveAmp = u >= tSplash ? Math.exp(-splashDt * 4.5) * 0.92 : Math.sin(t * 2.5) * 0.06;
+  const botKhi = u >= tSplash ? K.clamp(1.0 - Math.max(0, u - tSettle) * 0.55, 0.25, 1) * smoothstep(tSplash, tSplash + 0.06, u) : 0;
+
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: 0, y: -32, zoom: 1.05 },
+      { t: sh.thoiLuong * tSplash, x: 0, y: -6, zoom: 1.06 },
+      { t: sh.thoiLuong, x: 0, y: 20, zoom: 1.08 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 340, overdrawY: 180 }
+  );
+
+  S.canTay(c, t, {
+    W: LW,
+    H: LH,
+    cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
+    thuTu: ["nen", "doVat", "nhanVat"],
+    veNen: (cc) => {
+      I.begin(cc, t, { strokeComp: false });
+      veNenBanCanDoVat(cc, LW, LH, deskY, t, { backY: 432 });
+    },
+    veDoVat: (cc) => {
+      C.begin(cc, t, { refScale: tiLeCm });
+      // Bóng tiếp xúc chân bình
+      K.oval(cylX + 6, deskY + 4, 6.2 * tiLeCm, 1.15 * tiLeCm, "rgba(56,40,43,0.22)", null, 0);
+
+      const insideTube = soiYCm >= yMouth - 0.1;
+      const settled = u >= tSettle;
+      C.ve("binhChiaDo", cylX, deskY, tiLeCm, {
+        mucMl: 200,
+        songNuoc: waveAmp,
+        phaSong: local * 11.0,
+        coSoi: settled,
+        soiBay: insideTube && !settled ? { x: soiXCm, y: soiYCm, rot: soiRot, mau: STONE_COLOR } : null,
+        botKhi,
+        nhanMuc: 200,
+        matDat: deskY,
+      });
+
+      // Khi viên sỏi còn ở PHÍA TRÊN miệng bình, vẽ duy nhất 1 viên ở ngoài clip ống (luôn 1 viên!)
+      if (!insideTube) {
+        const px = cylX + soiXCm * tiLeCm;
+        const py = deskY + soiYCm * tiLeCm;
+        C.ve("vienSoi", px, py, tiLeCm * 0.95, { rot: soiRot, mau: STONE_COLOR, dangBay: true });
+      }
+
+      // Chút giọt nước nhỏ bật nhẹ ngay trên mặt nước lúc sỏi rơi xuống
+      if (u >= tSplash && u < tSplash + 0.18) {
+        const sp = (u - tSplash) / 0.18;
+        const wy = deskY + yWater * tiLeCm;
+        const spread = sp * 46;
+        const rise = Math.sin(sp * Math.PI) * 34;
+        for (const side of [-1, 1]) {
+          K.oval(cylX + side * (16 + spread * 0.7), wy - rise, 5, 6.5, "rgba(152,222,238,0.85)", "#2F7B94", 1.2);
+        }
+      }
+    },
+    veTay: (cc) => {
+      // Bàn tay Nam mở ngón đúng mốc `tDrop` rồi rút nhẹ sang phải (vẫn thấy rõ trong khung!)
+      const releaseU = smoothstep(tDrop - 0.04, tDrop + 0.10, u);
+      const liftBackU = smoothstep(tDrop + 0.12, 0.62, u);
+      const handX = cylX + (soiYCm < -24 ? soiXCm : 0.05) * tiLeCm + 28 + liftBackU * 112;
+      const handY = deskY + Math.min(soiYCm, -27.2) * tiLeCm - 26 - liftBackU * 18;
+      I.begin(cc, t, { strokeComp: false });
+      veTayAoNam(cc, handX, handY, {
+        kieu: "thaSoi",
+        s: 0.98,
+        rot: lerp(-0.16, -0.22, liftBackU),
+        pinch: lerp(0.92, 0.08, releaseU),
+      });
+    },
+  });
+}
+
+// m7 (can-do-vat): Cận thân bình chia độ — nước dâng vọt 200 -> 250 ml, nổi bật khoảng chênh +50 ml
+function drawM7(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const u = shotProg(t, sh);
+  const tiLeCm = 17.8;
+  const deskY = 556;
+  const cylX = 430;
+  const riseU = smoothstep(0.14, 0.62, u);
+  const mucMl = lerp(200, 250, riseU);
+  const yOfMl = (ml) => deskY - (1.9 + ml * 0.063) * tiLeCm;
+  const y200 = yOfMl(200);
+  const y250 = yOfMl(250);
+
+  const cam = CD.mayQuay(
+    [
+      { t: 0, x: -12, y: 12, zoom: 1.0 },
+      { t: sh.thoiLuong, x: 4, y: -16, zoom: 1.08 },
+    ],
+    local,
+    { W: LW, H: LH, overdrawX: 340, overdrawY: 160, pivotX: cylX + 120, pivotY: (y200 + y250) * 0.5 }
+  );
+
+  cam.veLop(c, {
+    far: () => {
+      I.begin(c, t, { strokeComp: false });
+      veNenBanCanDoVat(c, LW, LH, deskY, t, { backY: 426 });
+    },
+    main: () => {
+      C.begin(c, t, { refScale: tiLeCm });
+      K.oval(cylX + 6, deskY + 4, 6.2 * tiLeCm, 1.15 * tiLeCm, "rgba(56,40,43,0.22)", null, 0);
+
+      // Mực nước dâng mượt 200 -> 250 ml, sỏi chìm rõ dưới đáy, highlight vùng dâng
+      const wave = riseU > 0.02 && riseU < 0.99 ? 0.34 : Math.exp(-Math.max(0, u - 0.62) * 5.0) * 0.32;
+      C.ve("binhChiaDo", cylX, deskY, tiLeCm, {
+        mucMl,
+        songNuoc: wave,
+        phaSong: local * 8.5,
+        coSoi: true,
+        botKhi: lerp(0.55, 0.16, u),
+        highlightTu: 200,
+        highlightDen: mucMl,
+        nhanMuc: riseU > 0.72 ? 250 : 200,
+        matDat: deskY,
+      });
+
+      // Ngoặc vuông gọn bên phải bình nhấn khoảng chênh lệch +50 ml
+      if (riseU > 0.12) {
+        const bx = cylX + 3.6 * tiLeCm + 22;
+        const yTopNow = yOfMl(mucMl);
+        c.save();
+        c.globalAlpha = smoothstep(0.12, 0.32, riseU);
+        c.strokeStyle = "#D44738";
+        c.lineWidth = 4.2;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(bx, y200);
+        c.lineTo(bx + 22, y200);
+        c.lineTo(bx + 22, yTopNow);
+        c.lineTo(bx, yTopNow);
+        c.stroke();
+        if (riseU > 0.72) {
+          K.drawText("+50 ml", bx + 38, (y200 + y250) * 0.5 + 1, {
+            size: 30, weight: 900, color: "#D44738", align: "left",
+          });
+        }
+        c.restore();
+      }
+    },
+  }, { far: 0.35, main: 1.0 });
+
+  // Trả callback vẽ thẻ công thức ngắn gọn ngoài camera (đăng ký st.drawText cho readcheck)
+  return (sc, st) => {
+    const cardA = smoothstep(0.58, 0.76, u);
+    if (cardA <= 0.02) return;
+    sc.save();
+    sc.globalAlpha = cardA;
+    const cw = 560;
+    const ch = 176;
+    const cx = 1180;
+    const cy = 320 + (1 - cardA) * 18;
+    // Bóng & thẻ giấy kem viền mực ấm
+    sc.beginPath();
+    sc.roundRect(cx + 6, cy + 8, cw, ch, 20);
+    sc.fillStyle = "rgba(56,40,43,0.16)";
+    sc.fill();
+    sc.beginPath();
+    sc.roundRect(cx, cy, cw, ch, 20);
+    sc.fillStyle = "#FFF8E6";
+    sc.fill();
+    sc.strokeStyle = "#5E4D45";
+    sc.lineWidth = 3.5;
+    sc.stroke();
+    sc.restore();
+
+    st.drawText("Thể tích viên sỏi", cx + cw * 0.5, cy + 54, {
+      size: 34, weight: 800, color: "#476050", align: "center", baseline: "middle", alpha: cardA, role: "label",
+    });
+    st.drawText("250 − 200 = 50 ml", cx + cw * 0.5, cy + 122, {
+      size: 52, weight: 900, color: "#D44738", align: "center", baseline: "middle", alpha: cardA, role: "kpi",
+    });
+  };
+}
+
+// m8 (trung): Hai bạn đứng sau bàn cạnh bình chia độ 250 ml — Nam chỉ bình tính nhẩm, Nu vỗ tay rồi quay thẳng mời vào bài!
+function drawM8(c, t, sh, LW, LH) {
+  const local = t - sh.batDau;
+  const c8 = cueOf("c8");
+  const c9 = cueOf("c9");
+  const inC9 = c9 && t >= c9.batDau - 0.12;
+  const c9Prog = c9 ? K.clamp((t - c9.batDau) / Math.max(0.001, c9.thoiLuong), 0, 1) : 0;
+
+  const tiLeCm = 2.86;
+  const camYCm = -94;
+  const banYCm = 14;
+  const lifeNam = CD.songDong(t, 11, { cuongDo: 0.78 });
+  const lifeNu = CD.songDong(t, 29, { cuongDo: 0.78 });
+
+  C.begin(c, t, { refScale: tiLeCm });
+  const ban = C.lopHoc({
+    W: LW,
+    H: LH,
+    tiLe: tiLeCm,
+    camX: 0,
+    camY: camYCm,
+    banXCm: 0,
+    banYCm,
+    banOpts: { rong: 152 },
+    tieuDeBang: "THỂ TÍCH VIÊN SỎI",
+    noiDungBang: "250 − 200 = 50 ml",
+    coChu: 15,
+    gio: 8,
+    phut: 16,
+  });
+
+  // Vị trí bình chia độ giữa bàn để Nam chỉ đúng vào vạch 250 ml
+  const cylPt = C.diemTrenBan(ban, 0, 24, 0);
+  const cyl250Pt = [cylPt.ax - 4.5 * tiLeCm, cylPt.objY - 17.5 * tiLeCm];
+
+  // Cử chỉ c8/c9 dùng huong: "thang" + IK ngoài rõ ràng, chân đứng sát sàn, không vỗ tay chéo ngực hay giơ tay che tai!
+  const clapWave = inC9 && c9Prog < 0.48 ? Math.sin(local * 14.0) * 5.0 : 0;
+  const waveNam = inC9 ? Math.sin(local * 7.5) * 6.0 : 0;
+  const waveNu = inC9 && c9Prog >= 0.48 ? Math.sin(local * 8.0) * 7.0 : 0;
+
+  const standY = ban.floorY - 2 * tiLeCm;
+  const charS = tiLeCm / C.UNITS_PER_CM;
+  const namX = ban.cx - 38 * tiLeCm;
+  const nuX = ban.cx + 38 * tiLeCm;
+
+  const namDefL = C.diemTrenBan(ban, -44, 16, 0);
+  const namDefR = C.diemTrenBan(ban, -30, 16, 0);
+  const nuDefL = C.diemTrenBan(ban, 30, 16, 0);
+  const nuDefR = C.diemTrenBan(ban, 46, 16, 0);
+
+  const namLWorld = inC9 ? [namX - (36 + waveNam * 0.5) * charS, standY - 154 * charS] : [namDefL.ax, namDefL.objY];
+  const namRWorld = inC9 ? [namDefR.ax, namDefR.objY] : [cyl250Pt[0] - 8 * tiLeCm, cyl250Pt[1] + 2 * tiLeCm];
+  const nuLWorld = inC9 && c9Prog < 0.48
+    ? [nuX - (11 - clapWave) * charS, standY - 118 * charS]
+    : [nuDefL.ax, nuDefL.objY];
+  const nuRWorld = inC9 && c9Prog < 0.48
+    ? [nuX + (11 - clapWave) * charS, standY - 118 * charS]
+    : (inC9 ? [nuX + (36 + waveNu * 0.5) * charS, standY - 154 * charS] : [nuDefR.ax, nuDefR.objY]);
+
+  const nhinNam = CD.nhinTheo(() => (inC9 ? [namX, standY - 140 * charS] : cyl250Pt), [namX, standY - 165 * charS], local, { treDau: 0.14 });
+  const nhinNu = CD.nhinTheo(() => (inC9 ? [nuX, standY - 140 * charS] : cyl250Pt), [nuX, standY - 165 * charS], local, { treDau: 0.18 });
+
+  veHaiHocSinhSauBan(c, t, ban, {
+    ngoi: false,
+    xNamCm: -38,
+    xNuCm: 38,
+    doTrenBan: [
+      { ten: "voGhi", x: -40, sau: 18, tieuDe: "Toán" },
+      { ten: "binhChiaDo", x: 0, sau: 24, mucMl: 250, coSoi: true, highlightTu: 200, highlightDen: 250, nhanMuc: 250, songNuoc: Math.sin(t * 2.2) * 0.06 },
+      { ten: "thuocKe", x: 42, sau: 16, rot: 0.05 },
+    ],
+    nam: {
+      huong: "thang",
+      flip: false,
+      hanhDong: "dung",
+      bieuCam: "vui",
+      noi: isSpeakingCue(t, "c8"),
+      eyeOpen: lifeNam.eyeOpen,
+      lHandWorld: namLWorld,
+      rHandWorld: namRWorld,
+      lookAtWorld: inC9 ? undefined : nhinNam.lookAtWorld,
+      autoHeadTrack: false,
+      pose: {
+        // Vẫy tay trái cao -> elbowBendL = -1 (khuỷu hạ xuống-trái); chỉ tay phải sang bình -> elbowBendR = 1 (khuỷu hạ xuống-phải)
+        elbowBendL: inC9 ? -1 : 1,
+        elbowBendR: inC9 ? -1 : 1,
+        headTilt: (inC9 ? 0.02 : 0.04) + lifeNam.dauNghieng,
+        headOffsetY: lifeNam.dauNhun * 0.3,
+        scarfWave: lifeNam.khanBay * 0.3,
+      },
+    },
+    nu: {
+      huong: "thang",
+      flip: false,
+      hanhDong: "dung",
+      bieuCam: "vui",
+      noi: isSpeakingCue(t, "c9"),
+      eyeOpen: lifeNu.eyeOpen,
+      lHandWorld: nuLWorld,
+      rHandWorld: nuRWorld,
+      lookAtWorld: inC9 ? undefined : nhinNu.lookAtWorld,
+      autoHeadTrack: false,
+      pose: {
+        // Vỗ tay (c9Prog < 0.48) giữ elbowBendR = -1; vẫy tay phải cao (c9Prog >= 0.48) -> elbowBendR = 1 (khuỷu hạ xuống-phải)
+        elbowBendL: 1,
+        elbowBendR: (inC9 && c9Prog >= 0.48) ? 1 : -1,
+        headTilt: lifeNu.dauNghieng,
+        headOffsetY: lifeNu.dauNhun * 0.3,
+        scarfWave: lifeNu.khanBay * 0.3,
+      },
+    },
+  });
+
+  // Hạt nắng nhẹ cuối bài
+  I.begin(c, t, { strokeComp: false });
+  S.drawSunMotes(c, t, 12, 808, [40, 40, LW - 80, 420]);
+  void c8;
+}
+
+// --- KHỞI TẠO EXPLAINER STAGE & VÒNG LẶP VẼ ---
+const stage = new ExplainerStage({
+  id: "boi-canh-trong-phong-hoc-mot-ban-hoc",
+  title: THOI_GIAN.ten,
+  duration: DUR,
+  fps: 30,
+  aspect: "16:9",
+  bg: "#E6D0A1",
+  captions: THOI_GIAN.thuTuCau.map((id) => {
+    const q = THOI_GIAN.cau[id];
+    return { start: q.batDau, end: q.ketThuc, text: q.noiDung };
+  }),
+});
+
+stage.start((t, st) => {
+  const time = K.clamp(Number(t) || 0, 0, DUR);
+  const c = st.ctx;
+  const SCALE = st.W / 1200;
+  const LW = st.W / SCALE;
+  const LH = st.H / SCALE;
+  const sh = activeShot(time);
+  const cue = activeCue(time);
+  const rngSeed = createRng(42);
+  void rngSeed;
+
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, st.W, st.H);
+  c.scale(SCALE, SCALE);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  I.begin(c, time, { strokeComp: false });
+  C.begin(c, time);
+
+  let overlayFn = null;
+  if (sh.ma === "m1") drawM1(c, time, sh, LW, LH);
+  else if (sh.ma === "m2") drawM2(c, time, sh, LW, LH);
+  else if (sh.ma === "m3") drawM3(c, time, sh, LW, LH);
+  else if (sh.ma === "m4") drawM4(c, time, sh, LW, LH);
+  else if (sh.ma === "m5") drawM5(c, time, sh, LW, LH);
+  else if (sh.ma === "m6") drawM6(c, time, sh, LW, LH);
+  else if (sh.ma === "m7") overlayFn = drawM7(c, time, sh, LW, LH);
+  else drawM8(c, time, sh, LW, LH);
+
+  // Lớp phủ NGOÀI camera: thớ giấy cố định, thẻ công thức m7 (đăng ký readcheck), phụ đề duy nhất Items.kit.drawSubtitle
+  K.withScreenOverlay((sc) => {
+    sc.setTransform(1, 0, 0, 1, 0, 0);
+    I.begin(sc, time, { strokeComp: false });
+    K.applyPaperGrain(sc, st.W, st.H, 0.34, 0.08);
+    if (typeof overlayFn === "function") overlayFn(sc, st);
+    if (cue) {
+      K.drawSubtitle(sc, {
+        speaker: cue.nguoiNoi,
+        text: cue.noiDung,
+        W: st.W,
+        H: st.H,
+        isPortrait: st.isPortrait,
+      });
+    }
+  });
+
+  c.restore();
+});
+</script>
+</body>
+</html>

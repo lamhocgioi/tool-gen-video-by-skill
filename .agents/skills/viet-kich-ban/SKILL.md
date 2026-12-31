@@ -9,7 +9,7 @@ description: Hướng dẫn viết kịch bản JSON (`kich-ban.json`) cho video
 
 ## 1. Nguyên tắc cốt lõi
 - **Kể bằng hành động là chính**, câu thoại ngắn gọn, tự nhiên như lời trẻ em / giáo viên tiểu học (thường **5–14 từ mỗi câu** để vừa tối đa 2 dòng phụ đề `35px` ở `16:9` / `46px` ở `9:16`).
-- **Hai cú máy liền nhau BẮT BUỘC khác `gocMay`** (chọn từ 4 góc chuẩn: `toan`, `trung`, `can-mat`, `can-do-vat`).
+- **Hai cú máy liền nhau BẮT BUỘC khác `gocMay`** (chọn từ 10 góc chuẩn ở mục 3). `can-mat` chỉ dùng khi cảm xúc mạnh, **tối đa 1 lần mỗi video**, không bắt buộc có.
 - **Nhịp cú máy theo thời lượng:**
   - Video ~30 giây: **6–8 cú máy** (tỉ lệ tương ứng cho 15s: 4–5 cú; 45s: 9–11 cú; 60s: 11–14 cú).
   - Mỗi cú máy có **`thoiLuongToiThieu`** hợp lý (thường `2.2`–`4.5` giây) để khán giả kịp nhìn hành động kể cả khi không có lời.
@@ -29,12 +29,18 @@ description: Hướng dẫn viết kịch bản JSON (`kich-ban.json`) cho video
 
 ## 3. Khung hình & góc máy
 - `khungHinh`: `"16:9"` hoặc `"9:16"` theo đúng lựa chọn người dùng.
-- Với **`9:16`**: ưu tiên `trung`, `can-mat`, `can-do-vat`; góc `toan` tối đa 1–2 nhân vật xếp chiều sâu.
-- Bốn giá trị `gocMay` hợp lệ:
-  - `"toan"` — Toàn cảnh (người 25–35% chiều cao khung, thấy rõ địa điểm)
-  - `"trung"` — Trung cảnh (từ hông trở lên, thấy rõ tay đang làm gì)
-  - `"can-mat"` — Cận mặt (mặt chiếm 50–60% chiều cao khung, biểu cảm rõ)
-  - `"can-do-vat"` — Cận đồ vật (vật & bàn tay lớn, đặt trên mặt bàn/mặt đất rõ bóng)
+- Với **`9:16`**: ưu tiên `trung`, `can-nua-nguoi`, `can-hai-nguoi`, `qua-vai`, `can-tay`, `tu-tren-xuong`, `sat-dat`, `can-do-vat`; góc `toan` tối đa 1–2 nhân vật xếp chiều sâu.
+- Danh sách 10 giá trị `gocMay` hợp lệ (**tên | dùng khi nào**):
+  - `toan` | mở bối cảnh, thấy rõ địa điểm (người 25–35% chiều cao khung)
+  - `trung` | hành động thân trên từ hông trở lên, thấy rõ tay đang làm gì
+  - `can-mat` | chỉ khi cảm xúc mạnh (ngạc nhiên, vỡ oà, lo lắng sâu), tối đa 1 lần mỗi video, không bắt buộc có
+  - `can-do-vat` | cận đồ vật chính đặt trên bàn/đất có bóng rõ
+  - `can-nua-nguoi` | một nhân vật nói/phản ứng từ ngực lên, vẫn thấy bối cảnh sau lưng
+  - `can-hai-nguoi` | hai nhân vật đối thoại, hợp tác, hoặc trao đồ trực tiếp
+  - `qua-vai` | góc nhìn qua vai nhân vật phụ sang nhân vật chính khi lắng nghe hoặc chỉ vào vật
+  - `can-tay` | bàn tay chạm, cầm, mở, bấm hoặc thao tác chi tiết trên đạo cụ
+  - `tu-tren-xuong` | nhìn thẳng xuống mặt bàn, vở, thước, giấy cắt hoặc đồ vật để đếm/đo
+  - `sat-dat` | máy sát mặt đất khi vật rơi lăn, bước chân vấp hoặc dừng cạnh mũi giày
 
 ## 4. Đạo cụ (`daoCu`)
 - Trước khi ghi `daoCu`, đối chiếu danh mục `styles/giay-cat-day-hoc/items/DANH-MUC.md`:
@@ -74,7 +80,7 @@ description: Hướng dẫn viết kịch bản JSON (`kich-ban.json`) cho video
 
 ### Quy tắc kiểm tra tự động (backend sẽ từ chối nếu vi phạm)
 1. Mọi mã `loiThoai[].ma` (vd `c1`, `c2`...) phải **duy nhất**, không rỗng; `nguoiNoi` chỉ nhận `"nam"` hoặc `"nu"` (khớp giọng OmniVoice).
-2. Mọi mã `cuMay[].ma` (vd `m1`, `m2`...) phải **duy nhất**, không rỗng; `gocMay` chỉ nhận `"toan"`, `"trung"`, `"can-mat"`, `"can-do-vat"`.
+2. Mọi mã `cuMay[].ma` (vd `m1`, `m2`...) phải **duy nhất**, không rỗng; `gocMay` chỉ nhận 1 trong 10 góc: `toan`, `trung`, `can-mat`, `can-do-vat`, `can-nua-nguoi`, `can-hai-nguoi`, `qua-vai`, `can-tay`, `tu-tren-xuong`, `sat-dat`. Riêng `can-mat` tối đa **1 lần** mỗi video (không bắt buộc có).
 3. **Không có hai cú máy liền nhau trùng `gocMay`.**
 4. Mọi mã trong `cuMay[].cauThoai` phải tồn tại trong `loiThoai[].ma`; mọi câu thoại nên được gán vào đúng một cú máy.
 5. `thoiLuongToiThieu` là số dương (`>= 0.8` giây).

@@ -1,0 +1,147 @@
+{
+  "slug": "boi-canh-trong-phong-hoc-mot-ban-hoc",
+  "title": "Mẹo đo thể tích viên sỏi bằng bình nước",
+  "style": "giay-cat-day-hoc",
+  "aspect": "16:9",
+  "loaiVideo": "khoi-dong",
+  "duration": 32.53,
+  "model": "gemini-helium-medium",
+  "models": {
+    "script": "gemini-helium-medium",
+    "build": "gemini-helium-xhigh",
+    "review": "gemini-helium-medium"
+  },
+  "voiceMode": "doi-thoai",
+  "bgm": "editorial_pulse",
+  "preset": "tu-do",
+  "subtitles": true,
+  "autoApprove": true,
+  "aiReview": true,
+  "autoRender": false,
+  "prompt": "Bối cảnh trong phòng học, một bạn học sinh muốn đo chính xác thể tích của một viên sỏi có hình dạng lồi lõm, kỳ quái mà không thể dùng thước thẳng để đo dài, rộng, cao. Bạn ấy xoay viên sỏi đủ mọi góc độ, áp thước vào rồi lại đặt xuống, vẻ mặt bối rối vì thước thẳng không thể đo được những chỗ uốn lượn. Bỗng nhiên, bạn ấy nhìn thấy chiếc bình chia độ đang đựng nước đến vạch 200 ml trên bàn. Sực nhớ ra mẹo nhỏ, bạn ấy cẩn thận thả chìm viên sỏi vào trong bình nước. Ngay lập tức, mực nước trong bình dâng vọt lên chạm đúng vạch 250 ml. Bạn ấy reo lên thích thú vì đã tìm ra cách đo gián tiếp cực kỳ chuẩn xác: chỉ cần lấy vạch nước lúc sau trừ đi vạch nước ban đầu là ra đúng thể tích của viên sỏi là 50 ml mà không cần chạm thước vào đá.",
+  "scriptApproved": true,
+  "createdAt": "2026-12-31T12:13:22.744Z",
+  "updatedAt": "2026-12-31T12:25:34.323Z",
+  "conversationId": "6d3c70c3-1c2d-42d1-ba32-f5fe88729bbe",
+  "stats": {
+    "totalDurationMs": 731581,
+    "stages": [
+      {
+        "id": "kich-ban",
+        "label": "Kịch bản",
+        "status": "done",
+        "startedAt": "2026-12-31T12:13:22.745Z",
+        "endedAt": "2026-12-31T12:13:48.101Z",
+        "durationMs": 25356,
+        "tokens": 37236
+      },
+      {
+        "id": "cho-duyet",
+        "label": "Chờ duyệt",
+        "status": "skipped",
+        "startedAt": null,
+        "endedAt": "2026-12-31T12:13:48.102Z",
+        "durationMs": 0,
+        "tokens": 0
+      },
+      {
+        "id": "giong-doc",
+        "label": "Giọng đọc",
+        "status": "done",
+        "startedAt": "2026-12-31T12:13:48.104Z",
+        "endedAt": "2026-12-31T12:16:03.527Z",
+        "durationMs": 135423,
+        "tokens": 0
+      },
+      {
+        "id": "dung-hinh",
+        "label": "Dựng hình",
+        "status": "done",
+        "startedAt": "2026-12-31T12:16:03.528Z",
+        "endedAt": "2026-12-31T12:24:02.879Z",
+        "durationMs": 479351,
+        "tokens": 434911
+      },
+      {
+        "id": "kiem-tra",
+        "label": "Kiểm tra JS",
+        "status": "done",
+        "startedAt": "2026-12-31T12:24:02.880Z",
+        "endedAt": "2026-12-31T12:24:05.286Z",
+        "durationMs": 2406,
+        "tokens": 0
+      },
+      {
+        "id": "ai-xem-hinh",
+        "label": "AI xem lại hình",
+        "status": "done",
+        "startedAt": "2026-12-31T12:24:05.287Z",
+        "endedAt": "2026-12-31T12:24:54.963Z",
+        "durationMs": 49676,
+        "tokens": 61666
+      },
+      {
+        "id": "tron-am",
+        "label": "Trộn âm",
+        "status": "done",
+        "startedAt": "2026-12-31T12:24:54.963Z",
+        "endedAt": "2026-12-31T12:25:31.920Z",
+        "durationMs": 36957,
+        "tokens": 0
+      },
+      {
+        "id": "render",
+        "label": "Xuất MP4",
+        "status": "skipped",
+        "startedAt": null,
+        "endedAt": "2026-12-31T12:25:31.921Z",
+        "durationMs": 0,
+        "tokens": 0
+      }
+    ],
+    "usage": {
+      "inputTokens": 428732,
+      "outputTokens": 105081,
+      "thinkingTokens": 40742,
+      "cacheReadTokens": 8211345,
+      "totalTokens": 533813,
+      "numTurns": 3,
+      "durationSeconds": 533.53,
+      "model": "gemini-helium-medium"
+    },
+    "quotaAfter": {
+      "ok": true,
+      "fetchedAt": "2026-12-31T12:25:34.323Z",
+      "groups": [
+        {
+          "name": "Gemini Models",
+          "description": "Models within this group: Gemini Helium, Gemini Hydrogen",
+          "buckets": [
+            {
+              "id": "gemini-weekly",
+              "name": "Weekly Limit Remaining",
+              "window": "weekly",
+              "remainingFraction": 0.9299,
+              "remainingPct": 93,
+              "resetTime": "2027-01-07T12:09:52Z",
+              "description": "You have used some of your weekly limit, it will fully refresh in 6 days, 23 hours."
+            },
+            {
+              "id": "gemini-5h",
+              "name": "Five Hour Limit Remaining",
+              "window": "5h",
+              "remainingFraction": 0.21194707,
+              "remainingPct": 21.2,
+              "resetTime": "2026-12-31T16:05:56Z",
+              "description": "You have used some of your 5-hour limit, it will fully refresh in 3 hours, 40 minutes."
+            }
+          ]
+        }
+      ],
+      "note": "AGY trả về % hạn mức còn lại (không công bố số token tuyệt đối còn lại)."
+    },
+    "sfxCount": 22,
+    "remainingErrors": [],
+    "updatedAt": "2026-12-31T12:25:34.323Z"
+  }
+}

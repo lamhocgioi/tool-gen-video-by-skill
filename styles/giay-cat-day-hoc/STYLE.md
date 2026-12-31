@@ -82,7 +82,15 @@ Benchmark metadata points to [What happens if you accidentally eat moldy food?](
    ```
 3. **c. Thiết kế nhịp & góc máy:**
    - Hỗ trợ `16:9` (`1920×1080`, mặc định) và `9:16` (`1080×1920`), chữ to, mỗi lần một câu ngắn.
-   - **Video 30 giây có 6–8 cú máy**, ít nhất **3 loại góc** trong 4 góc chuẩn: **Toàn** (người 25–35% H), **Trung** (hông trở lên, thấy tay), **Cận mặt** (mặt 50–60% H, nền màu nước tối giản), **Cận đồ vật** (vật & tay lớn, mặt bàn ~50% H).
+   - **Video 30 giây có 6–8 cú máy**, ít nhất **3 loại góc** (nên xen kẽ các góc cận mới trong `shots.js`). Ánh xạ `gocMay` → hàm `Shots.*`:
+     - `can-nua-nguoi` → `Shots.canNuaNguoi(c, t, opts)`
+     - `can-hai-nguoi` → `Shots.canHaiNguoi(c, t, opts)`
+     - `qua-vai` → `Shots.quaVai(c, t, opts)`
+     - `can-tay` → `Shots.canTay(c, t, opts)`
+     - `tu-tren-xuong` → `Shots.tuTrenXuong(c, t, opts)`
+     - `sat-dat` → `Shots.satDat(c, t, opts)`
+     - `can-mat` → `Shots.drawCloseupPortrait(c, t, opts)` *(chỉ cảm xúc mạnh, tối đa 1 lần/video, không bắt buộc)*
+     - `toan` / `trung` / `can-do-vat` → tự dựng bằng `Chuan.*`, `Items.*` hoặc `Shots.lopHoc.*` / `Shots.duongDiHoc.*` (nếu `16:9`).
    - **Hai cú máy liền nhau phải khác góc rõ rệt**, chuyển bằng **cắt cứng (`Items.kit.cutShot`)**. Góc cận phải vẽ lại nền và tăng chi tiết, không chỉ phóng to góc toàn.
    - **Máy đứng yên khi học sinh đọc câu hỏi, đếm và trả lời.**
 4. **d. Viết code, tự chấm & sửa rồi mới render bản cuối:**
@@ -109,7 +117,7 @@ Benchmark metadata points to [What happens if you accidentally eat moldy food?](
 
 ### Quy tắc riêng cho khung dọc `9:16` (`1080×1920`)
 - Tuân thủ đầy đủ quy tắc như `16:9`: đọc đủ 4 tài liệu, nạp `item.js`, `chuan.js`, `chuyen-dong.js`, `shots.js`, `scenes.js`, ưu tiên `Chuan.*` và `ChuyenDong.*`, có ít nhất 3 loại góc máy, cắt cứng, chuyển động mượt, phụ đề qua `Items.kit.drawSubtitle`.
-- **Phạm vi tương thích của `scenes.js` và `shots.js`:** cả 5 mẫu trong `scenes.js` (`cauDo`, `tinhHuong`, `demNhanh`, `dungSai`, `vanDong`) và 7 góc trong `shots.js` (`lopHoc.*`, `duongDiHoc.*`) đều được viết cố định cho hệ tọa độ `1200×675` (`16:9`). **Chỉ dùng trực tiếp cho `16:9`; ở `9:16` cấm ép gọi `Scenes.*` hay `Shots.*`**, mà phải **tự dựng các cú máy dọc** bằng `Items.*`, `Items.kit.drawLayers`, `Items.kit.withCamera`, `Items.kit.withScreenOverlay`.
+- **Phạm vi tương thích của `scenes.js` và `shots.js`:** 5 mẫu trong `scenes.js` (`cauDo`, `tinhHuong`, `demNhanh`, `dungSai`, `vanDong`) và nhóm `Shots.lopHoc.*`, `Shots.duongDiHoc.*` cố định cho `1200×675` (`16:9`) — **ở `9:16` cấm ép gọi**. Riêng 6 góc cận tổng quát mới (`canNuaNguoi`, `canHaiNguoi`, `quaVai`, `canTay`, `tuTrenXuong`, `satDat`) và `drawCloseupPortrait` **chạy được cả `16:9` lẫn `9:16`**. Các góc còn lại ở `9:16` tự dựng bằng `Chuan.*`, `Items.*`, `Items.kit.drawLayers`, `Items.kit.withCamera`, `Items.kit.withScreenOverlay`.
 - **Cấm cắt hai bên hoặc thu nhỏ khung ngang để làm khung dọc.** Bắt buộc xếp lại bố cục dọc:
   - Ưu tiên góc **trung**, **cận mặt**, **cận đồ vật**; góc **toàn** chỉ `1–2` nhân vật, xếp lệch nhau theo **chiều sâu**.
   - Chia 3 tầng rõ ràng: **bảng chữ / tiêu đề ở phần trên**, **nhân vật và hành động ở giữa**, **phụ đề ở phần dưới** (`y ≤ 1600`).

@@ -1,0 +1,415 @@
+{
+  "vong": 1,
+  "kieu": "ai-1-anh",
+  "daKiemTra": true,
+  "khongXemDuocAnh": false,
+  "daKhoiPhuc": false,
+  "trangThai": "dat",
+  "datTatCa": true,
+  "nhanXet": "Đã mở và kiểm tra đủ 8 cú máy trên sheet-1.png: bố cục sạch, không hở nền/mép đen, không cắt mặt hay phụ đề, chuyển góc tốt. Đã tinh chỉnh 2 điểm nhỏ ở m3 (bạn nữ liếc/chỉ sang bình chia độ sớm hơn cho rõ ý) và m7 (đồng bộ nhấn nhãn 250 ml cùng thời điểm hiện +50 ml). Đã sửa: m3: đẩy sớm nhịp bạn nữ liếc nhìn và chỉ tay sang bình chia độ bên phải (0.54→0.38); m7: đồng bộ nhấn đỏ nhãn mực 250 ml đúng lúc hiện ngoặc +50 ml (riseU > 0.72).",
+  "anhDaXem": [
+    "sheet-1.png"
+  ],
+  "loiDaSua": [
+    "m3: đẩy sớm nhịp bạn nữ liếc nhìn và chỉ tay sang bình chia độ bên phải (0.54→0.38)",
+    "m7: đồng bộ nhấn đỏ nhãn mực 250 ml đúng lúc hiện ngoặc +50 ml (riseU > 0.72)"
+  ],
+  "tokens": 61666,
+  "warningsBefore": [],
+  "warningsAfter": [],
+  "cuMay": [
+    {
+      "ma": "m1",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m2",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m3",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m4",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m5",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m6",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m7",
+      "dat": true,
+      "loi": []
+    },
+    {
+      "ma": "m8",
+      "dat": true,
+      "loi": []
+    }
+  ],
+  "warnings": [],
+  "readcheck": {
+    "target": "projects/boi-canh-trong-phong-hoc-mot-ban-hoc/index.html",
+    "passed": true,
+    "aspects": {
+      "16:9": {
+        "passed": true,
+        "duration": 32.53,
+        "minPixelStd": 31.36,
+        "maxMotionDiff": 52.86,
+        "issues": [],
+        "warnings": [],
+        "shotChecks": [
+          {
+            "ma": "m1",
+            "gocMay": "toan",
+            "times": [
+              0.3,
+              1.76,
+              3.23
+            ],
+            "stats": [
+              {
+                "t": 0.3,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 13.81,
+                "strongEdgePct": 13.73,
+                "floating": [],
+                "auditCount": 6
+              },
+              {
+                "t": 1.76,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 13.62,
+                "strongEdgePct": 13.57,
+                "floating": [],
+                "auditCount": 6
+              },
+              {
+                "t": 3.23,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 13.79,
+                "strongEdgePct": 13.78,
+                "floating": [],
+                "auditCount": 6
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m2",
+            "gocMay": "tu-tren-xuong",
+            "times": [
+              3.82,
+              5.42,
+              7.03
+            ],
+            "stats": [
+              {
+                "t": 3.82,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 13.12,
+                "strongEdgePct": 12.07,
+                "floating": [],
+                "auditCount": 3
+              },
+              {
+                "t": 5.42,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 14.13,
+                "strongEdgePct": 11.82,
+                "floating": [],
+                "auditCount": 3
+              },
+              {
+                "t": 7.03,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 12.67,
+                "strongEdgePct": 11.75,
+                "floating": [],
+                "auditCount": 3
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m3",
+            "gocMay": "can-hai-nguoi",
+            "times": [
+              7.63,
+              9.13,
+              10.63
+            ],
+            "stats": [
+              {
+                "t": 7.63,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 15.08,
+                "strongEdgePct": 14.26,
+                "floating": [],
+                "auditCount": 4
+              },
+              {
+                "t": 9.13,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 13.64,
+                "strongEdgePct": 12.39,
+                "floating": [],
+                "auditCount": 4
+              },
+              {
+                "t": 10.63,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 16.41,
+                "strongEdgePct": 15.55,
+                "floating": [],
+                "auditCount": 4
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m4",
+            "gocMay": "can-do-vat",
+            "times": [
+              11.23,
+              12.82,
+              14.42
+            ],
+            "stats": [
+              {
+                "t": 11.23,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 8.84,
+                "strongEdgePct": 7.89,
+                "floating": [],
+                "auditCount": 2
+              },
+              {
+                "t": 12.82,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 11.32,
+                "strongEdgePct": 9.97,
+                "floating": [],
+                "auditCount": 2
+              },
+              {
+                "t": 14.42,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 11.89,
+                "strongEdgePct": 10.13,
+                "floating": [],
+                "auditCount": 2
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m5",
+            "gocMay": "can-mat",
+            "times": [
+              15.03,
+              16.23,
+              17.43
+            ],
+            "stats": [
+              {
+                "t": 15.03,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 7.29,
+                "strongEdgePct": 4.35,
+                "floating": [],
+                "auditCount": 0
+              },
+              {
+                "t": 16.23,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 8.1,
+                "strongEdgePct": 5.24,
+                "floating": [],
+                "auditCount": 0
+              },
+              {
+                "t": 17.43,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 8.17,
+                "strongEdgePct": 5.21,
+                "floating": [],
+                "auditCount": 0
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m6",
+            "gocMay": "can-tay",
+            "times": [
+              18.03,
+              19.63,
+              21.22
+            ],
+            "stats": [
+              {
+                "t": 18.03,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 7.4,
+                "strongEdgePct": 6.95,
+                "floating": [],
+                "auditCount": 2
+              },
+              {
+                "t": 19.63,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 8.19,
+                "strongEdgePct": 7.58,
+                "floating": [],
+                "auditCount": 1
+              },
+              {
+                "t": 21.22,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 10.28,
+                "strongEdgePct": 9.5,
+                "floating": [],
+                "auditCount": 1
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m7",
+            "gocMay": "can-do-vat",
+            "times": [
+              21.82,
+              23.42,
+              25.02
+            ],
+            "stats": [
+              {
+                "t": 21.82,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 8.31,
+                "strongEdgePct": 7.86,
+                "floating": [],
+                "auditCount": 1
+              },
+              {
+                "t": 23.42,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 8.64,
+                "strongEdgePct": 8.31,
+                "floating": [],
+                "auditCount": 1
+              },
+              {
+                "t": 25.02,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 14.32,
+                "strongEdgePct": 12.19,
+                "floating": [],
+                "auditCount": 1
+              }
+            ],
+            "issues": []
+          },
+          {
+            "ma": "m8",
+            "gocMay": "trung",
+            "times": [
+              25.63,
+              28.93,
+              32.23
+            ],
+            "stats": [
+              {
+                "t": 25.63,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 16.17,
+                "strongEdgePct": 13.99,
+                "floating": [],
+                "auditCount": 3
+              },
+              {
+                "t": 28.93,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 16.13,
+                "strongEdgePct": 13.95,
+                "floating": [],
+                "auditCount": 3
+              },
+              {
+                "t": 32.23,
+                "transpPct": 0,
+                "edgeGapPct": 0,
+                "edgeDarkPct": 0,
+                "gradMean": 16.18,
+                "strongEdgePct": 14.04,
+                "floating": [],
+                "auditCount": 3
+              }
+            ],
+            "issues": []
+          }
+        ]
+      }
+    }
+  }
+}

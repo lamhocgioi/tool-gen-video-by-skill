@@ -152,7 +152,7 @@
     // Bảo lưu mọi thuộc tính số mở rộng khác mà A/B có
     for (const key of new Set([...Object.keys(A), ...Object.keys(B)])) {
       if (key in out) continue;
-      if (["lHand", "rHand", "lFoot", "rFoot", "elbowBendL", "elbowBendR", "kneeBend"].includes(key)) continue;
+      if (["lHand", "rHand", "lFoot", "rFoot", "elbowBendL", "elbowBendR", "kneeBend", "kneeBendL", "kneeBendR"].includes(key)) continue;
       if (typeof A[key] === "number" && typeof B[key] === "number") {
         out[key] = lerp(A[key], B[key], u);
       } else if (A[key] !== undefined || B[key] !== undefined) {
@@ -198,6 +198,12 @@
     out.elbowBendL = chonHuongKhop(A.elbowBendL, B.elbowBendL, u, 1);
     out.elbowBendR = chonHuongKhop(A.elbowBendR, B.elbowBendR, u, 1);
     out.kneeBend = chonHuongKhop(A.kneeBend, B.kneeBend, u, -1);
+    if (A.kneeBendL !== undefined || B.kneeBendL !== undefined) {
+      out.kneeBendL = chonHuongKhop(A.kneeBendL, B.kneeBendL, u, out.kneeBend);
+    }
+    if (A.kneeBendR !== undefined || B.kneeBendR !== undefined) {
+      out.kneeBendR = chonHuongKhop(A.kneeBendR, B.kneeBendR, u, out.kneeBend);
+    }
 
     return out;
   }
@@ -652,7 +658,77 @@
   }
 
   // --- 6. roiNay(ten, tuDau, matDat, t, opts) ---
-  // Rơi theo trọng lực, nảy giảm dần rồi lăn trên mặt đất với tốc độ góc khớp quãng đường lăn!
+  // Bảng thế nằm mặc định theo tên món:
+  //   "tron": lăn tự do
+  //   "dai" : nằm ngang (lệch < 2° khi dừng, không lún)
+  //   "hop" : nằm bằng đáy (0° khi dừng, không lún)
+  const THE_NAM_THEO_TEN = {
+    // Vật tròn / lăn tự do
+    tao: "tron", bong: "tron", honDa: "tron", xucXac: "tron", cam: "tron", quaBong: "tron",
+    // Vật dài nằm ngang
+    butChi: "dai", thuocKe: "dai", keo: "dai", keoCat: "dai", tuaVit: "dai", coLe: "dai",
+    queGo: "dai", thanhLapGhep: "dai", queTinh: "dai",
+    // Vật hộp / đứng có đáy bằng
+    hopBut: "hop", hopButMau: "hop", gioTao: "hop", capSach: "hop", voGhi: "hop", voDongBia: "hop",
+    giayMau: "hop", laptop: "hop", binhNuoc: "hop", hoDan: "hop", chauCay: "hop", denHoc: "hop",
+    banhFlan: "hop", manhGiayNho: "hop", banDoCongVien: "hop", hopQua: "hop", pin: "hop",
+    tien: "hop", mayTinh: "hop", dienThoai: "hop", mayTinhBan: "hop", manHinh: "hop",
+    thanMay: "hop", banPhim: "hop", mayIn: "hop", loa: "hop", loaMayTinh: "hop",
+    taiNghe: "hop", usb: "hop", sach: "hop", banh: "hop", mayThuThanh: "hop",
+    mayThuHinh: "hop", tuLanh: "hop", noiComDien: "hop", mayGiat: "hop",
+  };
+
+  function suyTheNam(ten, override) {
+    if (override === "tron" || override === "dai" || override === "hop") return override;
+    if (ten && THE_NAM_THEO_TEN[ten]) return THE_NAM_THEO_TEN[ten];
+    return null; // Món lạ giữ cách cũ (lăn tự do)
+  }
+
+  // Tính góc nằm gần nhất sao cho khi dừng: vật "dai" nằm ngang, vật "hop" nằm bằng đáy.
+  // Lưu ý: đạo cụ trong chuan.js có gốc (0, 0) ở MÉP ĐÁY, nên nếu không phải diemGoc="tam"
+  // và không biết kích thước tiLe để bù nâng y, ta chốt về bội số 2π (0°) để không lún đất!
+  function chonGocNam(rotRaw, theNam, opts = {}) {
+    if (theNam === "hop") {
+      return Math.round(rotRaw / TAU) * TAU;
+    }
+    if (theNam === "dai") {
+      // Vật gốc ở tâm (diemGoc="tam") lật 180° vẫn nằm ngang đẹp.
+      // Vật gốc ở đáy (chuan.js: butChi, thuocKe, keo) mặc định chốt về 0° (mod 360°)
+      // để chữ/vạch chia luôn xuôi chiều và mép đáy sát đất 0px lún (trừ khi bật choPhepLat).
+      const choPhepLat = opts.choPhepLat ?? (opts.diemGoc === "tam");
+      return choPhepLat ? Math.round(rotRaw / PI) * PI : Math.round(rotRaw / TAU) * TAU;
+    }
+    return rotRaw;
+  }
+
+  // Tính khoảng bù nâng y (px) để điểm thấp nhất của hình chữ nhật (w × h) không lún dưới mặt đất
+  function tinhBuDay(rot, wPx, hPx, diemGoc = "day") {
+    if (!(wPx > 0) || !(hPx > 0)) return 0;
+    const cs = Math.cos(rot);
+    const sn = Math.sin(rot);
+    const hw = wPx * 0.5;
+    const yTop = diemGoc === "tam" ? -hPx * 0.5 : -hPx;
+    const yBot = diemGoc === "tam" ? hPx * 0.5 : 0;
+    const corners = [
+      [-hw, yTop], [hw, yTop], [hw, yBot], [-hw, yBot],
+    ];
+    let maxY = diemGoc === "tam" ? hPx * 0.5 : 0;
+    if (diemGoc === "tam") {
+      let lowest = -Infinity;
+      for (const [cx, cy] of corners) {
+        const wy = cx * sn + cy * cs;
+        if (wy > lowest) lowest = wy;
+      }
+      return Math.max(0, lowest);
+    }
+    for (const [cx, cy] of corners) {
+      const wy = cx * sn + cy * cs;
+      if (wy > maxY) maxY = wy;
+    }
+    return Math.max(0, maxY);
+  }
+
+  // Rơi theo trọng lực, nảy giảm dần rồi lăn trên mặt đất; khi dừng tự về thế nằm mượt, không giật, không lún!
   function roiNay(ten, tuDau, matDat, t, opts = {}) {
     const p0 = normVec2(tuDau);
     const groundY = Number(matDat) || 0;
@@ -665,6 +741,21 @@
     const rot0 = opts.gocDau ?? -0.25;
     const vxAirDamp = clamp(opts.giamVxKhiNay ?? 0.80, 0.3, 1.0);
     const time = Number(t) || 0;
+    const theNam = suyTheNam(ten, opts.theNam);
+    const chuanMap = global.Chuan && (global.Chuan.ITEMS || global.Chuan.danhSach);
+    const spec = (chuanMap && chuanMap[ten]) || null;
+    const tiLe = typeof opts.tiLe === "number" ? opts.tiLe : null;
+    const wPx = opts.rongPx ?? (spec && tiLe ? spec.rong * tiLe : 0);
+    const hPx = opts.caoPx ?? (spec && tiLe ? spec.cao * tiLe : 0);
+    const diemGoc = opts.diemGoc || "day";
+    const coTheBuDay = wPx > 0 && hPx > 0 && opts.buDay !== false;
+
+    const apBuDay = (rawY, rot, onGround = false) => {
+      if (!coTheBuDay) return rawY;
+      const bu = tinhBuDay(rot, wPx, hPx, diemGoc);
+      if (onGround) return groundY - bu;
+      return Math.min(rawY, groundY - bu);
+    };
 
     // Tính trước nghiệm quỹ đạo cho một vx bất kỳ (dễ khớp denDung chính xác!)
     function moPhong(vx0, vy0) {
@@ -680,7 +771,6 @@
       // Khi đang ở trên không hoặc nảy
       while (dtLeft > 0) {
         const h = Math.max(0, groundY - y);
-        // Thời gian rơi chạm đất: 0.5*g*tau^2 + vy*tau - h = 0
         const disc = Math.max(0, vy * vy + 2 * g * h);
         const tHit = (-vy + Math.sqrt(disc)) / g;
 
@@ -689,9 +779,13 @@
           y += vy * dtLeft + 0.5 * g * dtLeft * dtLeft;
           airDist += vx * dtLeft;
           const vAir = Math.hypot(vx, vy + g * dtLeft);
+          const rot = rot0 + airDist * (opts.heSoXoayBay ?? 0.012) * Math.sign(vx0 || 1);
           return {
-            ten, x, y,
-            rot: rot0 + airDist * (opts.heSoXoayBay ?? 0.012) * Math.sign(vx0 || 1),
+            ten, theNam, x, y: apBuDay(y, rot, false),
+            rot,
+            gocDung: rot,
+            daNamPhang: false,
+            lechDay: coTheBuDay ? tinhBuDay(rot, wPx, hPx, diemGoc) : 0,
             dangBay: true,
             dangLan: false,
             daDung: false,
@@ -710,7 +804,7 @@
         bounces += 1;
 
         if (bounces > maxNay || Math.abs(vyHit) * e < 75) {
-          // Chuyển sang lăn trên mặt đất với giảm tốc đều maSat
+          // Chuyển sang lăn / ổn định trên mặt đất với giảm tốc đều maSat
           const dir = vx >= 0 ? 1 : -1;
           const vRoll0 = Math.abs(vx);
           const tStop = vRoll0 / maSat;
@@ -718,22 +812,45 @@
           const s = dir * (vRoll0 * dRoll - 0.5 * maSat * dRoll * dRoll);
           rollDist = s;
           x += s;
-          const daDung = dtLeft >= tStop;
+
+          const rotBayCuoi = rot0 + airDist * (opts.heSoXoayBay ?? 0.012) * Math.sign(vx0 || 1);
+          const sFinal = dir * (vRoll0 * vRoll0) / (2 * maSat);
+          const rotFree = rotBayCuoi + rollDist / r;
+          const rotFreeEnd = rotBayCuoi + sFinal / r;
+          let rot = rotFree;
+          let gocDung = rotFreeEnd;
+          let daDung = dtLeft >= tStop;
+          let daNamPhang = false;
+
+          if (theNam === "dai" || theNam === "hop") {
+            // Vật dài/hộp không lăn tròn như bóng: từ lúc chạm đất cuối, trượt & hạ phẳng mượt về góc nằm gần nhất!
+            const tSettleMin = opts.thoiGianNam ?? 0.32;
+            const rawDelta = Math.abs(chonGocNam(rotBayCuoi, theNam, opts) - rotBayCuoi);
+            const tRotEnd = Math.max(Math.min(tStop, 0.65), tSettleMin, rawDelta / 5.2);
+            gocDung = chonGocNam(rotBayCuoi, theNam, opts);
+            const uSettle = smoothstep(0, tRotEnd, dtLeft);
+            rot = lerp(rotBayCuoi, gocDung, uSettle);
+            daDung = dtLeft >= Math.max(tStop, tRotEnd);
+            daNamPhang = dtLeft >= tRotEnd;
+            if (daNamPhang) rot = gocDung; // Khóa chính xác 0.00° khi đã nằm phẳng!
+          }
+
           const squashT = Math.min(dtLeft, 0.14);
           const doNen = daDung ? 0 : Math.sin((squashT / 0.14) * PI) * 0.08;
-          // Góc quay khớp 100% quãng đường lăn: Δθ = Δs / R !
-          const rotBayCuoi = rot0 + airDist * (opts.heSoXoayBay ?? 0.012) * Math.sign(vx0 || 1);
-          const rot = rotBayCuoi + rollDist / r;
+          const lechDay = coTheBuDay ? tinhBuDay(rot, wPx, hPx, diemGoc) : 0;
           return {
-            ten, x, y: groundY,
+            ten, theNam, x, y: groundY - lechDay,
             rot,
+            gocDung,
+            daNamPhang,
+            lechDay,
             dangBay: false,
             dangLan: !daDung,
             daDung,
             soLanNay: bounces,
             quangDuongLan: rollDist,
             doNen,
-            vanToc: daDung ? 0 : Math.max(0, vRoll0 - maSat * dRoll),
+            vanToc: dtLeft >= tStop ? 0 : Math.max(0, vRoll0 - maSat * dRoll),
           };
         }
 
@@ -742,9 +859,14 @@
         vx *= vxAirDamp;
       }
 
+      const rotFinal = (theNam === "dai" || theNam === "hop") ? chonGocNam(rot0, theNam, opts) : rot0;
+      const lechDay = coTheBuDay ? tinhBuDay(rotFinal, wPx, hPx, diemGoc) : 0;
       return {
-        ten, x, y: Math.min(y, groundY),
-        rot: rot0,
+        ten, theNam, x, y: Math.min(y, groundY) - lechDay,
+        rot: rotFinal,
+        gocDung: rotFinal,
+        daNamPhang: theNam === "dai" || theNam === "hop",
+        lechDay,
         dangBay: false,
         dangLan: false,
         daDung: true,
@@ -755,11 +877,10 @@
       };
     }
 
-    // Nếu người dùng truyền `denDung`, giải xấp xỉ tuyến tính để dừng ĐÚNG vị trí mong muốn (ví dụ cạnh mũi giày!)
+    // Nếu người dùng truyền `denDung`, giải chính xác bằng chia đôi để dừng ĐÚNG vị trí mong muốn
     let vxInit = opts.vx ?? 150;
     const vyInit = opts.vy ?? -120;
     if (typeof opts.denDung === "number") {
-      // Đánh giá tổng quãng đường ngang với vx = 100 -> tỉ lệ tuyến tính cho pha bay, giải chính xác bằng 10 bước chia đôi!
       const farX = (v) => {
         let x = p0[0], y = Math.min(p0[1], groundY), vx = v, vy = vyInit;
         let b = 0;
@@ -789,7 +910,8 @@
 
     if (time <= t0) {
       return {
-        ten, x: p0[0], y: p0[1], rot: rot0,
+        ten, theNam, x: p0[0], y: p0[1], rot: rot0,
+        gocDung: rot0, daNamPhang: false, lechDay: 0,
         dangBay: false, dangLan: false, daDung: false,
         soLanNay: 0, quangDuongLan: 0, doNen: 0, vanToc: 0,
       };
@@ -951,6 +1073,712 @@
     return { x, y, zoom: camZoom, pivotX, pivotY, W, H, kepLop, veLop };
   }
 
+  // --- 10. ĐỘNG TÁC TRỌN GÓI (chân trụ khóa đất 0 trượt, mọi s & 2 hướng trái/phải!) ---
+  function giaiHuong(opts = {}) {
+    const flip = opts.flip === true || opts.huong === "trai" || opts.huong === -1;
+    return { flip, dir: flip ? -1 : 1 };
+  }
+
+  // Hạ hông tối thiểu đủ để cả bàn chân trụ không bị hụt tầm với chân (legLen = 44 + 44 = 88)
+  function haHongChoChanTru(pose, hipX, footX, hipMaxReach = 85.8) {
+    const dxL = footX[0] - (hipX - 2);
+    const dxR = footX[1] - (hipX + 2);
+    const lim = (dx) => {
+      const rem = hipMaxReach * hipMaxReach - dx * dx;
+      return rem > 16 ? -8 - Math.sqrt(rem) : -38;
+    };
+    const safeY = Math.max(lim(dxL), lim(dxR));
+    pose.hipY = Math.max(pose.hipY ?? -96, safeY);
+    return pose;
+  }
+
+  // Biểu diễn vị trí bàn chân & thân theo đơn vị thế giới (trục forward từ 0), đảm bảo chân trụ 0 trượt!
+  function taoPoseTuTheGioi(bodyW, lW, rW, lY, rY, s, basePose) {
+    const sc = Math.max(0.01, Math.abs(s));
+    const p = chepTuThe(basePose);
+    const lFx = (lW - bodyW) / sc;
+    const rFx = (rW - bodyW) / sc;
+    p.lFoot = [lFx, lY];
+    p.rFoot = [rFx, rY];
+    return haHongChoChanTru(p, p.hipX ?? 0, [lFx, rFx]);
+  }
+
+  // Lấy vị trí hai chân theo đơn vị forward (trước bước) từ kết quả walkCycle
+  function chanTuWalkCycle(wc, walkDist, s) {
+    const sc = Math.max(0.01, Math.abs(s));
+    return {
+      lW: walkDist + wc.lFoot[0] * sc,
+      rW: walkDist + wc.rFoot[0] * sc,
+      lY: wc.lFoot[1],
+      rY: wc.rFoot[1],
+    };
+  }
+
+  // 10a. vapGuong(t, opts): đang đi -> mũi chân khựng -> thân lao tới, tay vung ra -> 1-2 bước vội -> đứng vững.
+  // Vào hàm KHỚP 100% dáng đi của diBo! Trả về tVap để đồ rơi đúng lúc.
+  function vapGuong(t, opts = {}) {
+    const s = Math.max(0.1, opts.s ?? 1);
+    const { flip, dir } = giaiHuong(opts);
+    const t0 = opts.tBatDau ?? 0;
+    const tocDo = opts.tocDo ?? 135;
+    const strideLocal = opts.strideLocal ?? 36;
+    const S = strideLocal * s;
+    const soBuocVao = opts.soBuocVao ?? 2;
+    // Chọn tVap đúng lúc chân vung vừa quét ngang tới trước (frac ≈ 0.34) chạm hòn đá!
+    const distAtVap = typeof opts.tVap === "number"
+      ? Math.max(0, (opts.tVap - t0) * tocDo)
+      : (soBuocVao + 0.34) * S;
+    const tVap = typeof opts.tVap === "number" ? opts.tVap : t0 + distAtVap / Math.max(1, tocDo);
+    const tKhung = tVap + 0.16;
+    const tLao = tKhung + 0.24;
+    const tBuoc1 = tLao + 0.26;
+    const tBuoc2 = tBuoc1 + 0.28;
+    const tVung = tBuoc2 + 0.34;
+    const tXong = tVung + 0.30;
+    const time = Number(t) || 0;
+
+    // 1. Pha đi vào: khớp 100% diBo
+    if (time <= tVap) {
+      const dist = Math.max(0, (time - t0) * tocDo);
+      const di = diBo(dist, { s, strideLocal, tocDo });
+      return {
+        pose: di.pose,
+        dichX: dir * dist,
+        quangDuong: dist,
+        tocDo: di.tocDo,
+        flip,
+        giaiDoan: "di",
+        chanTru: di.chanTru,
+        tBatDau: t0, tVap, tKhung, tLao, tBuoc1, tBuoc2, tVung, tXong,
+      };
+    }
+
+    // Chụp chính xác trạng thái tại thời điểm tVap để đảm bảo 0px nhảy!
+    const diAtVap = diBo(distAtVap, { s, strideLocal, tocDo });
+    const wcV = diAtVap.pose;
+    const feetV = chanTuWalkCycle(wcV, distAtVap, s);
+    // Chân đang trụ ở tVap vs chân vung bị vấp đá
+    const plantedIsR = diAtVap.chanTru === "r";
+    const pFootW = plantedIsR ? feetV.rW : feetV.lW;
+    const sFootW = plantedIsR ? feetV.lW : feetV.rW;
+    const sFootY0 = plantedIsR ? feetV.lY : feetV.rY;
+
+    // Mốc vị trí các chân & thân sau khi vấp (đều tính theo s để đúng mọi cỡ nhân vật!)
+    const stoneFootW = Math.max(sFootW, pFootW + 2 * s); // mũi chân khựng sát đá
+    const catch1W = stoneFootW + 38 * s;   // bước vội 1 đỡ thân mạnh & rõ dáng
+    const catch2W = catch1W + 18 * s;      // bước vội 2 về đứng vững
+    const bodyKhung = distAtVap + 6 * s;
+    const bodyLao = pFootW + 24 * s;
+    const bodyBuoc1 = pFootW + 32 * s;
+    const bodyBuoc2 = catch1W + 8 * s;
+    const bodyDung = catch1W + 8 * s;
+
+    let bodyW = distAtVap, lW = feetV.lW, rW = feetV.rW, lY = feetV.lY, rY = feetV.rY;
+    let lAng = wcV.showFootAngleL || 0, rAng = wcV.showFootAngleR || 0;
+    let giaiDoan = "khung";
+    let chanTru = plantedIsR ? "r" : "l";
+    let hipY = wcV.hipY, torsoLean = wcV.torsoLean, headTilt = wcV.headTilt, headOffsetY = wcV.headOffsetY || 0;
+    let lHand = wcV.lHand.slice(), rHand = wcV.rHand.slice();
+    let scarfWave = wcV.scarfWave || 0;
+
+    if (time <= tKhung) {
+      // 2. Mũi chân vấp khựng trên đá; chân trụ giữ nguyên 100%
+      giaiDoan = "khung";
+      const u = easeTheoTen((time - tVap) / Math.max(0.001, tKhung - tVap), "chamCuoi");
+      bodyW = lerp(distAtVap, bodyKhung, u);
+      const swW = lerp(sFootW, stoneFootW, u);
+      const swY = lerp(sFootY0, -10, u);
+      if (plantedIsR) { rW = pFootW; rY = -8; rAng = 0; lW = swW; lY = swY; lAng = lerp(wcV.showFootAngleL, 0.34, u); }
+      else { lW = pFootW; lY = -8; lAng = 0; rW = swW; rY = swY; rAng = lerp(wcV.showFootAngleR, 0.34, u); }
+      hipY = lerp(wcV.hipY, -87, u);
+      torsoLean = lerp(wcV.torsoLean, 0.28, u);
+      headTilt = lerp(wcV.headTilt, 0.14, u);
+      lHand = diemCong(wcV.lHand, [26, -110], u, 14, true);
+      rHand = diemCong(wcV.rHand, [32, -104], u, 16, true);
+      scarfWave = lerp(wcV.scarfWave || 0, 14, u);
+    } else if (time <= tLao) {
+      // 3. Thân lao tới, tay vung ra phía trước giữ thăng bằng; chân trụ vẫn KHÓA tại pFootW
+      giaiDoan = "lao";
+      const u = easeTheoTen((time - tKhung) / Math.max(0.001, tLao - tKhung), "nhanhGiua");
+      bodyW = lerp(bodyKhung, bodyLao, u);
+      const swW = lerp(stoneFootW, pFootW + 14 * s, u);
+      const swY = -10 - Math.sin(u * PI) * 18;
+      if (plantedIsR) { rW = pFootW; rY = -8; rAng = 0; lW = swW; lY = swY; lAng = lerp(0.34, -0.22, u); }
+      else { lW = pFootW; lY = -8; lAng = 0; rW = swW; rY = swY; rAng = lerp(0.34, -0.22, u); }
+      hipY = lerp(-87, -86, u);
+      torsoLean = lerp(0.28, 0.72, u);
+      headTilt = lerp(0.14, -0.22, u);
+      lHand = diemCong([26, -110], [74, -104], u, 14, true);
+      rHand = diemCong([32, -104], [84, -118], u, 16, true);
+      scarfWave = lerp(14, 22, u);
+    } else if (time <= tBuoc1) {
+      // 4a. Bước vội 1: chân vừa vấp đáp mạnh phía trước tại catch1W (chân trụ vẫn khóa ở pFootW!)
+      giaiDoan = "buocVoi1";
+      const u = easeTheoTen((time - tLao) / Math.max(0.001, tBuoc1 - tLao), "chamCuoi");
+      bodyW = lerp(bodyLao, bodyBuoc1, u);
+      const swW = lerp(pFootW + 14 * s, catch1W, u);
+      const swY = lerp(-10, -8, u) - Math.sin(u * PI) * 12;
+      if (plantedIsR) { rW = pFootW; rY = -8; rAng = 0; lW = swW; lY = swY; lAng = lerp(-0.22, 0, u); }
+      else { lW = pFootW; lY = -8; lAng = 0; rW = swW; rY = swY; rAng = lerp(-0.22, 0, u); }
+      hipY = lerp(-86, -84, u) + Math.sin(u * PI) * 3.5;
+      torsoLean = lerp(0.72, 0.36, u);
+      headTilt = lerp(-0.22, 0.04, u);
+      lHand = diemCong([74, -104], [38, -110], u, 10, false);
+      rHand = diemCong([84, -118], [48, -118], u, 10, false);
+      scarfWave = lerp(22, 10, u);
+    } else if (time <= tBuoc2) {
+      // 4b. Bước vội 2: chân sau (vừa là trụ) thu lên cạnh mũi tại catch2W; chân vừa đáp giờ LÀ CHÂN TRỤ!
+      giaiDoan = "buocVoi2";
+      chanTru = plantedIsR ? "l" : "r";
+      const u = easeTheoTen((time - tBuoc1) / Math.max(0.001, tBuoc2 - tBuoc1), "muot");
+      bodyW = lerp(bodyBuoc1, bodyBuoc2, u);
+      const catchRearW = catch1W - 10 * s;
+      const rearW = lerp(pFootW, catchRearW, u);
+      const rearY = -8 - Math.sin(u * PI) * 12;
+      if (plantedIsR) { lW = catch1W; lY = -8; lAng = 0; rW = rearW; rY = rearY; rAng = Math.sin(u * PI) * 0.14; }
+      else { rW = catch1W; rY = -8; rAng = 0; lW = rearW; lY = rearY; lAng = Math.sin(u * PI) * 0.14; }
+      hipY = lerp(-83, -92, u) - Math.sin(u * PI) * 2;
+      torsoLean = lerp(0.34, 0.10, u);
+      headTilt = lerp(0.04, 0.0, u);
+      lHand = diemCong([38, -110], [10, -96], u, 10, false);
+      rHand = diemCong([48, -118], [18, -98], u, 10, false);
+      scarfWave = lerp(9, 2, u);
+    } else {
+      // 5. Đứng vững tại chỗ (hai chân cố định!)
+      giaiDoan = time <= tVung ? "onDinh" : "xong";
+      chanTru = "haiChan";
+      const u = easeTheoTen((time - tBuoc2) / Math.max(0.001, tVung - tBuoc2), "muot");
+      const dtEnd = Math.max(0, time - tVung);
+      const settle = time > tVung && dtEnd < 0.45 ? Math.exp(-dtEnd * 8) * Math.sin(dtEnd * 16) : 0;
+      bodyW = bodyDung;
+      const catchRearW = catch1W - 10 * s;
+      if (plantedIsR) { lW = catch1W; rW = catchRearW; } else { rW = catch1W; lW = catchRearW; }
+      lY = -8; rY = -8; lAng = 0; rAng = 0;
+      hipY = lerp(-92, -96, u) + settle * 2.5;
+      torsoLean = lerp(0.10, 0.02, u) + settle * 0.025;
+      headTilt = settle * 0.02;
+      headOffsetY = settle * 1.1;
+      lHand = diemCong([10, -96], [-4, -89], u, 6, false);
+      rHand = diemCong([18, -98], [4, -89], u, 6, false);
+      scarfWave = lerp(2, 0, u);
+    }
+
+    const pose = taoPoseTuTheGioi(bodyW, lW, rW, lY, rY, s, {
+      hipX: 0,
+      hipY,
+      torsoLean,
+      headTilt,
+      headOffsetY,
+      showFootAngleL: lAng,
+      showFootAngleR: rAng,
+      lHand,
+      rHand,
+      elbowBendL: 1,
+      elbowBendR: 1,
+      kneeBend: -1,
+      scarfWave,
+    });
+    return {
+      pose,
+      dichX: dir * bodyW,
+      quangDuong: bodyW,
+      tocDo: giaiDoan === "onDinh" || giaiDoan === "xong" ? 0 : tocDo * 0.6,
+      flip,
+      giaiDoan,
+      chanTru,
+      tBatDau: t0, tVap, tKhung, tLao, tBuoc1, tBuoc2, tVung, tXong,
+    };
+  }
+
+  // 10b. giatMinh(t, opts): giật mình nảy người, rụt tay che ngực rồi bước lùi 1-2 nhịp (chân trụ 0 trượt!)
+  function giatMinh(t, opts = {}) {
+    const s = Math.max(0.1, opts.s ?? 1);
+    const { flip, dir } = giaiHuong(opts);
+    const t0 = opts.tBatDau ?? 0;
+    const tGiat = t0 + 0.14;
+    const tLui1 = tGiat + 0.24;
+    const tLui2 = tLui1 + 0.26;
+    const tDung = tLui2 + 0.28;
+    const tXong = tDung + 0.35;
+    const time = Number(t) || 0;
+
+    // Chân trước = r (+5s), chân sau = l (-4s)
+    const r0 = 5 * s, l0 = -4 * s;
+    const lBack = -28 * s;
+    const rBack = -19 * s;
+    const bodyBack = -23 * s;
+
+    let bodyW = 0, lW = l0, rW = r0, lY = -8, rY = -8, lAng = 0, rAng = 0;
+    let hipY = -96, torsoLean = 0.02, headTilt = 0, headOffsetY = 0;
+    let lHand = [-2, -89], rHand = [4, -89];
+    let scarfWave = 0, bieuCam = "binhThuong", giaiDoan = "cho", chanTru = "haiChan";
+
+    if (time <= t0) {
+      giaiDoan = "cho";
+    } else if (time <= tGiat) {
+      giaiDoan = "giat";
+      bieuCam = "ngacNhien";
+      const u = easeTheoTen((time - t0) / Math.max(0.001, tGiat - t0), "chamCuoi");
+      hipY = lerp(-96, -86, u);
+      torsoLean = lerp(0.02, -0.22, u);
+      headTilt = lerp(0, -0.14, u);
+      lHand = diemCong([-2, -89], [16, -138], u, 16, true);
+      rHand = diemCong([4, -89], [28, -144], u, 18, true);
+      scarfWave = lerp(0, -10, u);
+    } else if (time <= tLui1) {
+      // Chân trước KHÓA ở r0; chân sau bước vội lùi về lBack!
+      giaiDoan = "lui1";
+      chanTru = "r";
+      bieuCam = "ngacNhien";
+      const u = easeTheoTen((time - tGiat) / Math.max(0.001, tLui1 - tGiat), "nhanhGiua");
+      bodyW = lerp(0, -10 * s, u);
+      lW = lerp(l0, lBack, u);
+      lY = -8 - Math.sin(u * PI) * 14;
+      lAng = -Math.sin(u * PI) * 0.18;
+      hipY = lerp(-86, -89, u);
+      torsoLean = lerp(-0.22, -0.12, u);
+      headTilt = lerp(-0.14, -0.06, u);
+      lHand = diemCong([16, -138], [20, -130], u, 6, false);
+      rHand = diemCong([28, -144], [32, -134], u, 6, false);
+      scarfWave = lerp(-10, -14, u);
+    } else if (time <= tLui2) {
+      // Chân sau KHÓA ở lBack; chân trước rút lùi về rBack!
+      giaiDoan = "lui2";
+      chanTru = "l";
+      bieuCam = "ngacNhien";
+      const u = easeTheoTen((time - tLui1) / Math.max(0.001, tLui2 - tLui1), "muot");
+      bodyW = lerp(-10 * s, bodyBack, u);
+      lW = lBack;
+      rW = lerp(r0, rBack, u);
+      rY = -8 - Math.sin(u * PI) * 12;
+      rAng = Math.sin(u * PI) * 0.14;
+      hipY = lerp(-89, -92, u);
+      torsoLean = lerp(-0.12, 0.04, u);
+      headTilt = lerp(-0.06, 0.02, u);
+      lHand = diemCong([20, -130], [10, -116], u, 8, false);
+      rHand = diemCong([32, -134], [20, -120], u, 8, false);
+      scarfWave = lerp(-14, -4, u);
+    } else {
+      giaiDoan = time <= tDung ? "onDinh" : "xong";
+      bieuCam = time <= tDung ? "thacMac" : "binhThuong";
+      const u = easeTheoTen((time - tLui2) / Math.max(0.001, tDung - tLui2), "muot");
+      const dt = Math.max(0, time - tDung);
+      const settle = time > tDung && dt < 0.42 ? Math.exp(-dt * 8.5) * Math.sin(dt * 16) : 0;
+      bodyW = bodyBack; lW = lBack; rW = rBack;
+      hipY = lerp(-92, -96, u) + settle * 2.2;
+      torsoLean = lerp(0.04, 0.02, u);
+      headTilt = lerp(0.02, 0, u);
+      headOffsetY = settle * 0.9;
+      lHand = diemCong([10, -116], [-2, -92], u, 6, false);
+      rHand = diemCong([20, -120], [5, -94], u, 6, false);
+      scarfWave = lerp(-4, 0, u);
+    }
+
+    const pose = taoPoseTuTheGioi(bodyW, lW, rW, lY, rY, s, {
+      hipX: 0, hipY, torsoLean, headTilt, headOffsetY,
+      showFootAngleL: lAng, showFootAngleR: rAng,
+      lHand, rHand, elbowBendL: 1, elbowBendR: 1, kneeBend: -1, scarfWave,
+      eyeOpen: bieuCam === "ngacNhien" ? 1.12 : 1,
+    });
+    return {
+      pose,
+      dichX: dir * bodyW,
+      flip,
+      bieuCam,
+      giaiDoan,
+      chanTru,
+      tBatDau: t0, tGiat, tLui: tGiat, tDung, tXong,
+    };
+  }
+
+  // 10c. nhatDo(ten, t, opts): cúi nhặt rồi đứng lên, đổi chủ đồ vật GIỐNG HỆT voiLay!
+  // Hai chân đứng yên 0 trượt, bàn tay phải chạm đúng tọa độ vật (cả mọi s & trái/phải!).
+  function nhatDo(ten, t, opts = {}) {
+    // Cho phép gọi tắt nhatDo(t, opts) nếu người dùng bỏ qua ten
+    if (typeof ten === "number") {
+      opts = t || {};
+      t = ten;
+      ten = opts.ten || "vat";
+    }
+    const s = Math.max(0.1, opts.s ?? 1);
+    const { flip, dir } = giaiHuong(opts);
+    const baseX = opts.baseX ?? 0;
+    const groundY = opts.groundY ?? 0;
+    const t0 = opts.tBatDau ?? 0;
+    const tCham = opts.tCham ?? t0 + 0.58;
+    const tNam = opts.tNam ?? tCham + 0.16;
+    const tDung = opts.tDung ?? tNam + 0.62;
+    const tXong = opts.tXong ?? tDung + 0.25;
+    const time = Number(t) || 0;
+
+    // Đổi tọa độ vật về hệ nhân vật cục bộ (khi chân ở (0, 0), y âm lên trên)
+    let vatLocal = [34, -4];
+    if (Array.isArray(opts.lechVat)) {
+      vatLocal = [opts.lechVat[0] / s, opts.lechVat[1] / s];
+    } else if (Array.isArray(opts.viTriVat)) {
+      const dx = (opts.viTriVat[0] - baseX) * dir;
+      const dy = opts.viTriVat[1] - groundY;
+      vatLocal = [dx / s, dy / s];
+    }
+    // Kẹp khoảng ngang hợp lý để tay phải với tới tự nhiên khi cúi
+    const tgtLocal = [clamp(vatLocal[0], 12, 46), clamp(vatLocal[1], -52, -2)];
+    const holdLocal = opts.viTriCamLocal || [32, -120];
+    const toWorld = (pt) => [baseX + dir * pt[0] * s, groundY + pt[1] * s];
+
+    // Tìm tư thế cúi (góc gập thân + hạ hông) sao cho vai phải cách tgtLocal <= 51 (nằm gọn trong sải tay 56!)
+    const shOffX = 2;
+    const shOffY = -48;
+    let crouchLean = 0.72;
+    let crouchHipY = -52;
+    let crouchHipX = -6;
+    let foundReach = false;
+    for (const leanCand of [0.72, 0.90, 1.08, 1.24]) {
+      const cs = Math.cos(leanCand), sn = Math.sin(leanCand);
+      for (const hxCand of [-6, -2, 2, -10]) {
+        for (let hyCand = -52; hyCand <= -26; hyCand += 2) {
+          const swx = hxCand + shOffX * cs - shOffY * sn;
+          const swy = hyCand + shOffX * sn + shOffY * cs;
+          if (Math.hypot(tgtLocal[0] - swx, tgtLocal[1] - swy) <= 51.0) {
+            crouchLean = leanCand;
+            crouchHipX = hxCand;
+            crouchHipY = hyCand;
+            foundReach = true;
+            break;
+          }
+        }
+        if (foundReach) break;
+      }
+      if (foundReach) break;
+    }
+
+    const rFootL = 6, lFootL = -6; // Hai chân hơi so le cho dáng cúi vững, 0 trượt!
+    let hipX = 0, hipY = -96, torsoLean = 0.02, headTilt = 0;
+    let lHand = [-4, -89], rHand = [4, -89];
+    let giaiDoan = "cho", oTrongTay = false, datTrenBan = true, doNam = 0;
+    let vatOutLocal = tgtLocal.slice();
+
+    if (time < t0) {
+      giaiDoan = "cho";
+    } else if (time < tCham) {
+      giaiDoan = "cui";
+      const u = easeTheoTen((time - t0) / Math.max(0.001, tCham - t0), "nhanhGiua");
+      hipX = lerp(0, crouchHipX, u);
+      hipY = lerp(-96, crouchHipY, u);
+      torsoLean = lerp(0.02, crouchLean, u);
+      headTilt = lerp(0, -0.18, u);
+      lHand = diemCong([-4, -89], [-12, -74], u, 10, true);
+      rHand = diemCong([4, -89], tgtLocal, u, 18, true);
+      doNam = u * 0.25;
+    } else if (time < tNam) {
+      giaiDoan = "nam";
+      const u = smoothstep(tCham, tNam, time);
+      hipX = crouchHipX; hipY = crouchHipY; torsoLean = crouchLean; headTilt = -0.18;
+      lHand = [-12, -74];
+      rHand = tgtLocal.slice();
+      vatOutLocal = tgtLocal.slice(); // Vật vẫn nằm yên dưới đất tới tNam!
+      doNam = lerp(0.25, 1, u);
+      oTrongTay = false; datTrenBan = true;
+    } else if (time < tDung) {
+      giaiDoan = "dungLen";
+      const u = easeTheoTen((time - tNam) / Math.max(0.001, tDung - tNam), "nhanhGiua");
+      hipX = lerp(crouchHipX, 0, u);
+      hipY = lerp(crouchHipY, -96, u);
+      torsoLean = lerp(crouchLean, 0.04, u);
+      headTilt = lerp(-0.18, 0.0, u);
+      lHand = diemCong([-12, -74], [-4, -90], u, 10, false);
+      rHand = diemCong(tgtLocal, holdLocal, u, 22, true);
+      vatOutLocal = rHand.slice();
+      doNam = 1; oTrongTay = true; datTrenBan = false;
+    } else {
+      giaiDoan = "xong";
+      const dt = Math.max(0, time - tDung);
+      const settle = dt < 0.45 ? Math.exp(-dt * 8) * Math.sin(dt * 15) : 0;
+      hipX = 0; hipY = -96 + settle * 2.0; torsoLean = 0.04; headTilt = settle * 0.02;
+      lHand = [-4, -90];
+      rHand = [holdLocal[0], holdLocal[1] + settle * 1.5];
+      vatOutLocal = rHand.slice();
+      doNam = 1; oTrongTay = true; datTrenBan = false;
+    }
+
+    const pose = haHongChoChanTru({
+      hipX, hipY, torsoLean, headTilt, headOffsetY: 0,
+      lFoot: [lFootL, -8],
+      rFoot: [rFootL, -8],
+      showFootAngleL: 0, showFootAngleR: 0,
+      lHand, rHand,
+      elbowBendL: 1, elbowBendR: 1, kneeBend: -1,
+    }, hipX, [lFootL, rFootL]);
+
+    return {
+      ten,
+      pose,
+      dichX: 0,
+      flip,
+      giaiDoan,
+      chanTru: "haiChan",
+      viTriTay: toWorld(rHand),
+      viTriVat: toWorld(vatOutLocal),
+      doNam,
+      oTrongTay,
+      datTrenBan,
+      tBatDau: t0, tCham, tNam, tDung, tXong,
+    };
+  }
+
+  // 10d. ngoiXuong(t, opts): đứng -> chồm nhẹ đưa hông ra sau -> ngồi hẳn 90° xuống ghế (chân 0 trượt!)
+  function ngoiXuong(t, opts = {}) {
+    const s = Math.max(0.1, opts.s ?? 1);
+    const { flip, dir } = giaiHuong(opts);
+    const t0 = opts.tBatDau ?? 0;
+    const tHa = opts.tHa ?? t0 + 0.30;
+    const tNgoi = opts.tNgoi ?? t0 + 0.92;
+    const tXong = tNgoi + 0.32;
+    const time = Number(t) || 0;
+    const hipNgoiX = opts.hipNgoiX ?? -34;
+    const hipNgoiY = opts.hipNgoiY ?? -56;
+    const lFoot = opts.lFoot || [-4, -8];
+    const rFoot = opts.rFoot || [5, -8];
+    const tayNgoiL = opts.tayNgoiL || [4, -76];
+    const tayNgoiR = opts.tayNgoiR || [14, -76];
+
+    let hipX = 0, hipY = -96, torsoLean = 0.02, headTilt = 0;
+    let lHand = [-2, -89], rHand = [4, -89];
+    let giaiDoan = "cho";
+
+    if (time <= t0) {
+      giaiDoan = "cho";
+    } else if (time <= tHa) {
+      giaiDoan = "chom";
+      const u = easeTheoTen((time - t0) / Math.max(0.001, tHa - t0), "muot");
+      hipX = lerp(0, hipNgoiX * 0.35, u);
+      hipY = lerp(-96, -84, u);
+      torsoLean = lerp(0.02, 0.28, u);
+      headTilt = lerp(0, -0.06, u);
+      lHand = diemCong([-2, -89], [16, -98], u, 10, true);
+      rHand = diemCong([4, -89], [24, -98], u, 10, true);
+    } else if (time <= tNgoi) {
+      giaiDoan = "haHong";
+      const u = easeTheoTen((time - tHa) / Math.max(0.001, tNgoi - tHa), "nhanhGiua");
+      hipX = lerp(hipNgoiX * 0.35, hipNgoiX, u);
+      hipY = lerp(-84, hipNgoiY, u);
+      torsoLean = lerp(0.28, 0.06, u);
+      headTilt = lerp(-0.06, 0, u);
+      lHand = diemCong([16, -98], tayNgoiL, u, 8, false);
+      rHand = diemCong([24, -98], tayNgoiR, u, 8, false);
+    } else {
+      giaiDoan = "ngoi";
+      const dt = Math.max(0, time - tNgoi);
+      const settle = dt < 0.42 ? Math.exp(-dt * 9.5) * Math.sin(dt * 17) : 0;
+      hipX = hipNgoiX;
+      hipY = hipNgoiY + settle * 2.2;
+      torsoLean = 0.06 + settle * 0.03;
+      headTilt = settle * 0.02;
+      lHand = [tayNgoiL[0], tayNgoiL[1] + settle * 1.4];
+      rHand = [tayNgoiR[0], tayNgoiR[1] + settle * 1.4];
+    }
+
+    const pose = haHongChoChanTru({
+      hipX, hipY, torsoLean, headTilt, headOffsetY: 0,
+      lFoot: lFoot.slice(), rFoot: rFoot.slice(),
+      showFootAngleL: 0, showFootAngleR: 0,
+      lHand, rHand, elbowBendL: 1, elbowBendR: 1, kneeBend: -1,
+    }, hipX, [lFoot[0], rFoot[0]]);
+
+    return {
+      pose,
+      dichX: 0,
+      flip,
+      viTriHong: [dir * hipX * s, hipY * s],
+      giaiDoan,
+      chanTru: "haiChan",
+      tBatDau: t0, tHa, tNgoi, tXong,
+    };
+  }
+
+  // 10e. dungLen(t, opts): ngồi trên ghế -> chồm người về trước -> đạp chân đứng thẳng (chân 0 trượt!)
+  function dungLen(t, opts = {}) {
+    const s = Math.max(0.1, opts.s ?? 1);
+    const { flip, dir } = giaiHuong(opts);
+    const t0 = opts.tBatDau ?? 0;
+    const tChom = opts.tChom ?? t0 + 0.30;
+    const tDung = opts.tDung ?? t0 + 0.90;
+    const tXong = tDung + 0.32;
+    const time = Number(t) || 0;
+    const hipNgoiX = opts.hipNgoiX ?? -34;
+    const hipNgoiY = opts.hipNgoiY ?? -56;
+    const lFoot = opts.lFoot || [-4, -8];
+    const rFoot = opts.rFoot || [5, -8];
+    const tayNgoiL = opts.tayNgoiL || [4, -76];
+    const tayNgoiR = opts.tayNgoiR || [14, -76];
+
+    let hipX = hipNgoiX, hipY = hipNgoiY, torsoLean = 0.06, headTilt = 0;
+    let lHand = tayNgoiL.slice(), rHand = tayNgoiR.slice();
+    let giaiDoan = "ngoi";
+
+    if (time <= t0) {
+      giaiDoan = "ngoi";
+    } else if (time <= tChom) {
+      giaiDoan = "chom";
+      const u = easeTheoTen((time - t0) / Math.max(0.001, tChom - t0), "muot");
+      hipX = lerp(hipNgoiX, hipNgoiX * 0.55, u);
+      hipY = lerp(hipNgoiY, -66, u);
+      torsoLean = lerp(0.06, 0.34, u);
+      headTilt = lerp(0, -0.08, u);
+      lHand = diemCong(tayNgoiL, [18, -96], u, 10, true);
+      rHand = diemCong(tayNgoiR, [26, -96], u, 10, true);
+    } else if (time <= tDung) {
+      giaiDoan = "nangNguoi";
+      const u = easeTheoTen((time - tChom) / Math.max(0.001, tDung - tChom), "nhanhGiua");
+      hipX = lerp(hipNgoiX * 0.55, 0, u);
+      hipY = lerp(-66, -96, u);
+      torsoLean = lerp(0.34, 0.02, u);
+      headTilt = lerp(-0.08, 0, u);
+      lHand = diemCong([18, -96], [-2, -89], u, 8, false);
+      rHand = diemCong([26, -96], [4, -89], u, 8, false);
+    } else {
+      giaiDoan = "dung";
+      const dt = Math.max(0, time - tDung);
+      const settle = dt < 0.42 ? Math.exp(-dt * 9.0) * Math.sin(dt * 16) : 0;
+      hipX = 0;
+      hipY = -96 + settle * 2.0;
+      torsoLean = 0.02 + settle * 0.02;
+      lHand = [-2, -89]; rHand = [4, -89];
+    }
+
+    const pose = haHongChoChanTru({
+      hipX, hipY, torsoLean, headTilt, headOffsetY: 0,
+      lFoot: lFoot.slice(), rFoot: rFoot.slice(),
+      showFootAngleL: 0, showFootAngleR: 0,
+      lHand, rHand, elbowBendL: 1, elbowBendR: 1, kneeBend: -1,
+    }, hipX, [lFoot[0], rFoot[0]]);
+
+    return {
+      pose,
+      dichX: 0,
+      flip,
+      viTriHong: [dir * hipX * s, hipY * s],
+      giaiDoan,
+      chanTru: "haiChan",
+      tBatDau: t0, tChom, tDung, tXong,
+    };
+  }
+
+  // 10f. chayDung(t, opts): chạy khớp diBo(run:true) -> chân trước cắm phanh, thân ngả sau -> thu chân đứng vững!
+  function chayDung(t, opts = {}) {
+    const s = Math.max(0.1, opts.s ?? 1);
+    const { flip, dir } = giaiHuong(opts);
+    const t0 = opts.tBatDau ?? 0;
+    const tocDo = opts.tocDo ?? 230;
+    const strideLocal = opts.strideLocal ?? 50;
+    const S = strideLocal * s;
+    const soBuocChay = opts.soBuocChay ?? 2.5;
+    const distAtPhanh = typeof opts.tPhanh === "number"
+      ? Math.max(0, (opts.tPhanh - t0) * tocDo)
+      : soBuocChay * S;
+    const tPhanh = typeof opts.tPhanh === "number" ? opts.tPhanh : t0 + distAtPhanh / Math.max(1, tocDo);
+    const tPhanh1 = tPhanh + 0.22;
+    const tDung = tPhanh1 + 0.30;
+    const tXong = tDung + 0.35;
+    const time = Number(t) || 0;
+
+    if (time <= tPhanh) {
+      const dist = Math.max(0, (time - t0) * tocDo);
+      const di = diBo(dist, { s, run: true, strideLocal, tocDo });
+      return {
+        pose: di.pose,
+        dichX: dir * dist,
+        quangDuong: dist,
+        tocDo: di.tocDo,
+        flip,
+        giaiDoan: "chay",
+        chanTru: di.chanTru,
+        tBatDau: t0, tPhanh, tPhanh1, tDung, tXong,
+      };
+    }
+
+    const diP = diBo(distAtPhanh, { s, run: true, strideLocal, tocDo });
+    const wcP = diP.pose;
+    const feetP = chanTuWalkCycle(wcP, distAtPhanh, s);
+    const plantedIsR = diP.chanTru === "r";
+    const pFootW = plantedIsR ? feetP.rW : feetP.lW;
+    const sFootW = plantedIsR ? feetP.lW : feetP.rW;
+    const sFootY0 = plantedIsR ? feetP.lY : feetP.rY;
+
+    const brakeFrontW = Math.max(sFootW + 14 * s, pFootW + 30 * s);
+    const brakeRearW = brakeFrontW - 10 * s;
+    const bodyPhanh1 = pFootW + 20 * s;
+    const bodyDung = brakeFrontW - 6 * s;
+
+    let bodyW = distAtPhanh, lW = feetP.lW, rW = feetP.rW, lY = feetP.lY, rY = feetP.rY;
+    let lAng = wcP.showFootAngleL || 0, rAng = wcP.showFootAngleR || 0;
+    let hipY = wcP.hipY, torsoLean = wcP.torsoLean, headTilt = wcP.headTilt;
+    let lHand = wcP.lHand.slice(), rHand = wcP.rHand.slice();
+    let scarfWave = wcP.scarfWave || 0, giaiDoan = "phanh", chanTru = plantedIsR ? "r" : "l";
+
+    if (time <= tPhanh1) {
+      // Chân sau KHÓA tại pFootW; chân trước lao ra cắm phanh ở brakeFrontW!
+      giaiDoan = "phanh1";
+      const u = easeTheoTen((time - tPhanh) / Math.max(0.001, tPhanh1 - tPhanh), "chamCuoi");
+      bodyW = lerp(distAtPhanh, bodyPhanh1, u);
+      const swW = lerp(sFootW, brakeFrontW, u);
+      const swY = lerp(sFootY0, -8, u) - Math.sin(u * PI) * 8;
+      if (plantedIsR) { rW = pFootW; rY = -8; rAng = 0; lW = swW; lY = swY; lAng = lerp(wcP.showFootAngleL, -0.22, u); }
+      else { lW = pFootW; lY = -8; lAng = 0; rW = swW; rY = swY; rAng = lerp(wcP.showFootAngleR, -0.22, u); }
+      hipY = lerp(wcP.hipY, -80, u);
+      torsoLean = lerp(wcP.torsoLean, -0.20, u);
+      headTilt = lerp(wcP.headTilt, 0.12, u);
+      lHand = diemCong(wcP.lHand, [-18, -108], u, 14, true);
+      rHand = diemCong(wcP.rHand, [32, -124], u, 14, true);
+      scarfWave = lerp(wcP.scarfWave || 10, 16, u);
+    } else if (time <= tDung) {
+      // Chân trước giờ LÀ CHÂN TRỤ (KHÓA ở brakeFrontW); chân sau thu lên brakeRearW!
+      giaiDoan = "phanh2";
+      chanTru = plantedIsR ? "l" : "r";
+      const u = easeTheoTen((time - tPhanh1) / Math.max(0.001, tDung - tPhanh1), "nhanhGiua");
+      bodyW = lerp(bodyPhanh1, bodyDung, u);
+      const rearW = lerp(pFootW, brakeRearW, u);
+      const rearY = -8 - Math.sin(u * PI) * 12;
+      if (plantedIsR) { lW = brakeFrontW; lY = -8; lAng = lerp(-0.22, 0, u); rW = rearW; rY = rearY; rAng = Math.sin(u * PI) * 0.14; }
+      else { rW = brakeFrontW; rY = -8; rAng = lerp(-0.22, 0, u); lW = rearW; lY = rearY; lAng = Math.sin(u * PI) * 0.14; }
+      hipY = lerp(-80, -96, u);
+      torsoLean = lerp(-0.20, 0.02, u);
+      headTilt = lerp(0.12, 0, u);
+      lHand = diemCong([-18, -108], [-2, -89], u, 10, false);
+      rHand = diemCong([32, -124], [4, -89], u, 10, false);
+      scarfWave = lerp(16, 0, u);
+    } else {
+      giaiDoan = "dung";
+      chanTru = "haiChan";
+      const dt = Math.max(0, time - tDung);
+      const settle = dt < 0.45 ? Math.exp(-dt * 8.5) * Math.sin(dt * 15.5) : 0;
+      bodyW = bodyDung;
+      if (plantedIsR) { lW = brakeFrontW; rW = brakeRearW; } else { rW = brakeFrontW; lW = brakeRearW; }
+      lY = -8; rY = -8; lAng = 0; rAng = 0;
+      hipY = -96 + settle * 2.6;
+      torsoLean = 0.02 + settle * 0.04;
+      headTilt = settle * 0.025;
+      lHand = [-2, -89];
+      rHand = [4, -89];
+      scarfWave = settle * 3;
+    }
+
+    const pose = taoPoseTuTheGioi(bodyW, lW, rW, lY, rY, s, {
+      hipX: 0, hipY, torsoLean, headTilt, headOffsetY: 0,
+      showFootAngleL: lAng, showFootAngleR: rAng,
+      lHand, rHand, elbowBendL: 1, elbowBendR: 1, kneeBend: -1, scarfWave,
+    });
+    return {
+      pose,
+      dichX: dir * bodyW,
+      quangDuong: bodyW,
+      tocDo: giaiDoan === "dung" ? 0 : tocDo * 0.5,
+      flip,
+      giaiDoan,
+      chanTru,
+      tBatDau: t0, tPhanh, tPhanh1, tDung, tXong,
+    };
+  }
+
   global.ChuyenDong = {
     chuyenTuThe,
     chuoiTuThe,
@@ -962,6 +1790,13 @@
     songDong,
     nhinTheo,
     mayQuay,
+    // Động tác trọn gói (mới)
+    vapGuong,
+    giatMinh,
+    nhatDo,
+    ngoiXuong,
+    dungLen,
+    chayDung,
     // Helper tiện ích dùng chung
     diemCong,
     easeTheoTen,

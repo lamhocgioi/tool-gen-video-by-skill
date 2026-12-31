@@ -94,7 +94,12 @@ def build_master_mix(
     # 2. Frame-accurate Foley SFX placement
     placed_sfx = 0
     for idx, ev in enumerate(events or []):
-        t = float(ev.get("t", 0.0))
+        if not isinstance(ev, dict):
+            continue
+        raw_t = ev.get("t")
+        if raw_t is None:
+            raw_t = ev.get("time", 0.0)
+        t = float(raw_t or 0.0)
         sfx_name = ev.get("sfx") or ev.get("type")
         if not sfx_name:
             continue

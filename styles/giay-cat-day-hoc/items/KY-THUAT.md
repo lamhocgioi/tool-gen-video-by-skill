@@ -134,14 +134,40 @@ Mỗi cú máy có 1–3 biến tiến độ `u` / sự kiện, rồi **nhiều 
 
 | Hàm (`ChuyenDong.*`) | Số dòng thực tế | Ví dụ ngắn |
 | --- | --- | --- |
-| `chuyenTuThe(A, B, k, opts)` | Định nghĩa `chuyen-dong.js:127` (được `chuoiTuThe` & `diBo` gọi bên trong) | `CD.chuyenTuThe(poseDung, poseChi, u, { doCongTay: 18 })` — tay đi theo đường cong Bézier, giữ nguyên dấu khuỷu/gối |
-| `chuoiTuThe(danhSach, t, opts)` | `canh-mau-2.html:837`, `1100`, `1109` | `const pLan = CD.chuoiTuThe([{ t: 0, tuThe: ... }, { t: 0.94, tuThe: { hipY: -40, torsoLean: 1.02 }, layDa: 0.04 }, { t: 2.1, tuThe: ..., nhun: 0.55 }], local);` |
-| `diBo(quangDuongHoacCauHinh, opts)` | `canh-mau-2.html:684` | `const di = CD.diBo(local * 138, { s: boyS, strideLocal: 36, tocDo: 138 });` — khóa chân 1:1 mặt đường (`< 1px/frame` trượt) |
-| `voiLay(ten, tuDau, denDau, t, moc)` | `canh-mau-2.html:1067`, `1328` | `const nhat = CD.voiLay("butChi", pencilGround, lanHoldPt, local, { tBatDau: 0.30, tCham: 0.92, tNam: 1.16, tDen: 2.08 });` — đồ chỉ rời mặt khi `t >= tNam` |
-| `datXuong(ten, tuDau, denDau, t, moc)` | `canh-mau-2.html:1319` | `const dat = CD.datXuong("butChi", [butStart.ax, butStart.objY], [butRest.ax, butRest.objY], local, { tBatDau: 0.25, tDat: 1.15, tNha: 1.38, tXong: 1.92 });` |
-| `duaCho(ten, tuTay, denTay, t, moc)` | `canh-mau-2.html:1078` | `const trao = CD.duaCho("butChi", lanHoldPt, namHoldPt, local, { diemTrao: midHand, tBatDau: 2.25, tCham: 3.05, tChuyen: 3.38, tXong: 4.35 });` — giữ chung rồi đổi chủ nguyên tử tại `diemTrao` |
-| `roiNay(ten, tuDau, matDat, t, opts)` | `canh-mau-2.html:791`, `816`, `951` | `const roll = CD.roiNay("butChi", pStart, groundY, local, { denDung: stopX, banKinh: 0.425 * tiLeCm, maSatLan: 220 });` — nảy giảm dần & lăn xoay theo `quangDuongLan / r` |
-| `songDong(t, hatGiong, opts)` | `canh-mau-2.html:685`, `778`, `1058–1059`, `1224`, `1344` | `const lifeNam = CD.songDong(t, 11, { gio: 0.16 }); const lifeLan = CD.songDong(t, 29, { gio: 0.16 });` — hai nhân vật lệch nhịp thở/chớp mắt |
-| `nhinTheo(vat, viTriDau, t, opts)` | `canh-mau-2.html:840`, `1116–1117`, `1343` | `const nhinNam = CD.nhinTheo(() => viTriBut, [namX, groundY - 165 * s], local, { treDau: 0.18 });` — mắt nhìn trước, đầu quay sau `0.18s` |
-| `mayQuay(moc, t, opts)` | `canh-mau-2.html:686`, `779` (`rung`), `965`, `1123`, `1234`, `1282`, `1385` | `const cam = CD.mayQuay([{ t: 0, x: -16, y: 0, zoom: 1.0 }, { t: 5.0, x: 24, y: 0, zoom: 1.045 }], local, { W: LW, H: LH, overdrawX: 340, overdrawY: 120 });` |
-| Tiện ích `easeTheoTen` / `diemCong` | `canh-mau-2.html:1419`, `1467`, `1469` | `const drawU = CD.easeTheoTen(K.clamp((local - 0.90) / 2.30, 0, 1), "muot");` · `penTip = CD.diemCong(restTip, [zeroX, rulerTopY - 2], enterU, 26, true);` |
+| `chuyenTuThe(A, B, k, opts)` | Định nghĩa `chuyen-dong.js:127` (được `chuoiTuThe`, `diBo`, `vapGuong`, `nhatDo` gọi bên trong) | `CD.chuyenTuThe(poseDung, poseChi, u, { doCongTay: 18 })` — tay đi theo đường cong Bézier, giữ nguyên dấu khuỷu/gối |
+| `chuoiTuThe(danhSach, t, opts)` | Định nghĩa `chuyen-dong.js` (dùng trong `CD.vapGuong` / `CD.nhatDo` ở `canh-mau-2.html:934`, `1218`) | `const pLan = CD.chuoiTuThe([{ t: 0, tuThe: ... }, { t: 0.94, tuThe: { hipY: -40, torsoLean: 1.02 }, layDa: 0.04 }, { t: 2.1, tuThe: ..., nhun: 0.55 }], local);` |
+| `diBo(quangDuongHoacCauHinh, opts)` | `canh-mau-2.html:852` | `const di = CD.diBo(local * (P ? 140 : 120), { s: boyS, strideLocal: 36, tocDo: P ? 140 : 120 });` — khóa chân 1:1 mặt đường (`0.00 px/frame` trượt) |
+| `vapGuong(t, opts)` | `canh-mau-2.html:934`, `936` | `const vap = CD.vapGuong(local, { s: boyS, flip: false, tocDo, soBuocVao: 2 });` — khớp `diBo`, làm rơi hộp bút đúng `vap.tVap` |
+| `nhatDo(ten, t, opts)` | `canh-mau-2.html:1218`, `1219` | `const nhat = CD.nhatDo("butChi", local, nhatOpts);` — cúi nhặt rồi đứng, nối thẳng sang `duaCho` không nhảy |
+| `voiLay(ten, tuDau, denDau, t, moc)` | `canh-mau-2.html:1423` | `const layThuoc = CD.voiLay("thuocKe", [thuocRest.ax, thuocRest.objY], [thuocLift.ax, thuocLift.objY], local, { tBatDau: 2.05, tCham: 2.85, tNam: 3.12, tDen: 4.10 });` — đồ chỉ rời mặt khi `t >= tNam` |
+| `datXuong(ten, tuDau, denDau, t, moc)` | `canh-mau-2.html:1418` | `const dat = CD.datXuong("butChi", [butStart.ax, butStart.objY], [butRest.ax, butRest.objY], local, { tBatDau: 0.25, tDat: 1.15, tNha: 1.38, tXong: 1.92 });` |
+| `duaCho(ten, tuTay, denTay, t, moc)` | `canh-mau-2.html:1226` | `const trao = CD.duaCho("butChi", lanHoldPt, namHoldPt, local, { diemTrao: midHand, tBatDau: 2.15, tCham: 3.05, tChuyen: 3.45, tXong: 4.55 });` — giữ chung rồi đổi chủ nguyên tử tại `diemTrao` |
+| `roiNay(ten, tuDau, matDat, t, opts)` | `canh-mau-2.html:968`, `969`, `986`, `993`, `996`, `1094` | `const hop = CD.roiNay("hopBut", startHand, groundY, local, { ...hopOpts, theNam: "hop", tiLe: tiLeCm });` — rơi nảy, lăn và nằm phẳng `0°` (`hop` / `dai`) |
+| `songDong(t, hatGiong, opts)` | `canh-mau-2.html:853`, `941`, `1210–1211`, `1321`, `1434` | `const lifeNam = CD.songDong(t, 11, { gio: 0.16 }); const lifeLan = CD.songDong(t, 29, { gio: 0.16 });` — hai nhân vật lệch nhịp thở/chớp mắt |
+| `nhinTheo(vat, viTriDau, t, opts)` | `canh-mau-2.html:990`, `1243–1244`, `1433` | `const nhinNam = CD.nhinTheo(() => viTriBut, [namX, baseHeadY], local, { treDau: 0.18 });` — mắt nhìn trước, đầu quay sau `0.18s` |
+| `mayQuay(moc, t, opts)` | `canh-mau-2.html:854`, `942` (`rung`), `1108`, `1328`, `1383`, `1473` | `const cam = CD.mayQuay([{ t: 0, x: -6, y: 0, zoom: 1.0 }, { t: 4.6, x: 10, y: 4, zoom: 1.035 }], local, { W: LW, H: LH, overdrawX: 340, overdrawY: 160 });` |
+| Góc cận `Shots.canHaiNguoi` / `canNuaNguoi` | `canh-mau-2.html:1247`, `1338` | `S.canHaiNguoi(c, t, { W: LW, H: LH, s, veNen, veNhanVat });` · `S.canNuaNguoi(c, t, { W: LW, H: LH, ben: "trai", cam, veNen, veNhanVat });` |
+| Tiện ích `easeTheoTen` / `diemCong` | `canh-mau-2.html:1507`, `1555`, `1557` | `const drawU = CD.easeTheoTen(K.clamp((local - 0.90) / 2.30, 0, 1), "muot");` · `penTip = CD.diemCong(restTip, [zeroX, rulerTopY - 2.0], enterU, 26, true);` |
+
+---
+
+## 12. Hàm chuyển động trọn gói, thế nằm `roiNay` & góc cận mới
+
+> Kiểm tra trực quan cả `16:9` (`1200×675`) và `9:16` (`675×1200`) tại [xem-chuyen-dong.html](xem-chuyen-dong.html).
+
+| Hàm | Ví dụ gọi ngắn |
+| --- | --- |
+| `CD.roiNay(..., { theNam, tiLe })` | `const pen = CD.roiNay("butChi", [x0, y0], groundY, t, { tBatDau: 0.2, vx: 180, vy: -140, tiLe, theNam: "dai" });` — tự chọn `"tron" \| "dai" \| "hop"`, chuyển mượt góc xoay về `0°`/`180°` và bù đáy không lún |
+| `CD.vapGuong(t, opts)` | `const v = CD.vapGuong(t, { s: 1, flip: false, tocDo: 135 }); Items.banNam(baseX + v.dichX, groundY, { s: 1, flip: v.flip, huong: "ngang", pose: v.pose });` — khớp `diBo`, trả về `v.tVap` để làm rơi đồ |
+| `CD.giatMinh(t, opts)` | `const g = CD.giatMinh(t, { s: 1, flip: false }); Items.banNam(baseX + g.dichX, groundY, { s: 1, huong: "ngang", bieuCam: g.bieuCam, pose: g.pose });` |
+| `CD.nhatDo(ten, t, opts)` | `const nh = CD.nhatDo("butChi", t, { s: 1, flip: false, baseX, groundY, viTriVat });` — chỉ rời đất khi `t >= nh.tNam`, dùng chung cờ `oTrongTay / datTrenBan / doNam` như `voiLay` |
+| `CD.ngoiXuong(t, opts)` | `const ng = CD.ngoiXuong(t, { s: 1, flip: false }); Items.banNam(baseX + ng.dichX, groundY, { s: 1, huong: "ngang", pose: ng.pose });` |
+| `CD.dungLen(t, opts)` | `const dl = CD.dungLen(t, { s: 1, flip: false }); Items.banNam(baseX + dl.dichX, groundY, { s: 1, huong: "ngang", pose: dl.pose });` |
+| `CD.chayDung(t, opts)` | `const cd = CD.chayDung(t, { s: 1, flip: false, tocDo: 230 }); Items.banNam(baseX + cd.dichX, groundY, { s: 1, huong: "ngang", pose: cd.pose });` |
+| `Shots.canNuaNguoi(ctx, t, opts)` | `Shots.canNuaNguoi(ctx, t, { W, H, veNen, veNhanVat: (c, inf) => Items.banNam(inf.x, inf.y, { s: inf.s, huong: "cheo" }) });` — mặt chiếm ~27–28% H |
+| `Shots.canHaiNguoi(ctx, t, opts)` | `Shots.canHaiNguoi(ctx, t, { W, H, veNen, veNhanVatA: (c, a) => ..., veNhanVatB: (c, b) => ... });` |
+| `Shots.quaVai(ctx, t, opts)` | `Shots.quaVai(ctx, t, { W, H, ben: "trai", veNen, veNhanVatChinh: (c, ch) => ..., veNhanVatPhu: (c, ph) => ... });` |
+| `Shots.canTay(ctx, t, opts)` | `Shots.canTay(ctx, t, { W, H, veNen, veDoVat, veTay: (c, inf) => inf.veCanTay(inf.cx, inf.cy, { pinch: 0.8 }) });` — tay áo dài ra ngoài khung |
+| `Shots.tuTrenXuong(ctx, t, opts)` | `Shots.tuTrenXuong(ctx, t, { W, H, veNen, veDoVat, veTay: (c, inf) => inf.veCanTay(...) });` |
+| `Shots.satDat(ctx, t, opts)` | `Shots.satDat(ctx, t, { W, H, veNen, veDoVat, veNhanVat, veTienCanh });` |
+| `Shots.drawCloseupPortrait(c, t, opts)` | `Shots.drawCloseupPortrait(c, t, { x, y, faceRx, faceRy, gioiTinh: "nu", toc: "haiBim", expr: "suyNghi", speaking: false });` — mặc định 3/4, tỉ lệ mắt/mũi/miệng/tóc khớp `item.js`, bỏ lông mi |

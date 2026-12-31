@@ -1074,30 +1074,55 @@
         break;
       }
       case "ngoi": {
-        pose.hipX = -10;
-        pose.hipY = -56;
-        pose.torsoLean = 0.06;
-        pose.lFoot = isSide ? [28, -8] : [22, -8];
-        pose.rFoot = isSide ? [34, -8] : [36, -8];
-        pose.lHand = isSide ? [30, -78] : [14, -72];
-        pose.rHand = isSide ? [40, -78] : [30, -72];
-        pose.elbowBendL = 1;
-        pose.elbowBendR = 1;
+        if (view === "thang") {
+          pose.hipX = 0;
+          pose.hipY = -56;
+          pose.torsoLean = 0;
+          pose.lFoot = [-14, -8];
+          pose.rFoot = [14, -8];
+          pose.lHand = [-22, -68];
+          pose.rHand = [22, -68];
+          pose.elbowBendL = 1;
+          pose.elbowBendR = -1;
+        } else {
+          pose.hipX = -10;
+          pose.hipY = -56;
+          pose.torsoLean = 0.06;
+          pose.lFoot = isSide ? [28, -8] : [22, -8];
+          pose.rFoot = isSide ? [34, -8] : [36, -8];
+          pose.lHand = isSide ? [30, -78] : [14, -72];
+          pose.rHand = isSide ? [40, -78] : [30, -72];
+          pose.elbowBendL = 1;
+          pose.elbowBendR = 1;
+        }
         break;
       }
       case "goPhim": {
-        pose.hipX = -10;
-        pose.hipY = -58;
-        pose.torsoLean = 0.14;
-        pose.headTilt = 0.09;
-        pose.lFoot = isSide ? [24, -8] : [22, -8];
-        pose.rFoot = isSide ? [34, -8] : [36, -8];
         const tap1 = Math.sin(t * 20) * 3.0;
         const tap2 = Math.cos(t * 22) * 3.0;
-        pose.lHand = [40, -90 + tap1];
-        pose.rHand = [48, -89 + tap2];
-        pose.elbowBendL = 1;
-        pose.elbowBendR = 1;
+        if (view === "thang") {
+          pose.hipX = 0;
+          pose.hipY = -56;
+          pose.torsoLean = 0;
+          pose.headTilt = 0.04;
+          pose.lFoot = [-14, -8];
+          pose.rFoot = [14, -8];
+          pose.lHand = [-14, -74 + tap1];
+          pose.rHand = [14, -73 + tap2];
+          pose.elbowBendL = 1;
+          pose.elbowBendR = -1;
+        } else {
+          pose.hipX = -10;
+          pose.hipY = -58;
+          pose.torsoLean = 0.14;
+          pose.headTilt = 0.09;
+          pose.lFoot = isSide ? [24, -8] : [22, -8];
+          pose.rFoot = isSide ? [34, -8] : [36, -8];
+          pose.lHand = [40, -90 + tap1];
+          pose.rHand = [48, -89 + tap2];
+          pose.elbowBendL = 1;
+          pose.elbowBendR = 1;
+        }
         break;
       }
       case "vayTay": {
@@ -1518,8 +1543,27 @@
     const legLen2 = 44;
     const hipL = isSide ? [hipX - 2, hipY] : is34 ? [hipX - 6, hipY] : [hipX - 10, hipY];
     const hipR = isSide ? [hipX + 2, hipY] : is34 ? [hipX + 7, hipY] : [hipX + 10, hipY];
-    const ikLegL = solveIK(hipL[0], hipL[1], pose.lFoot[0], pose.lFoot[1], legLen1, legLen2, pose.kneeBend);
-    const ikLegR = solveIK(hipR[0], hipR[1], pose.rFoot[0], pose.rFoot[1], legLen1, legLen2, pose.kneeBend);
+    const kbL = pose.kneeBendL ?? pose.kneeBend;
+    const kbR = pose.kneeBendR ?? pose.kneeBend;
+    // Khi ngồi hướng thẳng ("thang"), 2D IK không rút ngắn được đùi theo trục sâu (+Z), dễ gây gập hai gối cùng bên (<<)
+    // hoặc bè như chân ếch (<>). Tự thu ngắn đùi hướng về phía người xem nếu không truyền riêng kneeBendL/kneeBendR
+    // (kể cả khi người gọi chỉ đặt pose.hipY >= -74 mà quên truyền hanhDong: "ngoi").
+    const hipSeated = pose.hipY >= -74 && action !== "nhay" && action !== "chay" && action !== "di";
+    const isFrontSeated = !isSide && !is34
+      && (action === "ngoi" || action === "goPhim" || hipSeated)
+      && cfg.pose?.kneeBendL === undefined
+      && cfg.pose?.kneeBendR === undefined;
+    const solveFrontSeatedLeg = (hip, foot, side) => {
+      const kx = lerp(hip[0], foot[0], 0.35) + side * 1.6;
+      const ky = hip[1] + clamp((foot[1] - hip[1]) * 0.34, 10, 18);
+      return { jx: kx, jy: ky, ex: foot[0], ey: foot[1] };
+    };
+    const ikLegL = isFrontSeated
+      ? solveFrontSeatedLeg(hipL, pose.lFoot, -1)
+      : solveIK(hipL[0], hipL[1], pose.lFoot[0], pose.lFoot[1], legLen1, legLen2, kbL);
+    const ikLegR = isFrontSeated
+      ? solveFrontSeatedLeg(hipR, pose.rFoot, 1)
+      : solveIK(hipR[0], hipR[1], pose.rFoot[0], pose.rFoot[1], legLen1, legLen2, kbR);
 
     const shL = isSide ? [-1, -48] : is34 ? [-11, -48] : [-16, -48];
     const shR = isSide ? [2, -48] : is34 ? [12, -48] : [16, -48];
@@ -1539,8 +1583,29 @@
     const rh = toTorsoLocal(pose.rHand);
     const armLen1 = 29;
     const armLen2 = 27;
-    const ikArmL = solveIK(shL[0], shL[1], lh[0], lh[1], armLen1, armLen2, pose.elbowBendL);
-    const ikArmR = solveIK(shR[0], shR[1], rh[0], rh[1], armLen1, armLen2, pose.elbowBendR);
+    // Khi ngồi hướng thẳng đặt tay lên bàn, 2D IK đẩy khuỷu bè ngang ngang vai ("cánh cua") vì cẳng tay chưa rút ngắn (+Z).
+    // Blend mượt sang tư thế khuỷu buông tự nhiên cạnh sườn khi tay nằm phía dưới vai trong vùng mặt bàn.
+    const frontDeskArm = !isSide && !is34 && (cfg.tayTrenBan || action === "goPhim" || hipSeated);
+    const applyFrontDeskElbow = (sh, hand, ikArm, side) => {
+      if (!frontDeskArm) return ikArm;
+      const dx = hand[0] - sh[0];
+      const dy = hand[1] - sh[1];
+      const rawDist = Math.hypot(dx, dy);
+      if (dy <= 10 || rawDist >= 55) return ikArm;
+      const blend = smoothstep(10, 24, dy) * smoothstep(55, 44, rawDist) * smoothstep(38, 22, Math.abs(dx));
+      if (blend <= 0.001) return ikArm;
+      const foreshorten = clamp((55 - rawDist) / 28, 0, 1);
+      const natX = sh[0] + side * (3.5 + 4.0 * foreshorten) + clamp(dx * 0.48, -12, 12);
+      const natY = sh[1] + clamp(dy * 0.72 + 4 * foreshorten, 12, 28.5);
+      return {
+        jx: lerp(ikArm.jx, natX, blend),
+        jy: lerp(ikArm.jy, natY, blend),
+        ex: ikArm.ex,
+        ey: ikArm.ey,
+      };
+    };
+    const ikArmL = applyFrontDeskElbow(shL, lh, solveIK(shL[0], shL[1], lh[0], lh[1], armLen1, armLen2, pose.elbowBendL), -1);
+    const ikArmR = applyFrontDeskElbow(shR, rh, solveIK(shR[0], shR[1], rh[0], rh[1], armLen1, armLen2, pose.elbowBendR), 1);
 
     // Gaze tracking (local `lookAt` or world `lookAtWorld`)
     const headLocal = torsoToChar([0, -86 + pose.headOffsetY]);
@@ -1573,7 +1638,7 @@
     };
 
     return {
-      cfg, action, expr, view, isSide, is34, pose,
+      cfg, action, expr, view, isSide, is34, isFrontSeated, pose,
       hipX, hipY, hipL, hipR, ikLegL, ikLegR,
       shL, shR, ikArmL, ikArmR, gazeX, gazeY, anchors,
     };
@@ -1587,7 +1652,7 @@
     withItemTransform(x, y, opts, (c, o, t) => {
       const rig = solveHumanRig(x, y, o, defaults, t);
       const {
-        cfg, action, expr, view, isSide, is34, pose,
+        cfg, action, expr, view, isSide, is34, isFrontSeated, pose,
         hipX, hipY, hipL, hipR, ikLegL, ikLegR,
         shL, shR, ikArmL, ikArmR, gazeX, gazeY, anchors,
       } = rig;
@@ -1630,12 +1695,23 @@
         const baseShadowW = isSide ? 24 : is34 ? 28 : 30;
         groundShadow(0, 0, lerp(baseShadowW, 16, airLift), lerp(5.5, 3, airLift));
 
+        const drawFrontLeg = (hip, ik, col, strokeCol) => {
+          if (isFrontSeated) {
+            // Đùi thu ngắn tạo chiều sâu + cẳng chân thả thẳng tự nhiên dưới gầm bàn
+            limb(hip[0], hip[1], ik.jx, ik.jy, ik.jx, ik.jy, shadeHex(col, -0.14), 13.6, 11.0, strokeCol);
+            limb(ik.jx, ik.jy, ik.jx, ik.jy, ik.ex, ik.ey, col, 12.6, 10.0, strokeCol);
+            oval(ik.jx, ik.jy, 5.2, 4.6, col, null, 0);
+          } else {
+            limb(hip[0], hip[1], ik.jx, ik.jy, ik.ex, ik.ey, col, 12.6, 10, strokeCol);
+          }
+        };
+
         // Back leg first (trimmer colored editorial ink!)
-        limb(hipL[0], hipL[1], ikLegL.jx, ikLegL.jy, ikLegL.ex, ikLegL.ey, shadeHex(pants, -0.14), 12.6, 10, shadeHex(pants, -0.45));
+        drawFrontLeg(hipL, ikLegL, shadeHex(pants, -0.14), shadeHex(pants, -0.45));
         drawShoe(ikLegL.ex, ikLegL.ey, pose.showFootAngleL, view, shadeHex(shoe, -0.14));
 
         // Front leg
-        limb(hipR[0], hipR[1], ikLegR.jx, ikLegR.jy, ikLegR.ex, ikLegR.ey, pants, 12.6, 10, shadeHex(pants, -0.42));
+        drawFrontLeg(hipR, ikLegR, pants, shadeHex(pants, -0.42));
         drawShoe(ikLegR.ex, ikLegR.ey, pose.showFootAngleR, view, shoe);
       }
 

@@ -60,6 +60,22 @@
 | `Shots.duongDiHoc.toan(t, opts)` | Toàn (người ~31% H) | Đường làng 4 lớp parallax bất đối xứng, mây mượt, chân khóa theo `walkDist` |
 | `Shots.duongDiHoc.trung(t, opts)` | Trung (từ hông lên) | Hàng rào gỗ + cây bụi nhiều cao độ, cành tiền cảnh góc trên phải |
 | `Shots.duongDiHoc.canMat(t, opts)` | Cận mặt (mặt ~52% H) | Cận mặt bạn nam nhìn theo chim, gió nhẹ lay tóc/khăn quàng |
+| `Shots.canNuaNguoi(ctx, t, opts)` | Nửa người (mặt ~27% H) | Góc cận 1 nhân vật `item.js`, nhận nền/đồ vật từ ngoài, hỗ trợ `16:9` & `9:16` |
+| `Shots.canHaiNguoi(ctx, t, opts)` | Hai người (mặt ~25–27% H) | Góc cận 2 nhân vật `item.js` đối diện nhau (xếp chéo trên `9:16`) |
+| `Shots.quaVai(ctx, t, opts)` | Qua vai (mặt chính ~26% H) | Quay qua vai nhân vật phụ mép khung nhìn vào nhân vật chính `item.js` |
+| `Shots.canTay(ctx, t, opts)` | Cận bàn tay | Tay & vật đang cầm/chạm, tay áo kéo dài quá mép khung không cụt |
+| `Shots.tuTrenXuong(ctx, t, opts)` | Từ trên xuống | Mặt bàn/vở nhìn thẳng từ trên, tay vươn từ mép ngoài vào |
+| `Shots.satDat(ctx, t, opts)` | Sát đất | Góc thấp đường chân trời cao, vật lăn dừng cạnh giày, chừa phụ đề |
+
+## Động tác trọn gói (`ChuyenDong` trong `chuyen-dong.js`)
+| hàm | mô tả ngắn | mốc trả về chính |
+| --- | --- | --- |
+| `ChuyenDong.vapGuong(t, opts)` | Đang đi (`diBo`) → mũi chân khựng → lao tới vung tay → 2 bước vội → đứng vững | `tVap, tKhung, tLao, tBuoc1, tBuoc2, tVung, tXong` |
+| `ChuyenDong.giatMinh(t, opts)` | Giật nảy rụt tay che ngực → bước lùi 2 nhịp → ổn định | `tGiat, tLui, tDung, tXong` |
+| `ChuyenDong.nhatDo(ten, t, opts)` | Cúi nhặt bằng tay phải chạm vật → đứng dậy cầm (đổi chủ như `voiLay`) | `tCham, tNam, tDung, tXong` |
+| `ChuyenDong.ngoiXuong(t, opts)` | Chồm nhẹ đưa hông lùi xuống ghế 90°, hai chân đứng yên 0 trượt | `tHa, tNgoi, tXong` |
+| `ChuyenDong.dungLen(t, opts)` | Chồm người về trước đạp chân đứng thẳng từ ghế, 0 trượt | `tChom, tDung, tXong` |
+| `ChuyenDong.chayDung(t, opts)` | Đang chạy (`diBo` run) → chân trước cắm phanh ngả sau → đứng vững | `tPhanh, tPhanh1, tDung, tXong` |
 
 ## Mẫu cảnh khởi động dạng chuỗi cú máy (`Scenes` trong `scenes.js`)
 | tên | cấu trúc cú máy | tham số chính |

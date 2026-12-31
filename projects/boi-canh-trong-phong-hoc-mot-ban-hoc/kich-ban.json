@@ -1,0 +1,151 @@
+{
+  "ten": "Mẹo đo thể tích viên sỏi bằng bình nước",
+  "loaiVideo": "khoi-dong",
+  "khungHinh": "16:9",
+  "thoiLuongMucTieu": 35,
+  "tenBaiHoc": "Toán tiểu học · Đo thể tích vật có hình dạng đặc biệt",
+  "loiThoai": [
+    {
+      "ma": "c1",
+      "nguoiNoi": "nam",
+      "noiDung": "Này cậu, làm sao đo thể tích viên sỏi méo mó này nhỉ?"
+    },
+    {
+      "ma": "c2",
+      "nguoiNoi": "nam",
+      "noiDung": "Chỗ nào cũng lồi lõm, thước thẳng chẳng áp sát được."
+    },
+    {
+      "ma": "c3",
+      "nguoiNoi": "nu",
+      "noiDung": "Không đo dài, rộng, cao được thì tính kiểu gì đây?"
+    },
+    {
+      "ma": "c4",
+      "nguoiNoi": "nu",
+      "noiDung": "Ơ, nhìn chiếc bình chia độ đựng hai trăm mi-li-lít nước kia!"
+    },
+    {
+      "ma": "c5",
+      "nguoiNoi": "nam",
+      "noiDung": "À! Mình nhớ ra mẹo đo bằng nước rồi!"
+    },
+    {
+      "ma": "c6",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình thả nhẹ viên sỏi chìm hẳn xuống đáy bình nhé."
+    },
+    {
+      "ma": "c7",
+      "nguoiNoi": "nu",
+      "noiDung": "Ồ, nước dâng đúng vạch hai trăm năm mươi mi-li-lít!"
+    },
+    {
+      "ma": "c8",
+      "nguoiNoi": "nam",
+      "noiDung": "Lấy hai trăm năm mươi trừ hai trăm, ra năm mươi mi-li-lít!"
+    },
+    {
+      "ma": "c9",
+      "nguoiNoi": "nu",
+      "noiDung": "Đo gián tiếp hay quá! Cùng học cách đo thể tích nhé!"
+    }
+  ],
+  "cuMay": [
+    {
+      "ma": "m1",
+      "gocMay": "toan",
+      "diaDiem": "lopHoc",
+      "thayGi": "Phòng học tiểu học sáng sủa. BanNam và banNu ngồi cạnh banHoc có đặt voGhi, thuocKe, vienSoi lồi lõm và bình chia độ ở góc bàn.",
+      "hanhDong": "BanNam giơ viên sỏi xoay qua xoay lại trước mặt, tay kia cầm thuocKe định đo; banNu nghiêng người nhìn sang tò mò.",
+      "tuongTac": "banNam cầm vienSoi và thuocKe",
+      "mayDiChuyen": "Đứng yên",
+      "cauThoai": ["c1"],
+      "thoiLuongToiThieu": 3.5
+    },
+    {
+      "ma": "m2",
+      "gocMay": "tu-tren-xuong",
+      "diaDiem": "lopHoc",
+      "thayGi": "Nhìn thẳng xuống mặt banHoc gỗ, có vienSoi hình dạng kỳ quái nhiều chỗ uốn lượn nằm cạnh thuocKe 20 cm và voGhi.",
+      "hanhDong": "Hai bàn tay banNam xoay vienSoi đủ mọi góc độ, cố áp cạnh thuocKe thẳng vào viên sỏi rồi bất lực đặt thước xuống bàn.",
+      "tuongTac": "Tay banNam xoay vienSoi và áp thuocKe",
+      "mayDiChuyen": "Đứng yên",
+      "cauThoai": ["c2"],
+      "thoiLuongToiThieu": 3.8
+    },
+    {
+      "ma": "m3",
+      "gocMay": "can-hai-nguoi",
+      "diaDiem": "lopHoc",
+      "thayGi": "BanNam và banNu đối diện nhau bên banHoc, trên bàn là thuocKe và vienSoi.",
+      "hanhDong": "BanNam nhún vai, vẻ mặt bối rối thắc mắc; banNu chống cằm suy nghĩ rồi liếc nhìn sang góc bàn bên phải.",
+      "tuongTac": "không có",
+      "mayDiChuyen": "Lia nhẹ sang phải",
+      "cauThoai": ["c3"],
+      "thoiLuongToiThieu": 3.6
+    },
+    {
+      "ma": "m4",
+      "gocMay": "can-do-vat",
+      "diaDiem": "lopHoc",
+      "thayGi": "Cận chiếc bình chia độ thủy tinh trong suốt đặt trên mặt banHoc có bóng tiếp xúc rõ, bên trong chứa nước xanh nhạt ngang đúng vạch 200 ml.",
+      "hanhDong": "Mặt nước khẽ dao động nhẹ rồi lắng yên ngay vạch 200 ml, vạch chia độ hiện rõ nét.",
+      "tuongTac": "không có",
+      "mayDiChuyen": "Phóng chậm vào vạch 200 ml",
+      "cauThoai": ["c4"],
+      "thoiLuongToiThieu": 3.8
+    },
+    {
+      "ma": "m5",
+      "gocMay": "can-mat",
+      "diaDiem": "lopHoc",
+      "thayGi": "Cận mặt banNam trên nền lopHoc dịu, đôi mắt sáng bừng lên vẻ mừng rỡ; biểu tượng bongDen bật sáng bên cạnh đầu.",
+      "hanhDong": "BanNam mở to mắt ngạc nhiên, miệng cười tươi như vừa nảy ra sáng kiến hay.",
+      "tuongTac": "không có",
+      "mayDiChuyen": "Đứng yên",
+      "cauThoai": ["c5"],
+      "thoiLuongToiThieu": 3.0
+    },
+    {
+      "ma": "m6",
+      "gocMay": "can-tay",
+      "diaDiem": "lopHoc",
+      "thayGi": "Cận bàn tay banNam phía trên miệng bình chia độ trong suốt có mực nước ở vạch 200 ml.",
+      "hanhDong": "Bàn tay cẩn thận buông vienSoi rơi nhẹ và chìm hẳn xuống đáy bình chia độ, tạo vài bọt khí nhỏ.",
+      "tuongTac": "Tay banNam thả vienSoi vào bình chia độ",
+      "mayDiChuyen": "Hạ nhẹ theo viên sỏi",
+      "cauThoai": ["c6"],
+      "thoiLuongToiThieu": 3.8
+    },
+    {
+      "ma": "m7",
+      "gocMay": "can-do-vat",
+      "diaDiem": "lopHoc",
+      "thayGi": "Cận thân bình chia độ trên mặt banHoc, vienSoi nằm yên dưới đáy bình.",
+      "hanhDong": "Mực nước trong bình dâng vọt từ vạch 200 ml lên chạm đúng vạch 250 ml, làm nổi bật khoảng chênh lệch 50 ml.",
+      "tuongTac": "vienSoi nằm chìm trong bình chia độ",
+      "mayDiChuyen": "Phóng chậm vào vạch 250 ml",
+      "cauThoai": ["c7"],
+      "thoiLuongToiThieu": 3.8
+    },
+    {
+      "ma": "m8",
+      "gocMay": "trung",
+      "diaDiem": "lopHoc",
+      "thayGi": "BanNam và banNu đứng sau banHoc cạnh bình chia độ đang chỉ 250 ml và thuocKe nằm yên trên bàn.",
+      "hanhDong": "BanNam reo lên thích thú, một tay chỉ vào bình nước; banNu vỗ tay vui vẻ rồi quay mặt về phía khán giả mời vào bài học.",
+      "tuongTac": "banNam chỉ tay vào bình chia độ",
+      "mayDiChuyen": "Đứng yên",
+      "cauThoai": ["c8", "c9"],
+      "thoiLuongToiThieu": 5.5
+    }
+  ],
+  "daoCu": {
+    "daCo": ["lopHoc", "banHoc", "banNam", "banNu", "thuocKe", "voGhi", "bongDen"],
+    "conThieu": [
+      "vienSoi (viên sỏi nhỏ lồi lõm, hình dạng kỳ quái cầm vừa tay, cỡ ~5x4 cm)",
+      "binhChiaDo (bình chia độ thủy tinh trong suốt có vạch 200 ml và 250 ml, thấy rõ viên sỏi chìm bên trong và mực nước dâng)"
+    ]
+  }
+}

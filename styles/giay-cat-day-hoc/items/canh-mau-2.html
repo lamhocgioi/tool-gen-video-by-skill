@@ -232,11 +232,11 @@
   const DUR = 30.0;
   const CUTS = [0, 5.0, 8.8, 12.2, 17.6, 21.0, 25.6];
   const SHOT_NAMES = [
-    "C1 · Toàn sân trường",
-    "C2 · Vấp đá & rơi hộp bút",
+    "C1 · Toàn cổng trường",
+    "C2 · Vấp đá (máy thấp)",
     "C3 · Cận thấp bút lăn",
-    "C4 · Nhặt & đưa bút",
-    "C5 · Cận mặt Nam",
+    "C4 · Dưới gốc cây nhặt & đưa bút",
+    "C5 · Cận nửa người Nam",
     "C6 · Trong lớp lấy thước",
     "C7 · Cận trên xuống kẻ 12 cm",
   ];
@@ -434,6 +434,174 @@
     for (let fx = -420 - fgOff; fx <= LW + 440; fx += 380) {
       K.shape(`M${fx - 34} ${LH + 40}Q${fx - 18} ${LH - 68} ${fx + 6} ${LH - 106}Q${fx - 4} ${LH - 48} ${fx + 18} ${LH + 40}Z`, YARD.grassFront, null, 0);
       K.shape(`M${fx + 22} ${LH + 40}Q${fx + 40} ${LH - 56} ${fx + 66} ${LH - 88}Q${fx + 56} ${LH - 40} ${fx + 78} ${LH + 40}Z`, YARD.grassFrontDark, null, 0);
+    }
+  }
+
+  // --- C1: CỔNG TRƯỜNG (nền riêng cho cảnh toàn mở đầu, cùng bảng màu nắng sáng YARD) ---
+  function veCongTruong(c, LW, LH, groundY, walkDist, P) {
+    const wallY = groundY - (P ? 90 : 76);
+    const gateCx = (P ? 430 : 740) - walkDist * 0.24;
+    const gateW = P ? 260 : 310;
+    const pillW = P ? 56 : 64;
+    const pillH = P ? 255 : 228;
+    const gL = gateCx - gateW * 0.5;
+    const gR = gateCx + gateW * 0.5;
+
+    // Dãy phòng học mái ngói phía sau cổng
+    const schX = gateCx + (P ? 10 : 80);
+    const schBase = wallY + 4;
+    K.roundRect(schX - 240, schBase - 140, 480, 140, 3, YARD.wallHouse, K.INK.cream, 1.7);
+    K.poly([[schX - 266, schBase - 140], [schX - 210, schBase - 196], [schX + 210, schBase - 196], [schX + 266, schBase - 140]], YARD.roof, K.INK.terra, 1.8);
+    for (const wx of [-160, -80, 0, 80, 160]) {
+      K.roundRect(schX + wx - 20, schBase - 102, 40, 48, 2, "#B8D6DB", K.INK.wood, 1.2);
+      K.strokeLine(schX + wx, schBase - 102, schX + wx, schBase - 54, "#FFF8E6", 1.5);
+    }
+    // Cột cờ sân trường trong cổng
+    K.strokeLine(gateCx - 16, schBase, gateCx - 16, schBase - 245, "#6E6A63", 3.2);
+    K.poly([[gateCx - 16, schBase - 242], [gateCx + 28, schBase - 228], [gateCx - 16, schBase - 214]], "#D44738", K.INK.terra, 1.2);
+
+    // Hàng cây xanh phía sau tường trường
+    K.drawScallopedCrown(gL - 150, wallY - 128, 126, 86, YARD.treeTop, YARD.treeBot, 19);
+    K.drawScallopedCrown(gR + 170, wallY - 140, 138, 92, "#6E854A", "#3D5533", 41);
+
+    // Tường gạch thấp hai bên cổng
+    K.roundRect(-420, wallY - 96, Math.max(0, gL + 420), 102, 2, "#EFE2C1", K.INK.cream, 1.6);
+    K.roundRect(gR, wallY - 96, LW + 460 - gR, 102, 2, "#EFE2C1", K.INK.cream, 1.6);
+    // Dải gạch nóc tường
+    K.roundRect(-420, wallY - 106, Math.max(0, gL + 420), 12, 2, "#D28162", K.INK.terra, 1.4);
+    K.roundRect(gR, wallY - 106, LW + 460 - gR, 12, 2, "#D28162", K.INK.terra, 1.4);
+
+    // Cánh cổng sắt mở rộng hai bên đón học sinh
+    for (const side of [-1, 1]) {
+      const gx0 = side < 0 ? gL : gR;
+      const gx1 = gx0 + side * (-58);
+      const xMin = Math.min(gx0, gx1);
+      K.roundRect(xMin, wallY - 134, 58, 136, 2, "rgba(63,86,96,0.18)", "#38505A", 2.0);
+      for (let i = 1; i <= 3; i++) {
+        const bx = xMin + i * 14.5;
+        K.strokeLine(bx, wallY - 132, bx, wallY, "#38505A", 2.2);
+      }
+      K.strokeLine(xMin, wallY - 96, xMin + 58, wallY - 96, "#38505A", 2.0);
+      K.strokeLine(xMin, wallY - 40, xMin + 58, wallY - 40, "#38505A", 2.0);
+    }
+
+    // Hai trụ cổng vững chắc + chóp mái gạch + vòm bảng tên trường
+    for (const px of [gL - pillW, gR]) {
+      K.roundRect(px, wallY - pillH, pillW, pillH + 10, 4, "#F6E7CB", K.INK.wood, 2.0);
+      K.roundRect(px + pillW * 0.62, wallY - pillH + 4, pillW * 0.36, pillH + 4, 0, "#E3CFA8", null, 0);
+      K.roundRect(px - 8, wallY - pillH - 14, pillW + 16, 18, 3, YARD.roof, K.INK.terra, 1.8);
+      K.roundRect(px + 10, wallY - pillH + 34, pillW - 20, 42, 3, "#EFE2C1", K.INK.cream, 1.3);
+    }
+    // Bảng tên trường vắt ngang trên cổng
+    const signW = gateW + pillW * 2 - 20;
+    const signX = gateCx - signW * 0.5;
+    const signY = wallY - pillH - 54;
+    K.roundRect(signX, signY, signW, 44, 6, "#2E5A4F", K.INK.slate, 2.0);
+    K.roundRect(signX + 6, signY + 5, signW - 12, 34, 4, "#3A6E61", "#E7C67A", 1.5);
+    K.drawText("TRƯỜNG TIỂU HỌC BÌNH MINH", gateCx, signY + 23, { size: P ? 18 : 21, weight: 800, color: "#FFF8E6" });
+  }
+
+  // --- C2: ĐOẠN ĐƯỜNG KHÁC (góc máy THẤP hơn C1: chân trời hạ thấp, rặng hoa cúc, tường rào gạch lấp ló) ---
+  function veDuongThap(c, LW, LH, groundY, walkDist, P, t) {
+    // Chân trời đặt rất cao/thấp hợp lý cho máy thấp nhìn hơi chếch lên
+    const roadTopY = groundY - (P ? 84 : 74);
+    K.washBackdrop(-380, -180, LW + 760, roadTopY + 200, YARD.skyTop, YARD.skyBot, 0.42);
+    K.oval(LW * 0.80, P ? 200 : 120, 56, 56, YARD.sun, null, 0);
+    const clShift = (t * 8) % 1400;
+    K.drawSoftCloud(220 - clShift * 0.12, P ? 250 : 132, 0.8, "#FFFBE8");
+    K.drawSoftCloud(LW - 180 - clShift * 0.08, P ? 330 : 168, 0.65, "#FFFBE8");
+    // Bụi cây cao & tán cây vươn gần máy (cảm giác góc máy đặt thấp sát đường!)
+    const hedgeY = roadTopY - (P ? 12 : 8);
+    K.drawScallopedCrown(130, hedgeY - 96, 170, 128, "#839A58", "#4D663B", 33);
+    K.drawScallopedCrown(440, hedgeY - 56, 130, 88, "#7D9554", "#496138", 47);
+    K.drawScallopedCrown(LW - 140, hedgeY - 118, 195, 136, "#6E854A", "#395232", 61);
+    // Hàng cột điện gỗ & bờ tường thấp khác hẳn cổng trường ở C1
+    K.roundRect(-380, roadTopY - 46, LW + 760, 50, 0, "#E7D5B4", K.INK.cream, 1.5);
+    K.roundRect(-380, roadTopY - 52, LW + 760, 10, 0, "#BF7657", K.INK.terra, 1.4);
+    for (let px = -260; px <= LW + 340; px += 190) {
+      K.roundRect(px, roadTopY - 56, 16, 58, 2, "#E7D5B4", K.INK.cream, 1.3);
+    }
+    // Bụi hoa cúc vàng nhỏ ven tường
+    const r = K.rng(99);
+    for (let fx = -80; fx <= LW + 140; fx += 92) {
+      const fy = roadTopY - 4 - r() * 14;
+      K.oval(fx, fy, 26, 12, "#5D7A41", null, 0);
+      for (let j = 0; j < 2; j++) {
+        const dx = (r() - 0.5) * 24, dy = -6 - r() * 10;
+        K.oval(fx + dx, fy + dy, 5, 5, "#F6CB72", K.INK.wood, 0.9);
+        K.oval(fx + dx, fy + dy, 2, 2, "#C97538", null, 0);
+      }
+    }
+    // Mặt đường gạch/đất men rào (phần đường rộng dưới chân máy thấp)
+    veMatDuong(c, LW, LH, roadTopY, walkDist, P);
+    // Đường vỉa hè lát đá sát mép trên
+    for (let sx = -360 - ((walkDist % 96) + 96) % 96; sx <= LW + 400; sx += 96) {
+      K.roundRect(sx, roadTopY - 2, 92, 16, 3, "#DCD1B4", "#9E8D68", 1.1);
+    }
+  }
+
+  // --- C4 & C5: DƯỚI GỐC CÂY LỚN (thân cây to + rễ bám đất + tán lá che bóng nắng dịu) ---
+  function veGocCay(c, LW, LH, groundY, P, t, opts = {}) {
+    const camOffY = opts.camOffY ?? 0;
+    const isClose = !!opts.isClose;
+    // Nền trời & tường trường mờ xa sau tán lá (giữ cùng bảng màu nắng sáng!)
+    K.washBackdrop(-420, -480, LW + 840, LH + 960, YARD.skyTop, YARD.skyBot, 0.40);
+    // Đồi cỏ xanh & tường trường xa dịu nhẹ (mờ hậu cảnh)
+    K.oval(LW * 0.25, groundY - (isClose ? 140 : 120), 420, 180, "#BAC698", null, 0);
+    K.oval(LW * 0.85, groundY - (isClose ? 160 : 130), 380, 160, "#B0BD8D", null, 0);
+    if (!isClose) {
+      K.roundRect(LW * 0.08, groundY - 220, 260, 140, 3, "rgba(243,230,200,0.72)", null, 0);
+      K.poly([[LW * 0.06, groundY - 220], [LW * 0.08 + 130, groundY - 270], [LW * 0.08 + 280, groundY - 220]], "rgba(198,95,70,0.68)", null, 0);
+    }
+
+    // Mặt đất nền đất + cỏ quanh gốc cây
+    if (!isClose) {
+      const roadTop = groundY - (P ? 96 : 82);
+      veMatDuong(c, LW, LH, roadTop, 820, P);
+      // Bóng mát rộng của tán cây trên mặt đường
+      K.oval(LW * 0.5, groundY + 12, P ? 330 : 490, P ? 56 : 52, "rgba(63,89,54,0.22)", null, 0);
+    }
+
+    // Thân cây đại thụ lệch sang phải (hoặc trái ở C5), rễ cây bám chắc xuống đất!
+    const tx = opts.treeX ?? (P ? LW * 0.78 : LW * 0.84);
+    const trunkW = isClose ? (P ? 120 : 140) : (P ? 96 : 112);
+    const topY = -420;
+    K.shape(
+      `M${tx - trunkW * 0.62} ${groundY + 18}Q${tx - trunkW * 0.42} ${groundY - 120} ${tx - trunkW * 0.36} ${topY}L${tx + trunkW * 0.36} ${topY}Q${tx + trunkW * 0.42} ${groundY - 120} ${tx + trunkW * 0.68} ${groundY + 18}Z`,
+      YARD.trunk, K.INK.wood, 2.2
+    );
+    K.shape(
+      `M${tx + trunkW * 0.06} ${topY}L${tx + trunkW * 0.36} ${topY}Q${tx + trunkW * 0.42} ${groundY - 120} ${tx + trunkW * 0.68} ${groundY + 18}L${tx + trunkW * 0.14} ${groundY + 18}Z`,
+      K.shadeHex(YARD.trunk, -0.2), null, 0
+    );
+    // Rễ cây lớn & sọc vỏ cây
+    if (!isClose) {
+      K.shape(`M${tx - trunkW * 0.52} ${groundY - 22}Q${tx - trunkW * 1.15} ${groundY + 2} ${tx - trunkW * 1.45} ${groundY + 26}L${tx - trunkW * 0.4} ${groundY + 22}Z`, YARD.trunk, K.INK.wood, 1.9);
+      K.shape(`M${tx + trunkW * 0.52} ${groundY - 20}Q${tx + trunkW * 1.05} ${groundY + 4} ${tx + trunkW * 1.32} ${groundY + 28}L${tx + trunkW * 0.4} ${groundY + 22}Z`, K.shadeHex(YARD.trunk, -0.2), K.INK.wood, 1.9);
+    }
+    for (let gy = topY + 80; gy < groundY; gy += 95) {
+      K.strokeLine(tx - trunkW * 0.14, gy, tx - trunkW * 0.10, gy + 44, "rgba(56,40,43,0.28)", 2.0);
+    }
+
+    // Vòm lá rủ từ trên đầu (lốm đốm nắng vàng xuyên kẽ lá!)
+    const sway = Math.sin(t * 1.4) * 5;
+    const crownY = isClose ? (P ? 80 : 30) : (groundY - (P ? 560 : 450) + camOffY * 0.08);
+    K.drawScallopedCrown(tx - 170 + sway * 0.6, crownY, P ? 260 : 310, P ? 140 : 128, "#7E9454", "#435936", 17);
+    K.drawScallopedCrown(tx + 90 + sway, crownY - 24, P ? 240 : 280, P ? 132 : 120, "#6E854A", "#374F30", 29);
+    K.drawScallopedCrown(LW * 0.18 - sway * 0.5, crownY - 34, P ? 220 : 270, P ? 120 : 108, "#88A05E", "#4A6439", 47);
+
+    // Đốm nắng nhẹ qua tán lá
+    const r = K.rng(511);
+    for (let i = 0; i < 8; i++) {
+      K.oval(r() * LW, groundY - 120 - r() * 240, 14 + r() * 22, 10 + r() * 16, "rgba(255,244,196,0.24)", null, 0);
+    }
+    // Lá rụng quanh gốc cây
+    if (!isClose) {
+      for (let i = 0; i < 9; i++) {
+        const lx = LW * 0.16 + r() * LW * 0.72;
+        const ly = groundY + 4 + r() * 34;
+        K.oval(lx, ly, 7 + r() * 5, 3 + r() * 2, i % 2 === 0 ? "#C9964D" : "#9BA857", K.INK.wood, 0.9, r());
+      }
     }
   }
 
@@ -672,16 +840,16 @@
 
   // --- CÁC HÀM DỰNG 7 CÚ MÁY ---
 
-  // CÚ MÁY 1 (0.0 -> 5.0s): TOÀN — Nam đeo cặp đi bộ vào sân trường, cây gần trôi nhanh, nhà xa trôi chậm
+  // CÚ MÁY 1 (0.0 -> 5.0s): TOÀN CẢNH CỔNG TRƯỜNG — Nam đeo cặp đi bộ vào cổng trường
   function shot1(c, t, local, lay, metrics) {
     const { P, LW, LH } = lay;
     const boyS = P ? 1.50 : 1.02;
-    const boyX = P ? 305 : 430;
+    const boyX = P ? 260 : 390;
     const groundY = P ? 930 : 556;
     const roadTopY = groundY - (P ? 88 : 64);
 
     // Chuyển động đi bộ chuẩn tốc độ đều trong C1 (khớp 1:1 mặt đường => chân chạm đất trượt 0 px!)
-    const di = CD.diBo(local * (P ? 168 : 138), { s: boyS, strideLocal: 36, tocDo: P ? 168 : 138 });
+    const di = CD.diBo(local * (P ? 140 : 120), { s: boyS, strideLocal: 36, tocDo: P ? 140 : 120 });
     const life = CD.songDong(t, 11, { gio: 0.4 });
     const cam = CD.mayQuay(
       [
@@ -693,27 +861,20 @@
     );
 
     const tiLeCm = boyS * C.UNITS_PER_CM;
-    const stoneX = (P ? 305 : 430) + (5.0 - local) * (P ? 168 : 138) + 60;
 
     let boyAnchors = null;
     cam.veLop(c, {
       far: () => {
         I.begin(c, t, { strokeComp: false });
-        veTroiSanTruong(c, LW, LH, di.walkDist, t, P);
+        veTroiSanTruong(c, LW, LH, di.walkDist * 0.65, t, P);
       },
       mid: () => {
         I.begin(c, t, { strokeComp: false });
-        veTrungCanhSanTruong(c, LW, LH, di.walkDist, P, true);
+        veCongTruong(c, LW, LH, roadTopY, di.walkDist * 0.45, P);
       },
       main: () => {
         I.begin(c, t, { strokeComp: false });
         veMatDuong(c, LW, LH, roadTopY, di.walkDist, P);
-
-        // Hòn đá nhỏ ở phía trước đường (mở màn nhân quả cho C2!)
-        if (stoneX < LW + 120 && stoneX > -120) {
-          C.begin(c, t, { refScale: tiLeCm });
-          C.ve("honDa", stoneX, groundY + 4, tiLeCm);
-        }
 
         // Vẽ Nam tách lớp để tay phải nắm chặt hộp bút xanh không rời tay
         const pose = Object.assign({}, di.pose, {
@@ -741,8 +902,8 @@
         I.begin(c, t, { strokeComp: true });
         I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayPhai" }));
 
-        // Nét gió bay nhẹ ngang sân
-        const bx = LW + 140 - ((t * 210) % (LW + 480));
+        // Nét gió bay nhẹ ngang cổng trường
+        const bx = LW + 140 - ((t * 190) % (LW + 480));
         K.drawBreeze(bx, P ? 390 : 185, 0.7, "rgba(255,250,232,0.5)");
       },
       front: () => {
@@ -751,134 +912,109 @@
       },
     }, { far: 0.14, mid: 0.44, main: 1.0, front: 1.42 });
 
-    // Lưu số đo kiểm tra chân không trượt (tọa độ thế giới trên mặt đường = footX + walkDist!)
     if (boyAnchors) {
       metrics.boyAnchors = boyAnchors;
       metrics.walkDist = di.walkDist;
       metrics.plantedFoot = di.chanTru;
       const pf = di.chanTru === "l" ? boyAnchors.lFoot : boyAnchors.rFoot;
       metrics.plantedWorldOnRoad = [pf[0] + di.walkDist, pf[1]];
-      metrics.pencilCount = 0; // đang nằm gọn trong hộp bút đóng nắp
+      metrics.pencilCount = 0;
     }
   }
 
-  // CÚ MÁY 2 (5.0 -> 8.8s): TRUNG — Nam vấp nhẹ hòn đá, hộp bút rơi bung nắp, bút chì văng ra
+  // CÚ MÁY 2 (5.0 -> 8.8s): TRUNG MÁY THẤP (đoạn đường khác!) — dùng CD.vapGuong, hộp bút tuột tay đúng tVap, rơi phẳng bằng CD.roiNay!
   function shot2(c, t, local, lay, metrics) {
     const { P, LW, LH } = lay;
-    const boyS = P ? 2.02 : 1.66;
+    const boyS = P ? 2.15 : 1.72;
     const tiLeCm = boyS * C.UNITS_PER_CM;
-    const groundY = P ? 968 : 636;
-    const roadTopY = groundY - (P ? 120 : 108);
-    const boyX = P ? 255 : 420;
-    const stoneX = boyX + (P ? 112 : 96);
-    const tVap = 0.52;
-    const tRoiHop = 0.60;
-    const tVangBut = 0.78; // văng sớm hơn để thấy cả hộp bút rơi bung nắp lẫn bút chì bay ra rõ!
+    const groundY = P ? 910 : 596;
+    const baseBoyX = P ? 120 : 300;
+    const tocDo = P ? 150 : 138;
+
+    const vap = CD.vapGuong(local, { s: boyS, flip: false, tocDo, soBuocVao: 2 });
+    const tVap = vap.tVap;
+    const atVap = CD.vapGuong(tVap, { s: boyS, flip: false, tocDo, soBuocVao: 2 });
+    const stoneX = baseBoyX + atVap.dichX + Math.max(atVap.pose.rFoot[0], atVap.pose.lFoot[0]) * boyS + 14 * boyS;
+    const tRoiHop = tVap; // Tuột tay đúng mốc tVap!
+    const tVangBut = tVap + 0.30; // Hộp bung nắp sau khi văng, bút chì bắn ra!
 
     const life = CD.songDong(t, 11, { gio: 0.25 });
     const camShaken = CD.mayQuay(
       [
-        { t: 0, x: -10, y: 0, zoom: 1.0 },
-        { t: 0.65, x: 16, y: 4, zoom: 1.04 },
-        { t: 3.8, x: 42, y: 8, zoom: 1.02 },
+        { t: 0, x: -10, y: 14, zoom: 1.0 },
+        { t: tVap + 0.25, x: 24, y: 20, zoom: 1.05 },
+        { t: 3.8, x: 56, y: 16, zoom: 1.03 },
       ],
       local,
-      { W: LW, H: LH, overdrawX: 340, overdrawY: 120, rung: { t: tVap, bienDo: 7.5, dai: 0.28 } }
+      { W: LW, H: LH, overdrawX: 340, overdrawY: 160, rung: { t: tVap, bienDo: 7.5, dai: 0.28 } }
     );
 
-    // Quỹ đạo hộp bút rơi & bút chì văng (chỉ 1 hộp bút, chỉ 1 bút chì!)
-    const startHand = [boyX + 36 * boyS, groundY - 96 * boyS];
-    const hop = CD.roiNay("hopBut", startHand, groundY - 4, local, {
+    // Điểm thả hộp bút đúng vị trí bàn tay Nam tại tVap!
+    const startHand = [baseBoyX + atVap.dichX + 34 * boyS, groundY - 94 * boyS];
+    const hopOpts = {
       tBatDau: tRoiHop,
-      vx: P ? 140 : 190,
+      vx: P ? 125 : 185,
       vy: -115,
       trongLuc: 1120,
       heSoNay: 0.34,
-      maSatLan: 420,
-      banKinh: 26,
-      gocDau: 0.08,
+      maSatLan: 380,
+      banKinh: 24,
+      gocDau: 0.14,
       heSoXoayBay: 0.008,
       soLanNayToiDa: 2,
-    });
-    const hopMo = local < tRoiHop + 0.14 ? 0 : K.smoothstep(tRoiHop + 0.14, tVangBut + 0.12, local) * 0.92;
-    const hopAtVang = CD.roiNay("hopBut", startHand, groundY - 4, tVangBut, {
-      tBatDau: tRoiHop,
-      vx: P ? 140 : 190,
-      vy: -115,
-      trongLuc: 1120,
-      heSoNay: 0.34,
-      maSatLan: 420,
-      banKinh: 26,
-      gocDau: 0.08,
-      heSoXoayBay: 0.008,
-      soLanNayToiDa: 2,
-    });
-    const but = CD.roiNay("butChi", [hopAtVang.x + 12, hopAtVang.y - 12], groundY - 2, local, {
-      tBatDau: tVangBut,
-      vx: P ? 260 : 350,
-      vy: -210,
-      trongLuc: 1120,
-      heSoNay: 0.46,
-      maSatLan: 220,
-      banKinh: 14,
-      gocDau: -0.35,
-      heSoXoayBay: 0.014,
-      soLanNayToiDa: 3,
-    });
+      theNam: "hop",
+      tiLe: tiLeCm,
+    };
+    const hop = CD.roiNay("hopBut", startHand, groundY, local, hopOpts);
+    const hopAtVang = CD.roiNay("hopBut", startHand, groundY, tVangBut, hopOpts);
+    const hopMo = local < tRoiHop + 0.12 ? 0 : K.smoothstep(tRoiHop + 0.12, tVangBut + 0.14, local) * 0.92;
 
-    // Chuỗi tư thế Nam: bước cuối -> vấp đá (giữ đà rồi ngả tới!) -> loạng choạng lấy lại thăng bằng -> cúi nhìn bút
-    const poseList = [
-      { t: 0.0, tuThe: { hipX: -8, hipY: -94, torsoLean: 0.06, headTilt: 0.0, lFoot: [-10, -8], rFoot: [20, -14], lHand: [-10, -96], rHand: [24, -104], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-      { t: tVap, tuThe: { hipX: 2, hipY: -92, torsoLean: 0.14, headTilt: 0.04, lFoot: [-14, -8], rFoot: [30, -10], lHand: [-16, -98], rHand: [28, -102], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-      { t: 0.92, tuThe: { hipX: 16, hipY: -83, torsoLean: 0.34, headTilt: 0.08, lFoot: [-16, -8], rFoot: [28, -20], lHand: [-22, -118], rHand: [48, -124], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 }, ease: "chamCuoi", layDa: 0.08 },
-      { t: 1.55, tuThe: { hipX: 10, hipY: -88, torsoLean: 0.24, headTilt: 0.14, lFoot: [-12, -8], rFoot: [24, -8], lHand: [-10, -98], rHand: [36, -110], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 }, nhun: 0.7 },
-      { t: 2.55, tuThe: { hipX: 6, hipY: -92, torsoLean: 0.18, headTilt: 0.18, lFoot: [-8, -8], rFoot: [20, -8], lHand: [-6, -94], rHand: [26, -106], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-    ];
-    const pNam = CD.chuoiTuThe(poseList, local);
-    const gazeTarget = local < tRoiHop ? [stoneX, groundY] : (local < tVangBut ? [hop.x, hop.y] : [but.x, but.y]);
-    const headPosApprox = [boyX + pNam.hipX * boyS + 14 * boyS, groundY + (pNam.hipY - 82) * boyS];
+    const butOpts = {
+      tBatDau: tVangBut,
+      vx: P ? 210 : 300,
+      vy: -190,
+      trongLuc: 1120,
+      heSoNay: 0.44,
+      maSatLan: 240,
+      banKinh: 12,
+      gocDau: -0.42,
+      heSoXoayBay: 0.012,
+      soLanNayToiDa: 2,
+      theNam: "dai",
+      tiLe: tiLeCm,
+    };
+    const but = CD.roiNay("butChi", [hopAtVang.x + 12, hopAtVang.y - 12], groundY, local, butOpts);
+
+    const boyX = baseBoyX + vap.dichX;
+    const headPosApprox = [boyX + 12 * boyS, groundY + ((vap.pose.hipY ?? -96) - 82) * boyS];
     const nhin = CD.nhinTheo((tau) => {
       if (tau < tRoiHop) return [stoneX, groundY];
       if (tau < tVangBut) {
-        const h2 = CD.roiNay("hopBut", startHand, groundY - 4, tau, { tBatDau: tRoiHop, vx: P ? 140 : 190, vy: -115, trongLuc: 1120, heSoNay: 0.34, maSatLan: 420, banKinh: 26, gocDau: 0.08, heSoXoayBay: 0.008, soLanNayToiDa: 2 });
+        const h2 = CD.roiNay("hopBut", startHand, groundY, tau, hopOpts);
         return [h2.x, h2.y];
       }
-      const b2 = CD.roiNay("butChi", [hopAtVang.x + 12, hopAtVang.y - 12], groundY - 2, tau, { tBatDau: tVangBut, vx: P ? 260 : 350, vy: -210, trongLuc: 1120, heSoNay: 0.46, maSatLan: 220, banKinh: 14, gocDau: -0.35, heSoXoayBay: 0.014, soLanNayToiDa: 3 });
+      const b2 = CD.roiNay("butChi", [hopAtVang.x + 12, hopAtVang.y - 12], groundY, tau, butOpts);
       return [b2.x, b2.y];
     }, headPosApprox, local, { treDau: 0.14 });
-    void gazeTarget;
 
-    // Nét mặt đổi đúng khoảnh khắc sự việc xảy ra!
-    const bieuCam = local < tVap - 0.02 ? "vui" : local < 1.38 ? "ngacNhien" : "buon";
-    const camPos = { x: camShaken.x, y: camShaken.y };
-    void camPos;
+    const bieuCam = local < tVap - 0.02 ? "vui" : local < vap.tVung ? "ngacNhien" : "buon";
 
     let boyAnchors = null;
     camShaken.veLop(c, {
       far: () => {
         I.begin(c, t, { strokeComp: false });
-        veTroiSanTruong(c, LW, LH, 690, t, P);
-      },
-      mid: () => {
-        I.begin(c, t, { strokeComp: false });
-        veTrungCanhSanTruong(c, LW, LH, 690, P, false);
+        // Nền trời + đoạn đường khác ở góc máy thấp (chân trời thấp hơn C1)
+        veDuongThap(c, LW, LH, groundY, 0, P, t);
       },
       main: () => {
-        I.begin(c, t, { strokeComp: false });
-        veMatDuong(c, LW, LH, roadTopY, 690, P);
-
-        // Hòn đá nơi chân Nam vấp
-        C.begin(c, t, { refScale: tiLeCm });
-        C.ve("honDa", stoneX, groundY + 4, tiLeCm);
-
-        // Bóng đất cho hộp bút đang rơi / nằm
+        // Bóng đất cho hộp bút đang rơi / nằm phẳng
         if (local >= tRoiHop) {
-          const hLift = Math.max(0, groundY - 4 - hop.y);
+          const hLift = Math.max(0, groundY - hop.y);
           const sSh = K.lerp(1, 0.42, K.clamp(hLift / 160, 0, 1));
           K.oval(hop.x, groundY + 2, 11 * tiLeCm * sSh, 2.5 * tiLeCm * sSh, `rgba(56,40,43,${(0.22 * sSh).toFixed(2)})`, null, 0);
         }
 
-        // Vẽ Nam
+        // Vẽ Nam chạy vapGuong (trước tVap khớp 100% diBo!)
         const charOpts = {
           s: boyS,
           huong: "ngang",
@@ -888,16 +1024,15 @@
           eyeOpen: bieuCam === "ngacNhien" ? 1 : life.eyeOpen,
           lookAtWorld: nhin.lookAtWorld,
           autoHeadTrack: false,
-          pose: Object.assign({}, pNam, {
-            headTilt: (pNam.headTilt ?? 0) + nhin.headTilt * 0.45,
-            scarfWave: (local > tVap && local < 1.8) ? 9 : life.khanBay * 0.5,
+          pose: Object.assign({}, vap.pose, {
+            rHand: local < tRoiHop ? [14, -102] : vap.pose.rHand,
+            headTilt: (vap.pose.headTilt ?? 0) + nhin.headTilt * 0.35,
           }),
           onAnchors: (a) => { boyAnchors = a; },
         };
         I.begin(c, t, { strokeComp: true });
         I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "sau" }));
 
-        // Nếu hộp bút chưa văng khỏi tay, vẽ gắn đúng vào bàn tay phải Nam!
         if (local < tRoiHop && boyAnchors) {
           C.begin(c, t, { refScale: tiLeCm });
           C.cam("hopBut", boyAnchors.rHand, tiLeCm, { rot: 0.1, mo: 0 });
@@ -906,31 +1041,39 @@
         I.begin(c, t, { strokeComp: true });
         I.banNam(boyX, groundY, Object.assign({}, charOpts, { lop: "tayPhai" }));
 
-        // Hộp bút sau khi rời tay
+        // Hòn đá nằm lớp trước mũi chân (`groundY + 4 > groundY`) để nhìn rõ khoảnh khắc vấp!
+        C.begin(c, t, { refScale: tiLeCm });
+        C.ve("honDa", stoneX, groundY + 4, tiLeCm);
+
+        // Hộp bút sau khi rời tay đúng mốc tVap (nằm phẳng 0° nhờ theNam: "hop")
         if (local >= tRoiHop) {
           C.begin(c, t, { refScale: tiLeCm });
           C.ve("hopBut", hop.x, hop.y, tiLeCm, { rot: hop.rot, mo: hopMo, coBut: local < tVangBut });
         }
 
-        // Bút chì văng ra từ hộp bút đang mở! (chỉ 1 cây duy nhất!)
+        // Bút chì văng ra từ hộp bút đang mở & nằm phẳng 0° nhờ theNam: "dai"
         if (local >= tVangBut) {
-          const bLift = Math.max(0, groundY - 2 - but.y);
+          const bLift = Math.max(0, groundY - but.y);
           const bs = K.lerp(1, 0.45, K.clamp(bLift / 160, 0, 1));
           K.oval(but.x, groundY + 1, 7.5 * tiLeCm * bs, 1.8 * tiLeCm * bs, `rgba(56,40,43,${(0.2 * bs).toFixed(2)})`, null, 0);
           C.begin(c, t, { refScale: tiLeCm });
-          veButChiLan(c, but.x, but.y, tiLeCm, but.rot, but.quangDuongLan, 14);
+          veButChiLan(c, but.x, but.y, tiLeCm, but.rot, but.quangDuongLan, 12);
         }
       },
       front: () => {
         I.begin(c, t, { strokeComp: false });
-        // Cành cỏ tiền cảnh tĩnh mép dưới góc
-        K.shape(`M-40 ${LH + 20}Q40 ${LH - 72} 96 ${LH - 40}L120 ${LH + 20}Z`, YARD.grassFrontDark, null, 0);
+        K.shape(`M-40 ${LH + 20}Q48 ${LH - 96} 112 ${LH - 40}L140 ${LH + 20}Z`, YARD.grassFrontDark, null, 0);
       },
-    }, { far: 0.14, mid: 0.42, main: 1.0, front: 1.38 });
+    }, { far: 0.25, main: 1.0, front: 1.38 });
 
     metrics.boyAnchors = boyAnchors;
+    metrics.tVap = tVap;
+    metrics.vapGiaiDoan = vap.giaiDoan;
+    metrics.plantedFoot = vap.chanTru;
     metrics.hopButPos = local < tRoiHop && boyAnchors ? boyAnchors.rHand : [hop.x, hop.y];
     metrics.butChiPos = local >= tVangBut ? [but.x, but.y] : null;
+    metrics.hopRotDeg = ((hop.rot * 180) / Math.PI) % 360;
+    metrics.butRotDeg = ((but.rot * 180) / Math.PI) % 360;
     metrics.pencilCount = local >= tVangBut ? 1 : 0;
   }
 
@@ -1043,246 +1186,204 @@
     metrics.rollRot = roll.rot;
   }
 
-  // CÚ MÁY 4 (12.2 -> 17.6s): TRUNG — Bạn nữ cúi nhặt bút, đưa sang tay Nam
+  // CÚ MÁY 4 (12.2 -> 17.6s): GÓC CẬN HAI NGƯỜI DƯỚI GỐC CÂY — dùng CD.nhatDo và CD.duaCho (1 cây bút đúng tỉ lệ cm!)
   function shot4(c, t, local, lay, metrics) {
     const { P, LW, LH } = lay;
-    const s = P ? 1.82 : 1.72;
-    const tiLeCm = s * C.UNITS_PER_CM;
-    const groundY = P ? 972 : 636;
-    const roadTopY = groundY - (P ? 120 : 108);
-    // Đứng gần hơn vừa tầm sải tay (tránh kéo thẳng đơ & nhảy IK khuỷu tay!)
-    const namX = P ? 236 : 506;
-    const lanX = P ? 446 : 714;
-    const pencilGround = [lanX - (P ? 62 : 64), groundY - 5];
+    const s = P ? 4.45 : 3.45;
+    const tiLeCm = s * C.UNITS_PER_CM; // Đúng 1:1 cho CẢ người lẫn cây bút (17cm = 101px trên 16:9, 131px trên 9:16!)
+
+    // Camera hạ thấp vừa phải lúc Lan cúi nhặt (0..2.0s), rồi nâng mượt về trung cảnh cận hai người để trao rõ cây bút!
+    const tiltDownU = 1 - K.smoothstep(1.30, 2.25, local);
+    const panDownPx = tiltDownU * (P ? 320 : 215);
+
+    // Nam lùi đứng chờ lúc Lan cúi nhặt (tránh đầu Lan chạm chân Nam!), rồi bước nhẹ vào tầm trao bút!
+    const stepInU = K.smoothstep(1.75, 2.45, local);
+    const namStartX = LW * 0.5 - (P ? 272 : 265);
+    const namEndX = LW * 0.5 - (P ? 168 : 162);
+    const namX = K.lerp(namStartX, namEndX, stepInU);
+    const stepBob = Math.sin(stepInU * Math.PI) * 3.5 * s * (stepInU > 0.02 && stepInU < 0.98 ? 1 : 0);
+    const lanX = LW * 0.5 + (P ? 168 : 162);
+    const baseHeadY = P ? LH * 0.35 : LH * 0.35;
+    const groundY = baseHeadY + 182 * s;
+    const pencilGround = [lanX - 36 * s, groundY - 4 * s];
 
     const lifeNam = CD.songDong(t, 11, { gio: 0.16 });
     const lifeLan = CD.songDong(t, 29, { gio: 0.16 });
 
-    // 0.30 -> 2.08s: Lan cúi sâu xuống nhặt bút (tay chạm ĐÚNG cây bút ở 0.92..1.18s!)
-    // 2.25 -> 4.35s: Lan đưa bút sang tay Nam (chạm 3.05s, giữ chung 3.05..3.38s, rút về 4.35s)
-    const lanHoldPt = [lanX - 38 * s, groundY - 116 * s];
-    const namHoldPt = [namX + 36 * s, groundY - 116 * s];
-    const midHand = [(namX + lanX) * 0.5, groundY - 118 * s];
+    // 0.00 -> 2.12s: Lan cúi nhặt bút (`CD.nhatDo`), sau đó trao ngay từ đúng tọa độ kết thúc => 0px nhảy!
+    const nhatOpts = {
+      s, flip: true, baseX: lanX, groundY, viTriVat: pencilGround,
+      tBatDau: 0.20, tCham: 0.85, tNam: 1.12, tDung: 2.00, tXong: 2.12,
+    };
+    const nhat = CD.nhatDo("butChi", local, nhatOpts);
+    const nhatEnd = CD.nhatDo("butChi", 2.15, nhatOpts);
+    const lanHoldPt = nhatEnd.viTriVat;
+    const handY = groundY - 128 * s; // ngang ngực để khuỷu gập tự nhiên & thấy rõ cây bút!
+    const namHoldPt = [namEndX + 36 * s, handY];
+    const midHand = [(namEndX + lanX) * 0.5, handY];
 
-    const nhat = CD.voiLay("butChi", pencilGround, lanHoldPt, local, {
-      tayNghi: [lanX - 24 * s, groundY - 88 * s],
-      tBatDau: 0.30,
-      tCham: 0.92,
-      tNam: 1.16,
-      tDen: 2.08,
-      doCongVoi: 18,
-      doCongNang: 24,
-      gocDau: 0,
-      gocCuoi: -0.25,
-    });
+    // 2.15 -> 4.60s: Lan đưa bút sang tay Nam (`CD.duaCho`), xoay đứng ~107° để thân vàng & tẩy lộ rõ trên nền lá!
     const trao = CD.duaCho("butChi", lanHoldPt, namHoldPt, local, {
       diemTrao: midHand,
-      nghiDua: [lanX - 18 * s, groundY - 92 * s],
-      nghiNhan: [namX + 12 * s, groundY - 92 * s],
-      tBatDau: 2.25,
-      tCham: 3.05,
-      tChuyen: 3.38,
-      tXong: 4.35,
-      gocDau: -0.25,
-      gocTrao: 0,
-      gocCuoi: 0.16,
+      nghiDua: [lanX - 24 * s, groundY - 110 * s],
+      nghiNhan: [namEndX + 14 * s, groundY - 90 * s],
+      tBatDau: 2.15, tCham: 3.05, tChuyen: 3.45, tXong: 4.55,
+      gocDau: 1.62, gocTrao: 1.88, gocCuoi: 1.96,
     });
 
-    // Một nguồn sự thật duy nhất cho cây bút chì!
-    const dangTrao = local >= 2.25;
+    const dangTrao = local >= 2.15;
     const viTriBut = dangTrao ? trao.viTriVat : nhat.viTriVat;
-    const gocBut = dangTrao ? trao.gocVat : nhat.gocVat;
+    const gocBut = dangTrao ? trao.gocVat : (nhat.oTrongTay ? K.lerp(0.25, 1.62, K.smoothstep(1.12, 2.12, local)) : 0);
     const lanTayPhai = dangTrao ? trao.tayNguoiDua : nhat.viTriTay;
-    const namTayPhai = dangTrao ? trao.tayNguoiNhan : [namX + 12 * s, groundY - 92 * s];
+    const namTayPhai = dangTrao ? trao.tayNguoiNhan : undefined;
     const chuBut = dangTrao ? trao.chuSoHuu : (nhat.oTrongTay ? "nguoiDua" : "matDat");
 
-    // Tư thế cúi sâu ngồi xổm nhẹ để vai Lan hạ đủ thấp -> bàn tay CHẠM THẬT vào mặt đường & cây bút!
-    const pLan = CD.chuoiTuThe([
-      { t: 0.0, tuThe: { hipX: 0, hipY: -96, torsoLean: 0.05, headTilt: 0.14, lFoot: [-4, -8], rFoot: [4, -8], lHand: [-4, -89], rHand: [8, -94], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-      { t: 0.94, tuThe: { hipX: -14, hipY: -40, torsoLean: 1.02, headTilt: -0.28, lFoot: [-8, -8], rFoot: [18, -8], lHand: [-10, -48], rHand: [36, -6], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 }, ease: "nhanhGiua", layDa: 0.04 },
-      { t: 1.24, tuThe: { hipX: -14, hipY: -40, torsoLean: 1.02, headTilt: -0.28, lFoot: [-8, -8], rFoot: [18, -8], lHand: [-10, -48], rHand: [36, -6], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-      { t: 2.10, tuThe: { hipX: 0, hipY: -96, torsoLean: 0.06, headTilt: 0.02, lFoot: [-4, -8], rFoot: [4, -8], lHand: [-4, -89], rHand: [32, -114], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 }, nhun: 0.55 },
-      { t: 5.4, tuThe: { hipX: 0, hipY: -96, torsoLean: 0.04, headTilt: 0.0, lFoot: [-4, -8], rFoot: [4, -8], lHand: [-4, -89], rHand: [10, -94], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-    ], local);
-
-    // Tư thế Nam: đứng yên hơi lo lắng, chỉ vươn nhẹ tay khi Lan đưa tới (trong sải tay, khuỷu cong tự nhiên!)
-    const pNam = CD.chuoiTuThe([
-      { t: 0.0, tuThe: { hipX: 0, hipY: -96, torsoLean: 0.04, headTilt: 0.06, lFoot: [-4, -8], rFoot: [4, -8], lHand: [-4, -90], rHand: [8, -94], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-      { t: 2.40, tuThe: { hipX: 0, hipY: -96, torsoLean: 0.04, headTilt: 0.04, lFoot: [-4, -8], rFoot: [4, -8], lHand: [-4, -90], rHand: [8, -94], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-      { t: 3.12, tuThe: { hipX: 2, hipY: -95, torsoLean: 0.10, headTilt: 0.0, lFoot: [-4, -8], rFoot: [6, -8], lHand: [-4, -90], rHand: [36, -118], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 }, ease: "nhanhGiua", layDa: 0.04 },
-      { t: 4.55, tuThe: { hipX: 0, hipY: -96, torsoLean: 0.02, headTilt: -0.02, lFoot: [-4, -8], rFoot: [4, -8], lHand: [-4, -90], rHand: [26, -114], elbowBendL: 1, elbowBendR: 1, kneeBend: -1 } },
-    ], local);
-
-    const nhinNam = CD.nhinTheo(() => viTriBut, [namX, groundY - 165 * s], local, { treDau: 0.18 });
-    const nhinLan = CD.nhinTheo(() => local < 2.2 ? viTriBut : [namX, groundY - 155 * s], [lanX, groundY - 165 * s], local, { treDau: 0.16 });
-
     const bieuCamLan = local < 1.5 ? "binhThuong" : "vui";
-    // Tránh miệng há chữ O giật mình khi nhận bút -> lo lắng chuyển dần sang bình thường & cười nhẹ!
-    const bieuCamNam = local < 3.4 ? "buon" : local < 4.55 ? "binhThuong" : "tuHao";
-
-    const cam = CD.mayQuay(
-      [
-        { t: 0, x: -6, y: 0, zoom: 1.0 },
-        { t: 3.3, x: 0, y: -6, zoom: 1.04 },
-        { t: 5.4, x: 6, y: -6, zoom: 1.03 },
-      ],
-      local,
-      { W: LW, H: LH, overdrawX: 340, overdrawY: 120 }
-    );
+    const bieuCamNam = local < 3.45 ? "buon" : local < 4.55 ? "binhThuong" : "vui";
+    const nhinNam = CD.nhinTheo(() => viTriBut, [namX, baseHeadY], local, { treDau: 0.18 });
+    const nhinLan = CD.nhinTheo(() => local < 2.2 ? viTriBut : [namX, baseHeadY], [lanX, baseHeadY], local, { treDau: 0.16 });
 
     let namAnc = null, lanAnc = null;
-    cam.veLop(c, {
-      far: () => {
-        I.begin(c, t, { strokeComp: false });
-        veTroiSanTruong(c, LW, LH, 820, t, P);
+    S.canHaiNguoi(c, t, {
+      W: LW, H: LH, s,
+      veNen: (cc) => {
+        I.begin(cc, t, { strokeComp: false });
+        cc.save();
+        cc.translate(0, -panDownPx);
+        veGocCay(cc, LW, LH, groundY, P, t, { camOffY: -panDownPx });
+        cc.restore();
       },
-      mid: () => {
-        I.begin(c, t, { strokeComp: false });
-        veTrungCanhSanTruong(c, LW, LH, 820, P, false);
-      },
-      main: () => {
-        I.begin(c, t, { strokeComp: false });
-        veMatDuong(c, LW, LH, roadTopY, 820, P);
+      veNhanVat: (cc) => {
+        cc.save();
+        cc.translate(0, -panDownPx);
 
-        // Hộp bút nằm dưới đất bên trái sau Nam
-        C.begin(c, t, { refScale: tiLeCm });
-        C.ve("hopBut", namX - (P ? 88 : 148), groundY + 4, tiLeCm, { mo: 0.65, coBut: false });
-
-        // Bút đang nằm trên đất (giữ đúng tâm nắm tại viTriBut -> 0px nhảy khi chuyển sang tay!)
+        // Bút đang nằm trên đất dưới gốc cây khi chưa nhặt
         if (chuBut === "matDat") {
-          K.oval(viTriBut[0], groundY + 2, 7.2 * tiLeCm, 1.6 * tiLeCm, "rgba(56,40,43,0.22)", null, 0);
-          C.begin(c, t, { refScale: tiLeCm });
+          K.oval(viTriBut[0], groundY + 4, 8.2 * tiLeCm, 1.5 * tiLeCm, "rgba(56,40,43,0.22)", null, 0);
+          C.begin(cc, t, { refScale: tiLeCm });
           C.cam("butChi", viTriBut, tiLeCm, { rot: 0, flip: false });
         }
 
-        // Thân Nam (trái)
         const namOpts = {
-          s,
-          huong: "ngang",
-          capSach: true,
-          mauCap: BOY.bag,
-          bieuCam: bieuCamNam,
-          eyeOpen: lifeNam.eyeOpen,
-          rHandWorld: namTayPhai,
-          lookAtWorld: nhinNam.lookAtWorld,
-          autoHeadTrack: false,
-          pose: Object.assign({}, pNam, {
-            headTilt: (pNam.headTilt ?? 0) + nhinNam.headTilt * 0.4,
-            scarfWave: lifeNam.khanBay * 0.4,
-          }),
+          s, huong: "cheo", flip: false, capSach: true, mauCap: BOY.bag,
+          bieuCam: bieuCamNam, eyeOpen: lifeNam.eyeOpen,
+          rHandWorld: namTayPhai, lookAtWorld: nhinNam.lookAtWorld, autoHeadTrack: false,
+          pose: {
+            hipX: 0, hipY: -96 - stepBob / s, torsoLean: dangTrao ? 0.05 : 0.03,
+            headTilt: nhinNam.headTilt * 0.35, lHand: [-18, -90], rHand: [14, -90],
+            elbowBendL: 1, elbowBendR: 1, kneeBend: -1, scarfWave: lifeNam.khanBay * 0.35,
+          },
           onAnchors: (a) => { namAnc = a; },
         };
-        I.begin(c, t, { strokeComp: true });
-        I.banNam(namX, groundY, Object.assign({}, namOpts, { lop: "sau" }));
-
-        // Thân Lan (phải, quay mặt sang trái!)
         const lanOpts = {
-          s,
-          huong: "ngang",
-          flip: true,
-          bieuCam: bieuCamLan,
-          eyeOpen: lifeLan.eyeOpen,
-          rHandWorld: lanTayPhai,
-          lookAtWorld: nhinLan.lookAtWorld,
-          autoHeadTrack: false,
-          pose: Object.assign({}, pLan, {
-            headTilt: (pLan.headTilt ?? 0) + nhinLan.headTilt * 0.4,
-            scarfWave: lifeLan.khanBay * 0.45,
+          s, huong: "cheo", flip: true,
+          bieuCam: bieuCamLan, eyeOpen: lifeLan.eyeOpen,
+          rHandWorld: dangTrao ? lanTayPhai : undefined,
+          lookAtWorld: nhinLan.lookAtWorld, autoHeadTrack: false,
+          pose: Object.assign({}, nhat.pose, {
+            hipX: dangTrao ? 0 : nhat.pose.hipX,
+            hipY: dangTrao ? -96 : nhat.pose.hipY,
+            torsoLean: dangTrao ? 0.04 : nhat.pose.torsoLean,
+            headTilt: dangTrao ? nhinLan.headTilt * 0.3 : nhat.pose.headTilt,
+            elbowBendL: 1, elbowBendR: 1, kneeBend: -1, scarfWave: lifeLan.khanBay * 0.35,
           }),
           onAnchors: (a) => { lanAnc = a; },
         };
-        I.begin(c, t, { strokeComp: true });
+        I.begin(cc, t, { strokeComp: true });
+        I.banNam(namX, groundY, Object.assign({}, namOpts, { lop: "sau" }));
         I.banNu(lanX, groundY, Object.assign({}, lanOpts, { lop: "sau" }));
 
-        // Bút chì duy nhất khi đang ở trong tay (không lật hướng trái-phải khi trao tay!)
+        // Vẽ duy nhất 1 cây bút chì ở đúng tỉ lệ cm thật (`tiLeCm`)
         if (chuBut !== "matDat") {
-          C.begin(c, t, { refScale: tiLeCm });
+          C.begin(cc, t, { refScale: tiLeCm });
           C.cam("butChi", viTriBut, tiLeCm, { rot: gocBut, flip: false });
         }
 
-        // Vẽ 2 tay trước đè lên cán bút
-        I.begin(c, t, { strokeComp: true });
+        I.begin(cc, t, { strokeComp: true });
         I.banNam(namX, groundY, Object.assign({}, namOpts, { lop: "tayPhai" }));
         I.banNu(lanX, groundY, Object.assign({}, lanOpts, { lop: "tayPhai" }));
+        cc.restore();
       },
-      front: () => {
-        I.begin(c, t, { strokeComp: false });
-        K.shape(`M-40 ${LH + 20}Q40 ${LH - 70} 92 ${LH - 30}L116 ${LH + 20}Z`, YARD.grassFrontDark, null, 0);
-      },
-    }, { far: 0.14, mid: 0.42, main: 1.0, front: 1.38 });
+    });
 
     metrics.namAnc = namAnc;
     metrics.lanAnc = lanAnc;
     metrics.butChiPos = viTriBut;
     metrics.chuBut = chuBut;
     metrics.pencilCount = 1;
+    metrics.nhatGiaiDoan = nhat.giaiDoan;
+    metrics.traoGiaiDoan = trao.giaiDoan;
   }
 
-  // CÚ MÁY 5 (17.6 -> 21.0s): CẬN MẶT — Nam từ lo lắng chuyển sang mỉm cười (KHÔNG sao/bóng đèn!)
+  // CÚ MÁY 5 (17.6 -> 21.0s): CẬN NỬA NGƯỜI (`Shots.canNuaNguoi`) — dùng chính I.banNam, thấy 1 phần gốc cây phía sau!
   function shot5(c, t, local, lay, metrics) {
     const { P, LW, LH } = lay;
     const life = CD.songDong(t, 11, { cuongDo: 0.9 });
-    // 0.0 -> 1.05s: lo lắng, mắt nhìn xuống; 1.15 -> 1.38s: chớp mắt; 1.3 -> 2.1s: chuyển mượt sang cười ấm áp!
-    const smileU = K.smoothstep(1.18, 2.05, local);
-    const winkBlink = 1 - 0.94 * K.smoothstep(0.14, 0.02, Math.abs(local - 1.24));
-    const eyeOpen = Math.min(life.eyeOpen, winkBlink);
-    const gazeX = K.lerp(-5, 11, smileU);
-    const gazeY = K.lerp(13, -1, smileU);
-    const nod = (local > 2.0 && local < 2.85) ? Math.sin(((local - 2.0) / 0.85) * Math.PI) * 0.045 : 0;
-    const headTilt = K.lerp(-0.045, 0.02, smileU) + nod;
+    const smileU = K.smoothstep(1.15, 2.05, local);
+    const blinkWin = 1 - 0.94 * K.smoothstep(0.14, 0.02, Math.abs(local - 1.24));
+    const eyeOpen = Math.min(life.eyeOpen, blinkWin);
+    const bieuCam = smileU < 0.42 ? "buon" : smileU < 0.72 ? "binhThuong" : "vui";
+    const nod = (local > 2.0 && local < 2.85) ? Math.sin(((local - 2.0) / 0.85) * Math.PI) * 0.04 : 0;
 
     const cam = CD.mayQuay(
       [
-        { t: 0, x: 0, y: 8, zoom: 1.0 },
-        { t: 3.4, x: 0, y: -4, zoom: 1.045 },
+        { t: 0, x: -6, y: 4, zoom: 1.0 },
+        { t: 3.4, x: 6, y: -4, zoom: 1.045 },
       ],
       local,
       { W: LW, H: LH, overdrawX: 340, overdrawY: 160 }
     );
 
-    cam.veLop(c, {
-      far: () => {
-        I.begin(c, t, { strokeComp: false });
-        // Nền tối giản vài mảng màu nước loang ấm
-        K.washBackdrop(-380, -180, LW + 760, LH + 360, "#E7ECDF", "#C9D7C5", 0.56);
-        K.oval(LW * 0.78, LH * 0.24, P ? 220 : 280, P ? 220 : 230, "rgba(246,203,114,0.22)", null, 0);
-        K.oval(LW * 0.16, LH * 0.76, P ? 180 : 240, P ? 210 : 190, "rgba(184,214,219,0.24)", null, 0);
+    let anc = null;
+    const info = S.canNuaNguoi(c, t, {
+      W: LW, H: LH, ben: "trai", cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
+      veNen: (cc) => {
+        I.begin(cc, t, { strokeComp: false });
+        // Thấy rõ 1 phần thân cây & tán lá rủ nắng phía sau đồng nhất với C4!
+        veGocCay(cc, LW, LH, LH + 40, P, t, { isClose: true, treeX: P ? LW * 0.86 : LW * 0.82 });
       },
-      main: () => {
-        I.begin(c, t, { strokeComp: true });
-        c.save();
-        if (P) {
-          c.translate(LW * 0.5, LH * 0.52);
-          c.scale(1.24, 1.24);
-          c.translate(-560, -330);
-        }
-        veCanMatNam(c, t, {
-          x: P ? 560 : 585,
-          y: P ? 330 : 326,
-          smileU,
-          eyeOpen,
-          gazeX,
-          gazeY,
-          headTilt,
-        });
-        c.restore();
+      veNhanVat: (cc, inf) => {
+        const tiLeCm = inf.s * C.UNITS_PER_CM;
+        // Đưa tay xa hơn về phía trước (+42s, -126s) để khuỷu tay buông tự nhiên bên hông, KHÔNG vắt qua cà vạt!
+        const holdPt = [inf.x + 42 * inf.s, inf.y - 126 * inf.s];
+        const charOpts = {
+          s: inf.s, huong: "cheo", capSach: true, mauCap: BOY.bag,
+          bieuCam, eyeOpen,
+          rHandWorld: holdPt,
+          pose: {
+            hipX: 0, hipY: -96, torsoLean: 0.02,
+            headTilt: K.lerp(-0.04, 0.02, smileU) + nod,
+            lHand: [-18, -90], elbowBendL: 1, elbowBendR: 1, kneeBend: -1,
+            scarfWave: life.khanBay * 0.4,
+          },
+          onAnchors: (a) => { anc = a; },
+        };
+        I.begin(cc, t, { strokeComp: true });
+        I.banNam(inf.x, inf.y, Object.assign({}, charOpts, { lop: "sau" }));
+        C.begin(cc, t, { refScale: tiLeCm });
+        // Xoay đứng ~104° để thân vàng & tẩy hồng vươn rõ lên trên nền lá cây!
+        C.cam("butChi", holdPt, tiLeCm, { rot: 1.82 + nod * 0.6, flip: false });
+        I.begin(cc, t, { strokeComp: true });
+        I.banNam(inf.x, inf.y, Object.assign({}, charOpts, { lop: "tayPhai" }));
       },
-    }, { far: 0.15, main: 1.0 });
-
-    metrics.pencilCount = 0;
+    });
+    metrics.boyAnchors = anc;
+    metrics.matChiemPct = info.matChiemPct;
+    metrics.pencilCount = 1;
   }
 
-  // CÚ MÁY 6 (21.0 -> 25.6s): TRUNG TRONG LỚP — Nam ngồi sau bàn, đặt bút xuống, với lấy thước
+  // CÚ MÁY 6 (21.0 -> 25.6s): TRUNG GẦN TRONG LỚP — đẩy máy gần vào Nam, tường sạch không cắt ngang bảng!
   function shot6(c, t, local, lay, metrics) {
     const { P, LW, LH } = lay;
-    // Khung hình lùi vừa đủ để thấy trọn chữ bảng "TOÁN LỚP 3 · Đoạn 12 cm" và bàn học ở cả 16:9 & 9:16!
-    const tiLeCm = P ? 4.35 : 3.65;
-    const camYCm = P ? -112 : -96;
+    // Khung hình trung gần rõ nét, Nam & mặt bàn làm trung tâm; mép bảng xanh nằm gọn phía trên ngoài khung!
+    const tiLeCm = P ? 5.65 : 5.15;
+    const camYCm = P ? -24 : -40;
+    const banYCm = P ? 46 : 38;
 
     const cam = CD.mayQuay(
       [
-        { t: 0, x: -8, y: 0, zoom: 1.0 },
-        { t: 4.6, x: 10, y: 6, zoom: 1.05 },
+        { t: 0, x: -6, y: 0, zoom: 1.0 },
+        { t: 4.6, x: 10, y: 4, zoom: 1.035 },
       ],
       local,
       { W: LW, H: LH, overdrawX: 340, overdrawY: 160 }
@@ -1298,65 +1399,52 @@
           tiLe: tiLeCm,
           camX: 0,
           camY: camYCm,
-          tieuDeBang: "TOÁN LỚP 3",
-          noiDungBang: P ? "Đoạn 12 cm" : "Đoạn thẳng 12 cm",
-          banYCm: 36,
+          tieuDeBang: "TOÁN",
+          noiDungBang: "12 cm",
+          banYCm,
         });
         metrics._ban6 = ban;
       },
       main: () => {
         C.begin(c, t, { refScale: tiLeCm });
-        const ban = metrics._ban6 || C.banTao(LW * 0.5, LH * 0.5 + (36 - camYCm) * tiLeCm, tiLeCm);
+        const ban = metrics._ban6 || C.banTao(LW * 0.5, LH * 0.5 + (banYCm - camYCm) * tiLeCm, tiLeCm);
 
-        // Vị trí trên bàn (đơn vị cm chuẩn — bút chì nằm rõ trên mặt bàn, tách hẳn khỏi quyển vở và thước!)
-        const butStart = C.diemTrenBan(ban, 18, 16, 16);
-        const butRest = C.diemTrenBan(ban, 21, 13, 0);
-        const thuocRest = C.diemTrenBan(ban, 34, 24, 0);
-        const thuocLift = C.diemTrenBan(ban, 24, 20, 9);
+        // Vị trí gần mép trước bàn để cánh tay duỗi nhẹ tự nhiên hơn, tách rõ vở/bút/thước!
+        const butStart = C.diemTrenBan(ban, 16, 10, 14);
+        const butRest = C.diemTrenBan(ban, 18, 6, 0);
+        const thuocRest = C.diemTrenBan(ban, 28, 12, 0);
+        const thuocLift = C.diemTrenBan(ban, 22, 10, 8);
 
-        // 0.25 -> 1.85s: Đặt bút xuống vở (`datXuong`)
-        // 2.05 -> 3.95s: Với sang lấy thước kẻ 20 cm (`voiLay`)
         const dat = CD.datXuong("butChi", [butStart.ax, butStart.objY], [butRest.ax, butRest.objY], local, {
-          tayRut: [butRest.ax + 10, butRest.objY - 30],
-          tBatDau: 0.25,
-          tDat: 1.15,
-          tNha: 1.38,
-          tXong: 1.92,
-          gocDau: -0.45,
-          gocCuoi: 0.22,
+          tayRut: [butRest.ax + 8, butRest.objY - 26],
+          tBatDau: 0.25, tDat: 1.15, tNha: 1.38, tXong: 1.92,
+          gocDau: -0.45, gocCuoi: 0.22,
         });
         const layThuoc = CD.voiLay("thuocKe", [thuocRest.ax, thuocRest.objY], [thuocLift.ax, thuocLift.objY], local, {
-          tayNghi: [butRest.ax + 10, butRest.objY - 30],
-          tBatDau: 2.05,
-          tCham: 2.85,
-          tNam: 3.12,
-          tDen: 4.10,
-          doCongVoi: 22,
-          doCongNang: 18,
-          gocDau: 0,
-          gocCuoi: -0.08,
+          tayNghi: [butRest.ax + 8, butRest.objY - 26],
+          tBatDau: 2.05, tCham: 2.85, tNam: 3.12, tDen: 4.10,
+          doCongVoi: 18, doCongNang: 16,
+          gocDau: 0, gocCuoi: -0.08,
         });
 
         const dangLayThuoc = local >= 2.05;
         const rHandWorld = dangLayThuoc ? layThuoc.viTriTay : dat.viTriTay;
-        const lHandPt = C.diemTrenBan(ban, -18, 16, 0);
+        const lHandPt = C.diemTrenBan(ban, -14, 4, 0);
         const nhin = CD.nhinTheo(() => dangLayThuoc ? layThuoc.viTriVat : dat.viTriVat, [ban.cx, ban.frontTopY - 40 * tiLeCm], local, { treDau: 0.14 });
         const life = CD.songDong(t, 11, { cuongDo: 0.7 });
 
         const dsDo = [
-          { ten: "voGhi", x: -2, sau: 18, tieuDe: "Toán" },
-          { ten: "hopBut", x: -36, sau: 26, mo: 0.35, coBut: false },
-          { ten: "tao", x: -44, sau: 10 },
+          { ten: "voGhi", x: -2, sau: 14, tieuDe: "Toán" },
+          { ten: "hopBut", x: -34, sau: 22, mo: 0.35, coBut: false },
+          { ten: "tao", x: -42, sau: 8 },
         ];
-        // Đồ vật CHỈ vẽ trên bàn khi chưa nằm trong tay (mỗi món duy nhất 1!)
         if (dat.datTrenBan) {
-          dsDo.push({ ten: "butChi", x: 21, sau: 13, rot: 0.22 });
+          dsDo.push({ ten: "butChi", x: 18, sau: 6, rot: 0.22 });
         }
         if (layThuoc.datTrenBan) {
-          dsDo.push({ ten: "thuocKe", x: 34, sau: 24, rot: 0 });
+          dsDo.push({ ten: "thuocKe", x: 28, sau: 12, rot: 0 });
         }
 
-        // Mở mắt chăm chú nhìn bút rồi nhìn thước; tới khi cầm thước lên mới khẽ mỉm cười!
         const bieuCam = local >= 3.85 ? "vui" : "binhThuong";
         const tuThe = {
           bieuCam,

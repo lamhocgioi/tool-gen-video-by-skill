@@ -157,254 +157,369 @@
     K.strokeLine(26, -18, 24, -6, "#A65E49", 1.4);
     K.strokeLine(28, -26, 26, -18, "#A65E49", 1.3);
 
-    // Forearm + crisp white uniform cuff extending well off the viewport edge!
-    K.shape("M112 -32L320 -52L320 28L112 16Z", skin, K.INK.wood, 2.3);
-    K.shape("M112 2L320 12L320 28L112 16Z", skinShade, null, 0);
+    // Forearm + crisp white uniform cuff extending WELL beyond viewport edge on both 16:9 and 9:16!
+    const sleeveEnd = opts.daiTayAo ?? 1480;
+    K.shape(`M112 -32L${sleeveEnd} -94L${sleeveEnd} 78L112 16Z`, skin, K.INK.wood, 2.3);
+    K.shape(`M112 2L${sleeveEnd} 34L${sleeveEnd} 78L112 16Z`, skinShade, null, 0);
     // Shirt cuff
     K.shape("M156 -38L188 -42L192 22L156 20Z", K.shadeHex(sleeve, -0.06), K.INK.soft, 2.2);
-    K.shape("M184 -44L420 -72L420 50L184 28Z", sleeve, K.INK.soft, 2.4);
-    K.shape("M184 10L420 26L420 50L184 28Z", sleeveShade, null, 0);
+    K.shape(`M184 -44L${sleeveEnd} -118L${sleeveEnd} 102L184 28Z`, sleeve, K.INK.soft, 2.4);
+    K.shape(`M184 10L${sleeveEnd} 52L${sleeveEnd} 102L184 28Z`, sleeveShade, null, 0);
     K.oval(172, -10, 4, 4, "#C5B89E", K.INK.soft, 1.2);
     c.restore();
   }
 
-  // Rich editorial close-up portrait (face = 50-60% of 675px height, richer eyes, hair strands, blush hatches, scarf)
+  // Close-up portrait matching EXACT proportions of banNam/banNu in item.js:
+  // default 3/4 view, smaller warm pill eyes (NO eyelashes / giant sclera mask),
+  // subtle nose tick, editorial blush hatches, distinct girl hairstyles, breathing/blinking/gentle sway.
+  // Keeps ALL original parameters backward-compatible!
   function drawCloseupPortrait(c, t, opts = {}) {
     const K = kit();
-    const I = global.Items;
     const cx = opts.x ?? 560;
     const cy = opts.y ?? 322;
+    const frameH = opts.H ?? H;
     const faceRx = opts.faceRx ?? 154;
-    const faceRy = opts.faceRy ?? 176; // 2 * 176 = 352px (~52.1% of 675px!)
+    const faceRy = opts.faceRy ?? 176; // 2 * 176 = 352px (~52.1% of 675px)
+    const sx = faceRx / 22;
+    const sy = faceRy / 23.5;
+    const sc = (sx + sy) * 0.5;
+    const huong = opts.huong || "cheo"; // Default slight 3/4 angle!
+    const is34 = huong === "cheo";
+    const isSide = huong === "ngang";
+    const flip = !!opts.flip;
+
+    const isGirl = opts.gioiTinh === "nu" || ["haiBim", "duoiNgua", "tocDai"].includes(opts.toc);
+    const toc = opts.toc || (isGirl ? "haiBim" : (opts.noSpike ? "nganGon" : "beTrai"));
     const skin = opts.skin || LOCATIONS.lopHoc.boySkin;
     const skinShade = K.shadeHex(skin, -0.14);
-    const hair = opts.hair || LOCATIONS.lopHoc.boyHair;
-    const hairHi = K.shadeHex(hair, 0.34);
-    const hairDeep = K.shadeHex(hair, -0.35);
+    const hair = opts.hair || (isGirl ? LOCATIONS.lopHoc.girlHair : LOCATIONS.lopHoc.boyHair);
+    const hairHi = K.shadeHex(hair, 0.28);
+    const hairDeep = K.shadeHex(hair, -0.32);
     const shirt = opts.shirt || LOCATIONS.lopHoc.boyShirt;
     const scarf = opts.scarf !== undefined ? opts.scarf : LOCATIONS.lopHoc.scarf;
-    const expr = opts.expr || "suyNghi"; // 'suyNghi' | 'vui' | 'ngacNhien' | 'tuHao' | 'binhThuong'
+    const bowCol = opts.mauNo || "#D44738";
+    const expr = opts.expr || "suyNghi";
     const sparkle = K.clamp(opts.eyeSparkle ?? 0, 0, 1);
-    const gazeX = K.clamp(opts.gazeX ?? 0, -18, 18);
-    const gazeY = K.clamp(opts.gazeY ?? 0, -14, 14);
-    const headTilt = opts.headTilt ?? 0;
-    const breathe = Math.sin(t * 2.1) * 3.5;
+    // Remap legacy gazeX/gazeY (-18..18) cleanly to subtle pupil drift in head units
+    const gazeX = K.clamp((opts.gazeX ?? 0) * 0.14, -2.5, 2.5) * sx;
+    const gazeY = K.clamp((opts.gazeY ?? 0) * 0.14, -2.0, 2.0) * sy;
+    const idleSway = Math.sin(t * 1.15 + (opts.blinkOffset ?? 0.5)) * 0.015;
+    const headTilt = (opts.headTilt ?? 0) + idleSway;
+    const breathe = Math.sin(t * 2.0) * (0.42 * sy);
     const blinkPhase = ((t + (opts.blinkOffset ?? 0.5)) % 3.6 + 3.6) % 3.6;
-    const blinkOpen = 1 - 0.94 * K.smoothstep(0.14, 0.02, Math.abs(blinkPhase - 3.15));
-    const hairSway = Math.sin(t * 2.9) * (opts.wind ? 9 : 2.5);
+    const blinkOpen = opts.eyeOpen ?? (1 - 0.94 * K.smoothstep(0.14, 0.02, Math.abs(blinkPhase - 3.15)));
+    const hairSway = Math.sin(t * 2.7) * (opts.wind ? 1.1 * sx : 0.34 * sx);
+    const strokeW = Math.max(1.8, 0.34 * sc);
+    const inkHero = K.INK.hero;
+    const inkWood = K.INK.wood;
+    const inkSoft = K.INK.soft;
 
     c.save();
-    // Shoulders & neck (anchor smoothly off bottom edge of frame)
-    const shY = cy + faceRy + 72 + breathe * 0.5;
+    c.translate(cx, cy);
+    if (flip) c.scale(-1, 1);
+
+    // For long hair (`tocDai`), draw back curtain BEHIND shoulders so collar & scarf stay clean!
+    if (toc === "tocDai") {
+      c.save();
+      c.translate(0, breathe);
+      c.rotate(headTilt);
+      if (isSide) {
+        K.shape(`M${-18 * sx} ${-16 * sy}Q${-29 * sx} ${10 * sy} ${-24 * sx} ${36 * sy}Q${-12 * sx} ${38 * sy} ${-6 * sx} ${24 * sy}L${-8 * sx} ${-10 * sy}Z`, hair, inkHero, strokeW);
+      } else {
+        K.shape(`M${-24 * sx} ${-4 * sy}Q${-31 * sx} ${24 * sy} ${-25 * sx} ${38 * sy}L${25 * sx} ${38 * sy}Q${31 * sx} ${24 * sy} ${24 * sx} ${-4 * sy}Z`, hair, inkHero, strokeW);
+      }
+      c.restore();
+    }
+
+    // Shoulders & neck (drawn down past frame bottom edge with shirt + collar + scarf!)
+    const shY = faceRy + 9.2 * sy + breathe * 0.5;
+    const bottomY = (frameH - cy) + 80;
     K.shape(
-      `M${cx - 295} ${H + 30}Q${cx - 270} ${shY + 12} ${cx - 88} ${shY - 26}L${cx + 88} ${shY - 26}Q${cx + 270} ${shY + 12} ${cx + 295} ${H + 30}Z`,
+      `M${-38 * sx} ${bottomY}Q${-34 * sx} ${shY + 1.4 * sy} ${-11 * sx} ${shY - 3.0 * sy}L${11 * sx} ${shY - 3.0 * sy}Q${34 * sx} ${shY + 1.4 * sy} ${38 * sx} ${bottomY}Z`,
       shirt,
-      K.INK.soft,
-      3.0
+      inkSoft,
+      strokeW * 1.05
     );
     K.shape(
-      `M${cx - 295} ${H + 30}Q${cx - 268} ${shY + 12} ${cx - 88} ${shY - 26}L${cx - 48} ${H + 30}Z`,
+      `M${-38 * sx} ${bottomY}Q${-34 * sx} ${shY + 1.4 * sy} ${-11 * sx} ${shY - 3.0 * sy}L${-6 * sx} ${bottomY}Z`,
       K.shadeHex(shirt, -0.09),
       null,
       0
     );
-    // Neck
-    K.roundRect(cx - 48, cy + faceRy - 38 + breathe * 0.5, 96, 126, 22, skinShade, K.INK.wood, 2.4);
-    // Neck cast shadow from chin
-    K.oval(cx, cy + faceRy - 4 + breathe * 0.5, 52, 20, "rgba(130,82,66,0.22)", null, 0);
-    // Crisp shirt collar + red pioneer scarf
-    K.poly([[cx - 96, shY - 28], [cx - 10, shY + 18], [cx - 122, shY + 34]], "#FFFBF0", K.INK.soft, 2.4);
-    K.poly([[cx + 96, shY - 28], [cx + 10, shY + 18], [cx + 122, shY + 34]], "#FFFBF0", K.INK.soft, 2.4);
+    // Neck (matches item.js proportions)
+    K.roundRect(-6.2 * sx, faceRy - 5.2 * sy + breathe * 0.5, 12.4 * sx, 16 * sy, 3.2 * sc, skinShade, inkWood, strokeW * 0.92);
+    K.oval(0, faceRy - 0.5 * sy + breathe * 0.5, 6.8 * sx, 2.5 * sy, "rgba(130,82,66,0.22)", null, 0);
+
+    // Shirt collar & red pioneer scarf (3/4 asymmetric matching item.js!)
+    const shiftCol = is34 ? 2.2 * sx : 0;
+    K.poly([[-12 * sx + shiftCol, shY - 3.4 * sy], [-1.2 * sx + shiftCol, shY + 2.2 * sy], [-15.5 * sx + shiftCol, shY + 4.4 * sy]], "#FFFBF0", inkSoft, strokeW * 0.88);
+    K.poly([[12 * sx + shiftCol, shY - 3.4 * sy], [1.2 * sx + shiftCol, shY + 2.2 * sy], [15.5 * sx + shiftCol, shY + 4.4 * sy]], "#FFFBF0", inkSoft, strokeW * 0.88);
     if (scarf) {
-      const sf = hairSway * 1.4;
+      const sf = hairSway * 1.8;
       K.shape(
-        `M${cx - 86} ${shY - 20}Q${cx} ${shY + 62} ${cx + 92} ${shY - 22}L${cx + 68} ${shY - 38}Q${cx} ${shY + 16} ${cx - 64} ${shY - 36}Z`,
+        `M${-11.2 * sx + shiftCol} ${shY - 2.6 * sy}Q${shiftCol} ${shY + 7.8 * sy} ${11.8 * sx + shiftCol} ${shY - 2.8 * sy}L${8.6 * sx + shiftCol} ${shY - 4.8 * sy}Q${shiftCol} ${shY + 2.0 * sy} ${-8.2 * sx + shiftCol} ${shY - 4.6 * sy}Z`,
         scarf,
         K.INK.terra,
-        2.6
+        strokeW * 0.95
       );
       K.shape(
-        `M${cx - 18} ${shY + 16}L${cx + 22} ${shY + 14}Q${cx + 38 + sf * 0.4} ${shY + 115} ${cx + 14 + sf} ${H + 20}L${cx - 32 + sf * 0.6} ${H + 20}Z`,
+        `M${-2.2 * sx + shiftCol} ${shY + 2.2 * sy}L${2.8 * sx + shiftCol} ${shY + 2.0 * sy}Q${4.8 * sx + shiftCol + sf * 0.4} ${shY + 14 * sy} ${2.2 * sx + shiftCol + sf} ${bottomY}L${-4.0 * sx + shiftCol + sf * 0.6} ${bottomY}Z`,
         K.shadeHex(scarf, -0.1),
         K.INK.terra,
-        2.4
+        strokeW * 0.9
       );
-      K.strokeLine(cx - 46, shY + 8, cx - 10, shY + 32, "rgba(255,212,188,0.45)", 3.0);
     }
 
     // Head group
     c.save();
-    c.translate(cx, cy + breathe);
+    c.translate(0, breathe);
     c.rotate(headTilt);
 
-    // Back hair volume (gives lush silhouette even on tilt)
-    K.shape(
-      `M${-faceRx - 18} ${-20 + hairSway * 0.2}C${-faceRx - 34} ${-faceRy - 48} -40 ${-faceRy - 78} 20 ${-faceRy - 68}C${faceRx + 42} ${-faceRy - 44} ${faceRx + 36} ${-20} ${faceRx + 14} 18L${-faceRx - 12} 14Z`,
-      hair,
-      K.INK.hero,
-      2.8
-    );
-
-    // Ears (with warm inner ear curves!)
-    for (const side of [-1, 1]) {
-      const ex = side * (faceRx + 4);
-      const ey = 14;
-      K.oval(ex, ey, 30, 44, side < 0 ? skinShade : skin, K.INK.wood, 2.6, side * 0.14);
-      K.shape(`M${ex - side * 8} ${ey - 16}Q${ex + side * 8} ${ey - 2} ${ex - side * 4} ${ey + 18}`, null, "#B86E58", 2.2);
-      K.strokeLine(ex - side * 2, ey + 2, ex + side * 9, ey + 4, "#B86E58", 1.8);
+    // Back hairstyle silhouette (matches item.js `drawHairBack`)
+    if (toc === "haiBim") {
+      const sw = hairSway * 1.1;
+      if (isSide) {
+        K.oval(-22 * sx, 8 * sy + sw * 0.4, 8.5 * sx, 16 * sy, hair, inkHero, strokeW, 0.25);
+        K.oval(-16 * sx, -4 * sy, 5.5 * sx, 4.5 * sy, bowCol, inkHero, strokeW * 0.78);
+      } else {
+        // Left pigtail (full) & right pigtail (tucked slightly in 3/4 view)
+        K.oval(-25.5 * sx, 10 * sy + sw, 8.5 * sx, 16 * sy, hair, inkHero, strokeW, 0.22);
+        K.oval(-21.5 * sx, -2 * sy, 5.5 * sx, 4.5 * sy, bowCol, inkHero, strokeW * 0.78);
+        if (!is34) {
+          K.oval(25.5 * sx, 10 * sy - sw, 8.5 * sx, 16 * sy, hair, inkHero, strokeW, -0.22);
+          K.oval(21.5 * sx, -2 * sy, 5.5 * sx, 4.5 * sy, bowCol, inkHero, strokeW * 0.78);
+        } else {
+          // Subtle peek of far pigtail tip on right edge so hairstyle clearly reads as two pigtails!
+          K.oval(22.5 * sx, 11 * sy - sw * 0.5, 5.5 * sx, 12.5 * sy, K.shadeHex(hair, -0.12), inkHero, strokeW * 0.85, -0.2);
+          K.oval(20.5 * sx, -1 * sy, 4.0 * sx, 3.5 * sy, bowCol, inkHero, strokeW * 0.72);
+        }
+      }
+    } else if (toc === "duoiNgua") {
+      const sw = hairSway * 1.25;
+      K.shape(`M${-19 * sx} ${-6 * sy}Q${-34 * sx} ${2 * sy} ${-30 * sx} ${22 * sy + sw}Q${-20 * sx} ${22 * sy} ${-16 * sx} ${4 * sy}Z`, hair, inkHero, strokeW);
+      K.oval(-18 * sx, -5 * sy, 5.0 * sx, 4.4 * sy, bowCol, inkHero, strokeW * 0.78);
+    } else if (toc === "tocDai") {
+      // Đã vẽ ở lớp sau vai để khăn quàng và cổ áo luôn gọn!
+    } else {
+      // Soft back hair mass behind ear/nape matching boy short hair
+      K.shape(
+        `M${-23 * sx} ${-2 * sy}C${-26 * sx} ${-24 * sy} ${-10 * sx} ${-29 * sy} ${2 * sx} ${-28 * sy}C${19 * sx} ${-27 * sy} ${25 * sx} ${-12 * sy} ${21 * sx} ${4 * sy}L${-21 * sx} ${4 * sy}Z`,
+        hair,
+        inkHero,
+        strokeW
+      );
     }
 
-    // Main face shape (editorial slightly tapered oval chin — NOT sterile perfect circle!)
-    K.shape(
-      `M${-faceRx} -10C${-faceRx - 4} ${-faceRy * 0.92} ${-faceRx * 0.56} ${-faceRy} 0 ${-faceRy}C${faceRx * 0.56} ${-faceRy} ${faceRx + 4} ${-faceRy * 0.92} ${faceRx} -10C${faceRx - 4} ${faceRy * 0.72} ${faceRx * 0.44} ${faceRy} 0 ${faceRy}C${-faceRx * 0.44} ${faceRy} ${-faceRx + 4} ${faceRy * 0.72} ${-faceRx} -10Z`,
-      skin,
-      K.INK.wood,
-      2.8
-    );
-    // Warm cut-paper cheek shadow on left side
-    K.shape(
-      `M${-faceRx + 2} -10C${-faceRx} ${-faceRy * 0.72} ${-faceRx * 0.5} ${-faceRy + 12} ${-faceRx * 0.24} ${-faceRy + 20}C${-faceRx * 0.62} ${-16} ${-faceRx * 0.58} ${faceRy * 0.58} ${-faceRx * 0.08} ${faceRy - 4}C${-faceRx * 0.46} ${faceRy - 4} ${-faceRx + 2} ${faceRy * 0.68} ${-faceRx + 2} -10Z`,
-      skinShade,
-      null,
-      0
-    );
-
-    // Rich blush cheeks + delicate editorial diagonal hatch lines
-    for (const side of [-1, 1]) {
-      const bx = side * 92;
-      const by = 46;
-      K.oval(bx, by, 38, 20, "rgba(244,158,140,0.44)", null, 0);
-      for (let h = -2; h <= 2; h++) {
-        K.strokeLine(bx + h * 11, by - 9, bx + h * 11 - 7, by + 10, K.INK.cheek, 1.9);
+    // Ears (only near ear in 3/4 & side view — matches item.js!)
+    if (isSide) {
+      K.oval(-6 * sx, 3 * sy, 5.2 * sx, 6.8 * sy, skinShade, inkWood, strokeW * 0.85);
+      K.shape(`M${-7.5 * sx} ${1 * sy}Q${-4.5 * sx} ${3 * sy} ${-6.5 * sx} ${6 * sy}`, null, "#A45844", strokeW * 0.65);
+    } else {
+      K.oval(-22 * sx, 2 * sy, 5.5 * sx, 7.0 * sy, skinShade, inkWood, strokeW * 0.85);
+      K.shape(`M${-23.5 * sx} ${0 * sy}Q${-20.5 * sx} ${2 * sy} ${-22.5 * sx} ${5 * sy}`, null, "#A45844", strokeW * 0.65);
+      if (!is34) {
+        K.oval(22 * sx, 2 * sy, 5.5 * sx, 7.0 * sy, skinShade, inkWood, strokeW * 0.85);
+        K.shape(`M${23.5 * sx} ${0 * sy}Q${20.5 * sx} ${2 * sy} ${22.5 * sx} ${5 * sy}`, null, "#A45844", strokeW * 0.65);
       }
     }
 
-    // Subtle sculpted nose
-    K.shape("M-4 8Q18 32 -2 44", null, K.shadeHex(skin, -0.34), 2.5);
-    K.oval(-1, 35, 7, 4.5, "rgba(255,244,228,0.45)", null, 0);
-
-    // Rich layered close-up eyes (sclera, warm dark iris, upper lid, lashes, double catchlights!)
-    const eyeY = -10;
-    const isSmileEye = expr === "vui" && sparkle < 0.25;
-    for (const side of [-1, 1]) {
-      const ex = side * 66;
-      if (isSmileEye) {
-        K.shape(`M${ex - 30} ${eyeY + 6}Q${ex} ${eyeY - 28} ${ex + 30} ${eyeY + 6}`, null, K.INK.hero, 6.2);
+    // Main face shape (matches item.js rx=22, ry=23.5!)
+    if (isSide) {
+      K.shape(
+        `M${-16 * sx} ${-18 * sy}C${-23 * sx} ${-4 * sy} ${-21 * sx} ${14 * sy} ${-8 * sx} ${22 * sy}C${1 * sx} ${27 * sy} ${13 * sx} ${24 * sy} ${17 * sx} ${16 * sy}C${20 * sx} ${12 * sy} ${21 * sx} ${7 * sy} ${23 * sx} ${5 * sy}C${25 * sx} ${3 * sy} ${24 * sx} ${0} ${20 * sx} ${-2 * sy}C${19 * sx} ${-15 * sy} ${10 * sx} ${-25 * sy} ${-4 * sx} ${-24 * sy}C${-10 * sx} ${-24 * sy} ${-14 * sx} ${-22 * sy} ${-16 * sx} ${-18 * sy}Z`,
+        skin,
+        inkWood,
+        strokeW
+      );
+      K.shape(`M${-16 * sx} ${-18 * sy}C${-23 * sx} ${-4 * sy} ${-21 * sx} ${14 * sy} ${-8 * sx} ${22 * sy}C${-4 * sx} ${24 * sy} 0 ${25 * sy} ${4 * sx} ${24 * sy}C${-8 * sx} ${16 * sy} ${-10 * sx} ${0} ${-5 * sx} ${-23 * sy}Z`, skinShade, null, 0);
+    } else {
+      K.oval(0, 0, faceRx, faceRy, skin, inkWood, strokeW);
+      if (is34) {
+        K.shape(`M${-12 * sx} ${-20 * sy}Q${-22 * sx} ${-12 * sy} ${-21 * sx} ${4 * sy}Q${-19 * sx} ${18 * sy} ${-6 * sx} ${22 * sy}Q${-14 * sx} ${4 * sy} ${-12 * sx} ${-20 * sy}Z`, skinShade, null, 0);
       } else {
-        const erY = Math.max(2, (34 + (expr === "ngacNhien" ? 10 : sparkle * 6)) * blinkOpen);
-        const erX = 28 + (expr === "ngacNhien" ? 4 : 0);
+        K.shape(`M${7 * sx} ${-20 * sy}Q${21 * sx} ${-16 * sy} ${22 * sx} ${0}Q${21 * sx} ${17 * sy} ${5 * sx} ${22 * sy}Q${14 * sx} ${4 * sy} ${7 * sx} ${-20 * sy}Z`, skinShade, null, 0);
+      }
+    }
+
+    // Soft blush cheeks + 3 delicate editorial hatch ticks (matches item.js!)
+    const cheekY = 7.8 * sy;
+    const cheeks = isSide ? [7.5 * sx] : is34 ? [-8.5 * sx, 15.5 * sx] : [-14 * sx, 14 * sx];
+    for (const bx of cheeks) {
+      K.oval(bx, cheekY, (is34 ? 5.0 : 5.8) * sx, 3.2 * sy, "rgba(244,172,156,0.44)", null, 0);
+      K.strokeLine(bx - 2.6 * sx, cheekY - 1.4 * sy, bx - 4.0 * sx, cheekY + 1.4 * sy, K.INK.cheek, strokeW * 0.52);
+      K.strokeLine(bx + 0.2 * sx, cheekY - 1.4 * sy, bx - 1.2 * sx, cheekY + 1.4 * sy, K.INK.cheek, strokeW * 0.52);
+      K.strokeLine(bx + 3.0 * sx, cheekY - 1.4 * sy, bx + 1.6 * sx, cheekY + 1.4 * sy, K.INK.cheek, strokeW * 0.52);
+    }
+
+    // Subtle delicate nose tick (exact item.js shape!)
+    if (is34) {
+      K.shape(`M${5.6 * sx} ${0.5 * sy}Q${9.2 * sx} ${3.8 * sy} ${5.2 * sx} ${6.0 * sy}`, null, K.shadeHex(skin, -0.34), strokeW * 0.68);
+    } else if (!isSide) {
+      K.shape(`M${-0.5 * sx} ${2 * sy}Q${2.2 * sx} ${4.5 * sy} ${-0.5 * sx} ${6 * sy}`, null, K.shadeHex(skin, -0.28), strokeW * 0.6);
+    }
+
+    // Eyes & eyebrows — SMALL warm TED-Ed pill eyes matching item.js! (NO giant sclera mask, NO eyelashes!)
+    const eyeY = -2 * sy;
+    const eyeList = isSide ? [{ ex: 9.5 * sx, sMul: 1.0 }] : is34 ? [{ ex: -4.5 * sx, sMul: 1.0 }, { ex: 12.0 * sx, sMul: 0.88 }] : [{ ex: -10.5 * sx, sMul: 1.0 }, { ex: 10.5 * sx, sMul: 1.0 }];
+
+    for (const [i, eObj] of eyeList.entries()) {
+      const ex = eObj.ex;
+      const sm = eObj.sMul;
+      if (expr === "buonNgu") {
+        K.strokeLine(ex - 4.3 * sx * sm, eyeY + 1 * sy, ex + 4.3 * sx * sm, eyeY + 1 * sy, inkHero, strokeW * 0.95);
+        K.strokeLine(ex - 4.2 * sx * sm, eyeY - 7 * sy, ex + 4.2 * sx * sm, eyeY - 6 * sy, inkHero, strokeW * 0.78);
+      } else if ((expr === "vui" || expr === "tuHao") && sparkle < 0.25) {
+        K.shape(`M${ex - 4.2 * sx * sm} ${eyeY + 1 * sy}Q${ex} ${eyeY - 5.2 * sy} ${ex + 4.2 * sx * sm} ${eyeY + 1 * sy}`, null, inkHero, strokeW * 1.0);
+      } else if (expr === "ngacNhien") {
+        const erY = Math.max(0.5 * sy, 4.9 * sy * blinkOpen);
+        const erX = 4.1 * sx * sm;
         if (blinkOpen < 0.2) {
-          K.shape(`M${ex - 28} ${eyeY + 4}Q${ex} ${eyeY + 12} ${ex + 28} ${eyeY + 4}`, null, K.INK.hero, 5.2);
+          K.strokeLine(ex - 4 * sx * sm, eyeY, ex + 4 * sx * sm, eyeY, inkHero, strokeW * 0.9);
         } else {
-          // Cream sclera with delicate lid shadow
-          K.oval(ex, eyeY, erX, erY, "#FFFDF5", K.INK.hero, 2.8);
-          // Clipped iris + pupil + gleams
-          c.save();
-          c.beginPath();
-          c.ellipse(ex, eyeY, erX - 1.5, erY - 1.5, 0, 0, K.TAU);
-          c.clip();
-          const px = ex + gazeX * 0.55;
-          const py = eyeY + gazeY * 0.55;
-          // Warm dark espresso iris
-          K.oval(px, py, 16.5 + sparkle * 2.5, 22 + sparkle * 2.5, "#3E2A26", null, 0);
-          K.oval(px, py + 4, 13, 14, "#5C3D34", null, 0);
-          // Pupil
-          K.oval(px, py - 1, 8.8, 12.2, "#241918", null, 0);
-          // Upper lid tint band inside eye
-          K.roundRect(ex - 34, eyeY - erY - 2, 68, 14, 0, "rgba(56,40,43,0.12)", null, 0);
-          // Primary cream catchlight
-          K.oval(px - 6.5, py - 9, 5.6 + sparkle * 2.6, 6.4 + sparkle * 2.8, "#FFFDF5", null, 0);
-          // Secondary bright gold sparkle gleam when discovering an idea!
-          if (sparkle > 0.08) {
-            K.oval(px + 8.5, py + 7.5, 4.2 * sparkle, 4.2 * sparkle, "#F9DE86", null, 0);
-            if (sparkle > 0.45) {
-              I.ngoiSao(px - 2, py - 4, { s: 0.22 * sparkle, mau: "#FFFDF5" });
-            }
-          } else {
-            K.oval(px + 7.5, py + 8.5, 2.6, 2.6, "rgba(255,253,245,0.7)", null, 0);
+          K.oval(ex, eyeY, erX, erY, "#FFFDF5", inkHero, strokeW * 0.68);
+          K.oval(ex + (is34 ? 0.9 : 0) * sx + gazeX * 0.45, eyeY + gazeY * 0.4, Math.min(erX * 0.65, 2.0 * sx), Math.min(erY * 0.68, 2.4 * sy), inkHero, null, 0);
+          if (sparkle > 0.1) {
+            K.oval(ex + gazeX * 0.45, eyeY + gazeY * 0.4 - 1.0 * sy, (0.7 + sparkle * 0.4) * sx, (0.8 + sparkle * 0.4) * sy, "#FFFDF5", null, 0);
           }
-          c.restore();
-          // Expressive thick upper lid line + outer lash flick
-          K.shape(`M${ex - erX - 4} ${eyeY - 4}Q${ex} ${eyeY - erY - 12} ${ex + erX + 5} ${eyeY - 4}`, null, K.INK.hero, 4.8);
-          K.strokeLine(ex + side * (erX + 2), eyeY - 6, ex + side * (erX + 9), eyeY - 14, K.INK.hero, 3.0);
+        }
+      } else {
+        // Core TED-Ed editorial pill eye — compact, expressive, ZERO lashes!
+        const ry = Math.max(0.5 * sy, (3.6 + sparkle * 0.85) * sy * blinkOpen);
+        const rx = (2.35 + sparkle * 0.45) * sx * sm;
+        if (blinkOpen < 0.2) {
+          K.strokeLine(ex - 3.8 * sx * sm, eyeY, ex + 3.8 * sx * sm, eyeY, inkHero, strokeW * 0.9);
+        } else {
+          const px = ex + (is34 ? 0.6 : isSide ? 0.5 : 0) * sx + gazeX * 0.65;
+          const py = eyeY + gazeY * 0.55;
+          K.oval(px, py, rx, ry, inkHero, null, 0);
+          if (ry > 1.8 * sy) {
+            K.oval(px - 0.1 * sx, py - 1.2 * sy, (0.8 + sparkle * 0.65) * sx * sm, (0.9 + sparkle * 0.65) * sy, "#FFFDF5", null, 0);
+          }
+          if (sparkle > 0.35) {
+            K.oval(px + 1.15 * sx * sm, py + 1.0 * sy, 0.55 * sparkle * sx, 0.55 * sparkle * sy, "#F3AF45", null, 0);
+          }
+          // Soft subtle top lid arc (no wing / no eyelashes!)
+          K.shape(`M${ex - 3.4 * sx * sm} ${eyeY - 2.6 * sy}Q${ex} ${eyeY - 4.1 * sy} ${ex + 3.4 * sx * sm} ${eyeY - 2.4 * sy}`, null, inkHero, strokeW * 0.6);
         }
       }
 
-      // Expressive sculpted eyebrows
-      const browY = eyeY - 56 - (expr === "ngacNhien" ? 16 : sparkle * 10);
-      if (expr === "suyNghi") {
-        if (side < 0) K.shape(`M${ex - 26} ${browY + 6}Q${ex} ${browY - 2} ${ex + 26} ${browY + 2}`, null, hair, 5.8);
-        else K.shape(`M${ex - 26} ${browY - 2}Q${ex} ${browY - 20} ${ex + 28} ${browY + 2}`, null, hair, 5.8);
-      } else if (expr === "vui" || expr === "tuHao") {
-        K.shape(`M${ex - 28} ${browY + 4}Q${ex} ${browY - 16} ${ex + 28} ${browY}`, null, hair, 5.8);
-      } else {
-        K.shape(`M${ex - 26} ${browY + 2}Q${ex} ${browY - 10} ${ex + 26} ${browY + 2}`, null, hair, 5.6);
+      // Eyebrows (exact item.js shapes!)
+      if (expr === "ngacNhien") {
+        K.shape(`M${ex - 4.4 * sx * sm} ${eyeY - 12 * sy}Q${ex} ${eyeY - 16.5 * sy} ${ex + 4.4 * sx * sm} ${eyeY - 12 * sy}`, null, inkHero, strokeW * 0.85);
+      } else if (expr === "suyNghi" || expr === "thacMac") {
+        if (i === 0 && eyeList.length > 1) K.strokeLine(ex - 4.3 * sx * sm, eyeY - 8.2 * sy, ex + 4.3 * sx * sm, eyeY - 9.0 * sy, inkHero, strokeW * 0.82);
+        else K.shape(`M${ex - 4.3 * sx * sm} ${eyeY - 10.2 * sy}Q${ex} ${eyeY - 14.8 * sy} ${ex + 4.3 * sx * sm} ${eyeY - 10.2 * sy}`, null, inkHero, strokeW * 0.82);
+      } else if (expr === "vui") {
+        K.strokeLine(ex - 4.2 * sx * sm, eyeY - 9 * sy, ex + 4.2 * sx * sm, eyeY - 9.8 * sy, inkHero, strokeW * 0.78);
+      } else if (expr === "tuHao") {
+        const dy = i === 0 ? -9 : -11;
+        const dy2 = i === 0 ? -11 : -9;
+        K.strokeLine(ex - 4.2 * sx * sm, eyeY + dy * sy, ex + 4.2 * sx * sm, eyeY + dy2 * sy, inkHero, strokeW * 0.85);
+      } else if (expr === "gian") {
+        const y1 = i === 0 ? eyeY - 10.5 * sy : eyeY - 6.5 * sy;
+        const y2 = i === 0 ? eyeY - 6.5 * sy : eyeY - 10.5 * sy;
+        K.strokeLine(ex - 4.4 * sx * sm, y1, ex + 4.4 * sx * sm, y2, inkHero, strokeW * 0.92);
+      } else if (expr === "buon") {
+        const y1 = i === 0 ? eyeY - 6.5 * sy : eyeY - 10.5 * sy;
+        const y2 = i === 0 ? eyeY - 10.5 * sy : eyeY - 6.5 * sy;
+        K.strokeLine(ex - 4.4 * sx * sm, y1, ex + 4.4 * sx * sm, y2, inkHero, strokeW * 0.8);
+      } else if (expr !== "buonNgu") {
+        K.strokeLine(ex - 4.2 * sx * sm, eyeY - 8.6 * sy, ex + 4.2 * sx * sm, eyeY - 8.9 * sy, inkHero, strokeW * 0.78);
       }
     }
 
-    // Mouth
-    const my = 96;
-    const talkOpen = opts.speaking ? (Math.sin(t * 15) * 0.5 + 0.5) * 18 + 6 : 0;
-    if (opts.speaking && talkOpen > 10) {
+    // Optional delicate glasses matching item.js
+    if (opts.kinh) {
+      if (isSide) {
+        K.oval(9.5 * sx, eyeY, 6.2 * sx, 6.6 * sy, "rgba(255,250,240,0.18)", inkSoft, strokeW * 0.78);
+        K.strokeLine(-6 * sx, eyeY - 1 * sy, 3.3 * sx, eyeY - 0.5 * sy, inkSoft, strokeW * 0.7);
+      } else {
+        const grxL = 7.2 * sx, grxR = (is34 ? 6.2 : 7.2) * sx;
+        K.oval(eyeList[0].ex, eyeY, grxL, 6.6 * sy, "rgba(255,250,240,0.18)", inkSoft, strokeW * 0.78);
+        K.oval(eyeList[1].ex, eyeY, grxR, 6.6 * sy, "rgba(255,250,240,0.18)", inkSoft, strokeW * 0.78);
+        K.strokeLine(eyeList[0].ex + grxL, eyeY - 0.5 * sy, eyeList[1].ex - grxR, eyeY - 0.5 * sy, inkSoft, strokeW * 0.78);
+      }
+    }
+
+    // Mouth (exact item.js scale & position!)
+    const mx = isSide ? 14.5 * sx : is34 ? 5.5 * sx : 0;
+    const my = 11.2 * sy;
+    const talkOpen = opts.speaking ? (Math.sin(t * 15) * 0.5 + 0.5) * 3.8 * sy + 1.4 * sy : 0;
+    if (opts.speaking && talkOpen > 2.2 * sy) {
       if (expr === "vui" || expr === "tuHao") {
-        // Warm happy talking D-smile instead of startled round "O" mouth
-        const mh = Math.min(34, 18 + talkOpen * 0.9);
-        K.shape(`M-38 ${my - 6}Q0 ${my + mh + 18} 38 ${my - 6}Q0 ${my + 4} -38 ${my - 6}Z`, "#9E4039", K.INK.hero, 2.8);
-        K.shape(`M-28 ${my - 4}Q0 ${my + 4} 28 ${my - 4}L24 ${my + 5}Q0 ${my + 11} -24 ${my + 5}Z`, "#FFF7E2", null, 0);
-        K.oval(0, my + mh * 0.45, 16, Math.max(5, mh * 0.28), "#F4AC9C", null, 0);
+        K.shape(`M${mx - 6.2 * sx} ${my - 0.8 * sy}Q${mx} ${my + talkOpen * 1.4 + 3.6 * sy} ${mx + 6.2 * sx} ${my - 0.8 * sy}Z`, "#9E4039", inkHero, strokeW * 0.72);
+        K.oval(mx, my + talkOpen * 0.45, 2.8 * sx, Math.max(0.8 * sy, talkOpen * 0.35), "#F4AC9C", null, 0);
       } else {
-        K.oval(0, my, 28, talkOpen * 0.9, "#9E4039", K.INK.hero, 2.8);
-        K.oval(0, my + talkOpen * 0.35, 16, talkOpen * 0.32, "#F4AC9C", null, 0);
+        K.oval(mx, my, (is34 ? 4.5 : 5.2) * sx, talkOpen * 0.8, "#9E4039", inkHero, strokeW * 0.72);
+        K.oval(mx, my + talkOpen * 0.28, 2.3 * sx, talkOpen * 0.28, "#F4AC9C", null, 0);
       }
-    } else if (expr === "vui" || expr === "tuHao") {
-      K.shape(`M-44 ${my - 8}Q0 ${my + 58} 44 ${my - 8}Q0 ${my + 8} -44 ${my - 8}Z`, "#FFF7E2", K.INK.hero, 3.0);
-      K.shape(`M-28 ${my + 12}Q0 ${my + 36} 28 ${my + 12}Q0 ${my + 18} -28 ${my + 12}Z`, "#E08474", null, 0);
+    } else if (expr === "vui") {
+      K.shape(`M${mx - 7.0 * sx} ${my - 1 * sy}Q${mx} ${my + 8.8 * sy} ${mx + 7.0 * sx} ${my - 1 * sy}Z`, "#FFF7E2", inkHero, strokeW * 0.75);
+    } else if (expr === "tuHao") {
+      K.shape(`M${mx - 6.6 * sx} ${my}Q${mx + 1 * sx} ${my + 6.0 * sy} ${mx + 7.0 * sx} ${my - 2.4 * sy}`, null, inkHero, strokeW * 0.85);
     } else if (expr === "ngacNhien") {
-      K.oval(0, my + 4, 20, 26, "#9E4039", K.INK.hero, 2.8);
-    } else if (expr === "suyNghi") {
-      K.shape(`M-22 ${my + 6}Q0 ${my - 4} 28 ${my - 8}`, null, K.INK.hero, 4.0);
+      K.oval(mx, my + 0.8 * sy, (is34 ? 3.6 : 4.2) * sx, 5.2 * sy, "#9E4039", inkHero, strokeW * 0.72);
+    } else if (expr === "suyNghi" || expr === "thacMac") {
+      K.strokeLine(mx - 4.6 * sx, my + 1.8 * sy, mx + 4.8 * sx, my - 0.8 * sy, inkHero, strokeW * 0.82);
+    } else if (expr === "buon" || expr === "gian") {
+      K.shape(`M${mx - 6.0 * sx} ${my + 3.6 * sy}Q${mx} ${my - 2.8 * sy} ${mx + 6.0 * sx} ${my + 3.6 * sy}`, null, inkHero, strokeW * 0.8);
     } else {
-      K.shape(`M-30 ${my}Q0 ${my + 20} 30 ${my}`, null, K.INK.hero, 3.6);
+      K.shape(`M${mx - 5.4 * sx} ${my}Q${mx} ${my + 4.2 * sy} ${mx + 5.4 * sx} ${my}`, null, inkHero, strokeW * 0.8);
     }
 
-    // Rich front hair bangs + layered strands + flat ribbon highlight!
-    const crownMid = opts.noSpike
-      ? `Q-4 ${-faceRy - 62} 36 ${-faceRy - 48}`
-      : `L-4 ${-faceRy - 86}L36 ${-faceRy - 48}`;
-    K.shape(
-      `M${-faceRx - 8} -16C${-faceRx - 18} ${-faceRy - 36} ${-faceRx * 0.5} ${-faceRy - 66} -22 ${-faceRy - 48}${crownMid}C${faceRx * 0.72} ${-faceRy - 58} ${faceRx + 24} ${-faceRy - 20} ${faceRx + 10} -14Q${faceRx * 0.5} -84 18 -64Q-24 -102 -84 -58Q${-faceRx * 0.75} -88 ${-faceRx - 8} -16Z`,
-      hair,
-      K.INK.hero,
-      2.8
-    );
-    // Warm flat highlight arc across crown
-    K.shape(
-      `M-104 ${-faceRy + 12}Q-16 ${-faceRy - 24} 96 ${-faceRy + 18}Q-10 ${-faceRy - 4} -104 ${-faceRy + 12}Z`,
-      hairHi,
-      null,
-      0
-    );
-    // Hand-drawn loose hair strands swaying gently
-    K.shape(`M-112 ${-faceRy + 42}Q-86 ${-108 + hairSway} -52 ${-82 + hairSway * 0.6}`, null, hairDeep, 2.4);
-    K.shape(`M-28 ${-faceRy + 28}Q-8 ${-116} 18 ${-78}`, null, hairDeep, 2.4);
-    K.shape(`M56 ${-faceRy + 32}Q90 ${-118} 118 ${-74 - hairSway * 0.4}`, null, hairDeep, 2.4);
-    K.shape(`M${-faceRx - 6} -6Q${-faceRx - 22 + hairSway} 16 ${-faceRx - 10 + hairSway} 34`, null, hair, 5.5);
+    // Front hair bangs matching item.js EXACTLY (distinct boy vs girl bangs!)
+    if (isSide) {
+      if (isGirl || toc === "nganGon") {
+        K.shape(
+          `M${-15 * sx} ${18 * sy}C${-23 * sx} ${10 * sy} ${-26 * sx} ${-10 * sy} ${-16 * sx} ${-23 * sy}C${-4 * sx} ${-32 * sy} ${18 * sx} ${-28 * sy} ${21 * sx} ${-11 * sy}Q${12 * sx} ${-15 * sy} ${3 * sx} ${-10 * sy}Q${-5 * sx} ${-7 * sy} ${-9 * sx} ${4 * sy}Q${-10 * sx} ${13 * sy} ${-15 * sx} ${18 * sy}Z`,
+          hair, inkHero, strokeW
+        );
+      } else {
+        K.shape(
+          `M${-15 * sx} ${18 * sy}C${-23 * sx} ${10 * sy} ${-26 * sx} ${-10 * sy} ${-16 * sx} ${-23 * sy}L${-11 * sx} ${-30 * sy}L${-4 * sx} ${-26 * sy}C${12 * sx} ${-31 * sy} ${23 * sx} ${-21 * sy} ${22 * sx} ${-9 * sy}Q${13 * sx} ${-14 * sy} ${4 * sx} ${-9 * sy}Q${-5 * sx} ${-7 * sy} ${-9 * sx} ${4 * sy}Q${-10 * sx} ${13 * sy} ${-15 * sx} ${18 * sy}Z`,
+          hair, inkHero, strokeW
+        );
+      }
+      K.shape(`M${-12 * sx} ${-19 * sy}Q${0} ${-25 * sy} ${12 * sx} ${-18 * sy}Q${2 * sx} ${-16 * sy} ${-12 * sx} ${-19 * sy}Z`, hairHi, null, 0);
+    } else if (toc === "haiBim" || toc === "duoiNgua") {
+      // Girl center-parted rounded bangs matching banNu in item.js!
+      K.shape(
+        `M${-23 * sx} ${1 * sy}C${-26 * sx} ${-23 * sy} ${-10 * sx} ${-29 * sy} ${2 * sx} ${-28 * sy}C${18 * sx} ${-28 * sy} ${26 * sx} ${-16 * sy} ${23 * sx} ${1 * sy}Q${12 * sx} ${-12 * sy} ${2 * sx} ${-7 * sy}Q${-8 * sx} ${-12 * sy} ${-23 * sx} ${1 * sy}Z`,
+        hair, inkHero, strokeW
+      );
+      K.shape(`M${-14 * sx} ${-19 * sy}Q${-2 * sx} ${-24 * sy} ${12 * sx} ${-18 * sy}Q${0} ${-16 * sy} ${-14 * sx} ${-19 * sy}Z`, hairHi, null, 0);
+      K.shape(`M${-16 * sx} ${-6 * sy}Q${-6 * sx} ${-18 * sy} ${2 * sx} ${-14 * sy}`, null, hairDeep, strokeW * 0.58);
+      K.shape(`M${16 * sx} ${-6 * sy}Q${8 * sx} ${-17 * sy} ${2 * sx} ${-13 * sy}`, null, hairDeep, strokeW * 0.58);
+    } else if (toc === "nganGon" || toc === "tocDai") {
+      K.shape(
+        `M${-23 * sx} ${0 * sy}C${-26 * sx} ${-24 * sy} ${-8 * sx} ${-29 * sy} ${4 * sx} ${-28 * sy}C${22 * sx} ${-28 * sy} ${27 * sx} ${-12 * sy} ${22 * sx} ${2 * sy}Q${12 * sx} ${-10 * sy} ${-4 * sx} ${-8 * sy}Q${-14 * sx} ${-9 * sy} ${-23 * sx} ${0 * sy}Z`,
+        hair, inkHero, strokeW
+      );
+      K.shape(`M${-14 * sx} ${-19 * sy}Q${-2 * sx} ${-24 * sy} ${12 * sx} ${-18 * sy}Q${0} ${-16 * sy} ${-14 * sx} ${-19 * sy}Z`, hairHi, null, 0);
+      K.shape(`M${-17 * sx} ${-8 * sy}Q${-8 * sx} ${-18 * sy} ${10 * sx} ${-15 * sy}`, null, hairDeep, strokeW * 0.58);
+    } else {
+      // Boy sweeping bangs + playful cowlick tuft matching banNam in item.js!
+      K.shape(
+        `M${-23 * sx} ${2 * sy}C${-27 * sx} ${-18 * sy} ${-16 * sx} ${-28 * sy} ${-4 * sx} ${-26 * sy}L${-1 * sx} ${-33 * sy}L${6 * sx} ${-26 * sy}C${20 * sx} ${-28 * sy} ${28 * sx} ${-14 * sy} ${22 * sx} ${3 * sy}Q${12 * sx} ${-10 * sy} ${-3 * sx} ${-8 * sy}Q${-14 * sx} ${-9 * sy} ${-23 * sx} ${2 * sy}Z`,
+        hair, inkHero, strokeW
+      );
+      K.shape(`M${-16 * sx} ${-18 * sy}Q${-4 * sx} ${-24 * sy} ${10 * sx} ${-19 * sy}Q${-2 * sx} ${-16 * sy} ${-16 * sx} ${-18 * sy}Z`, hairHi, null, 0);
+      K.shape(`M${-17 * sx} ${-7 * sy}Q${-9 * sx} ${-18 * sy} ${2 * sx} ${-15 * sy}`, null, hairDeep, strokeW * 0.58);
+      K.shape(`M${-6 * sx} ${-13 * sy}Q${6 * sx} ${-18 * sy} ${17 * sx} ${-9 * sy}`, null, hairDeep, strokeW * 0.58);
+    }
+    // Gentle swaying stray temple lock
+    K.shape(`M${-22.5 * sx} ${-1 * sy}Q${-25 * sx + hairSway} ${5 * sy} ${-23 * sx + hairSway} ${10 * sy}`, null, hair, strokeW * 1.15);
 
-    // Optional thinking hand resting snugly beside/under chin (natural forearm from right shoulder!)
+    // Optional thinking hand resting snugly under chin (natural sleeve extends toward shoulder!)
     if (opts.thinkingHand > 0.02) {
       const th = K.clamp(opts.thinkingHand, 0, 1);
       c.save();
-      c.translate(28, faceRy - 18 + (1 - th) * 160);
+      c.translate(3.5 * sx, faceRy - 2.2 * sy + (1 - th) * 18 * sy);
       c.rotate(0.24);
-      // Forearm & sleeve emerging cleanly from lower-right shoulder area
-      K.shape("M16 42L126 168L52 214L-18 68Z", K.shadeHex(shirt, -0.04), K.INK.soft, 2.5);
-      K.shape("M-12 52Q10 42 36 52L46 68Q18 58 -6 66Z", "#FFFDF6", K.INK.soft, 1.8);
-      // Exposed wrist + cupped hand + curled index finger under chin
-      K.shape("M-18 56Q-28 24 -22 2Q-12 -18 8 -14Q28 -10 30 16L22 58Z", skin, K.INK.wood, 2.4);
-      // Curled thumb & knuckle creases for realistic hand silhouette
-      K.shape("M-20 8Q-4 -6 14 2Q10 18 -14 24Z", skinShade, K.INK.wood, 1.9);
-      K.strokeLine(2, -10, 4, 4, "#B56F59", 1.8);
-      K.strokeLine(14, -6, 16, 10, "#B56F59", 1.8);
+      K.shape(`M${2 * sx} ${5 * sy}L${20 * sx} ${30 * sy}L${9 * sx} ${36 * sy}L${-2.5 * sx} ${8 * sy}Z`, K.shadeHex(shirt, -0.04), inkSoft, strokeW * 0.85);
+      K.shape(`M${-2.2 * sx} ${6.8 * sy}Q${1 * sx} ${5.2 * sy} ${4.8 * sx} ${6.8 * sy}L${6 * sx} ${8.6 * sy}Q${2.2 * sx} ${7.2 * sy} ${-1.2 * sx} ${8.4 * sy}Z`, "#FFFDF6", inkSoft, strokeW * 0.65);
+      K.shape(`M${-2.4 * sx} ${7.2 * sy}Q${-3.6 * sx} ${3.2 * sy} ${-2.8 * sx} ${0.3 * sy}Q${-1.4 * sx} ${-2.2 * sy} ${1.0 * sx} ${-1.8 * sy}Q${3.8 * sx} ${-1.2 * sy} ${4.0 * sx} ${2.2 * sy}L${2.8 * sx} ${7.4 * sy}Z`, skin, inkWood, strokeW * 0.82);
+      K.shape(`M${-2.5 * sx} ${1.0 * sy}Q${-0.5 * sx} ${-0.8 * sy} ${1.8 * sx} ${0.2 * sy}Q${1.2 * sx} ${2.2 * sy} ${-1.8 * sx} ${3.0 * sy}Z`, skinShade, inkWood, strokeW * 0.65);
       c.restore();
     }
 
@@ -1072,6 +1187,213 @@
     global.Items.begin(ctx, t, opts);
   }
 
+  // --- 6 GÓC CẬN TỔNG QUÁT (KHÔNG gắn cứng bối cảnh; chạy cả 1200x675 lẫn 675x1200!) ---
+  // Mọi hàm nhận callback vẽ nền, nhân vật, đồ vật từ bên ngoài.
+  // Chiều cao đầu trong item.js ở s=1: oval mặt = 47 đơn vị (từ tâm đầu y=-182, đỉnh tóc -216).
+  function giaiThamSoGoc(a, b, c) {
+    if (a && typeof a.save === "function" && typeof a.restore === "function") {
+      return { ctx: a, t: Number(b) || 0, opts: c || {} };
+    }
+    return { ctx: cRef(), t: Number(a) || 0, opts: b || {} };
+  }
+
+  function taoKhungGoc(opts, fallbackZoom = 1) {
+    const fW = opts.W ?? W;
+    const fH = opts.H ?? H;
+    const isPortrait = fH > fW;
+    const safeBottom = isPortrait ? Math.round(fH - 280) : Math.round(fH - 96);
+    const cam = opts.cam || { x: 0, y: 0, zoom: fallbackZoom };
+    const camZoom = Math.max(1.0, cam.zoom ?? fallbackZoom);
+    return { W: fW, H: fH, isPortrait, safeBottom, cam: { x: cam.x ?? 0, y: cam.y ?? 0, zoom: camZoom, pivotX: cam.pivotX ?? fW * 0.5, pivotY: cam.pivotY ?? fH * 0.5 } };
+  }
+
+  function apCameraKhung(c, frame, parallax, zoomParallax, drawFn) {
+    const K = kit();
+    const { W: fW, H: fH, cam } = frame;
+    const ez = K.lerp(1, cam.zoom, zoomParallax);
+    const maxX = Math.max(0, 340 + (fW * (ez - 1)) * 0.5 / ez);
+    const maxY = Math.max(0, 180 + (fH * (ez - 1)) * 0.5 / ez);
+    const tx = K.clamp(cam.x * parallax, -maxX, maxX);
+    const ty = K.clamp(cam.y * parallax, -maxY, maxY);
+    c.save();
+    c.translate(cam.pivotX - tx, cam.pivotY - ty);
+    c.scale(ez, ez);
+    c.translate(-cam.pivotX, -cam.pivotY);
+    drawFn(c);
+    c.restore();
+  }
+
+  // Bảo vệ toàn khung (clip gọn theo W x H) và vẽ đủ 4 lớp nền -> nhân vật -> đồ vật -> tiền cảnh
+  function veGocTheoLop(c, t, frame, info, opts, order = ["nen", "nhanVat", "doVat", "tienCanh"]) {
+    bind(c, t);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, frame.W, frame.H);
+    c.clip();
+    const mapFn = {
+      nen: opts.veNen,
+      nhanVat: opts.veNhanVat,
+      doVat: opts.veDoVat,
+      tienCanh: opts.veTienCanh,
+    };
+    const pMap = { nen: 0.22, nhanVat: 1.0, doVat: 1.0, tienCanh: 1.32 };
+    const zMap = { nen: 0.35, nhanVat: 1.0, doVat: 1.0, tienCanh: 1.12 };
+    for (const k of order) {
+      const fn = mapFn[k];
+      if (typeof fn === "function") {
+        apCameraKhung(c, frame, pMap[k], zMap[k], (cc) => fn(cc, info));
+      }
+    }
+    c.restore();
+  }
+
+  // Helper vẽ bàn tay cận kèm tay áo kéo dài ra NGOÀI khung (không bao giờ cụt!)
+  function taoVeCanTayDai(c, frame) {
+    return (tipX, tipY, handOpts = {}) => {
+      const dai = handOpts.daiTayAo ?? (Math.max(frame.W, frame.H) * 1.35 + 240);
+      drawCloseupHand(c, tipX, tipY, Object.assign({}, handOpts, { daiTayAo: dai }));
+    };
+  }
+
+  // 1. canNuaNguoi: 1 nhân vật THẬT của item.js từ ngực/hông lên, mặt ~26–32% chiều cao khung
+  function canNuaNguoi(a, b, cArg) {
+    const { ctx: c, t, opts } = giaiThamSoGoc(a, b, cArg);
+    const frame = taoKhungGoc(opts, 1);
+    const { W: fW, H: fH, isPortrait, safeBottom } = frame;
+    const s = opts.s ?? (isPortrait ? 6.8 : 4.0); // Mặt 47*s: 27.9% (16:9) / 26.6% (9:16)
+    const faceH = 47 * s;
+    const ben = opts.ben === "phai" ? 1 : opts.ben === "giua" ? 0 : -1;
+    const x = opts.x ?? (isPortrait ? fW * (0.5 + ben * 0.04) : fW * (0.5 + ben * 0.08));
+    const headY = opts.headY ?? (isPortrait ? fH * 0.30 : fH * 0.34);
+    const y = headY + 182 * s;
+    const info = {
+      W: fW, H: fH, isPortrait, safeBottom, t, s, x, y, headY, faceH,
+      matChiemPct: Math.round((faceH / fH) * 1000) / 10,
+      cam: frame.cam,
+      tuTheMacDinh: { s, huong: opts.huong || "cheo", flip: !!opts.flip },
+    };
+    veGocTheoLop(c, t, frame, info, opts, opts.thuTu || ["nen", "nhanVat", "doVat", "tienCanh"]);
+    return info;
+  }
+
+  // 2. canHaiNguoi: 2 nhân vật THẬT của item.js đối diện nhau, mỗi mặt ~25–30% H
+  function canHaiNguoi(a, b, cArg) {
+    const { ctx: c, t, opts } = giaiThamSoGoc(a, b, cArg);
+    const frame = taoKhungGoc(opts, 1);
+    const { W: fW, H: fH, isPortrait, safeBottom } = frame;
+    const s = opts.s ?? (isPortrait ? 6.4 : 3.85); // 26.8% (16:9) / 25.1% (9:16)
+    const faceH = 47 * s;
+    const nguoiA = isPortrait
+      ? { x: fW * 0.25, headY: fH * 0.27, y: fH * 0.27 + 182 * s, s, huong: "cheo", flip: false }
+      : { x: fW * 0.30, headY: fH * 0.34, y: fH * 0.34 + 182 * s, s, huong: "cheo", flip: false };
+    const nguoiB = isPortrait
+      ? { x: fW * 0.75, headY: fH * 0.43, y: fH * 0.43 + 182 * s, s, huong: "cheo", flip: true }
+      : { x: fW * 0.70, headY: fH * 0.36, y: fH * 0.36 + 182 * s, s, huong: "cheo", flip: true };
+    const info = {
+      W: fW, H: fH, isPortrait, safeBottom, t, s, faceH,
+      matChiemPct: Math.round((faceH / fH) * 1000) / 10,
+      nguoiA, nguoiB,
+      diemGiua: [(nguoiA.x + nguoiB.x) * 0.5, (nguoiA.headY + nguoiB.headY) * 0.5 + 88 * (s / 4)],
+      cam: frame.cam,
+    };
+    const veNV = typeof opts.veNhanVat === "function"
+      ? opts.veNhanVat
+      : (cc, inf) => {
+          if (typeof opts.veNhanVatA === "function") opts.veNhanVatA(cc, inf.nguoiA, inf);
+          if (typeof opts.veNhanVatB === "function") opts.veNhanVatB(cc, inf.nguoiB, inf);
+        };
+    veGocTheoLop(c, t, frame, info, Object.assign({}, opts, { veNhanVat: veNV }), opts.thuTu || ["nen", "nhanVat", "doVat", "tienCanh"]);
+    return info;
+  }
+
+  // 3. quaVai: quay qua vai nhân vật phụ (tiền cảnh, cắt mép khung) nhìn vào nhân vật chính (~25–30% H)
+  function quaVai(a, b, cArg) {
+    const { ctx: c, t, opts } = giaiThamSoGoc(a, b, cArg);
+    const frame = taoKhungGoc(opts, 1);
+    const { W: fW, H: fH, isPortrait, safeBottom } = frame;
+    const benPhu = opts.ben === "phai" ? 1 : -1; // mặc định vai nhân vật phụ ở mép trái
+    const sChinh = opts.sChinh ?? (isPortrait ? 6.5 : 3.9);
+    const sPhu = opts.sPhu ?? (isPortrait ? 8.4 : 5.4);
+    const faceH = 47 * sChinh;
+    const chinh = isPortrait
+      ? { x: fW * (benPhu < 0 ? 0.60 : 0.40), headY: fH * 0.30, y: fH * 0.30 + 182 * sChinh, s: sChinh, huong: "cheo", flip: benPhu < 0 }
+      : { x: fW * (benPhu < 0 ? 0.62 : 0.38), headY: fH * 0.34, y: fH * 0.34 + 182 * sChinh, s: sChinh, huong: "cheo", flip: benPhu < 0 };
+    const phu = isPortrait
+      ? { x: fW * (benPhu < 0 ? 0.08 : 0.92), headY: fH * 0.56, y: fH * 0.56 + 182 * sPhu, s: sPhu, huong: "ngang", flip: benPhu > 0 }
+      : { x: fW * (benPhu < 0 ? 0.11 : 0.89), headY: fH * 0.50, y: fH * 0.50 + 182 * sPhu, s: sPhu, huong: "ngang", flip: benPhu > 0 };
+    const info = {
+      W: fW, H: fH, isPortrait, safeBottom, t, faceH,
+      matChiemPct: Math.round((faceH / fH) * 1000) / 10,
+      chinh, phu, cam: frame.cam,
+    };
+    const veNVChinh = (cc, inf) => {
+      if (typeof opts.veNhanVatChinh === "function") opts.veNhanVatChinh(cc, inf.chinh, inf);
+      else if (typeof opts.veNhanVat === "function") opts.veNhanVat(cc, inf);
+    };
+    const veVaiPhu = (cc, inf) => {
+      if (typeof opts.veNhanVatPhu === "function") {
+        opts.veNhanVatPhu(cc, inf.phu, inf);
+      }
+      if (typeof opts.veTienCanh === "function") opts.veTienCanh(cc, inf);
+    };
+    veGocTheoLop(c, t, frame, info, {
+      veNen: opts.veNen,
+      veNhanVat: veNVChinh,
+      veDoVat: opts.veDoVat,
+      veTienCanh: veVaiPhu,
+    }, ["nen", "nhanVat", "doVat", "tienCanh"]);
+    return info;
+  }
+
+  // 4. canTay: cận bàn tay và vật đang cầm/chạm, tay áo kéo dài quá mép khung (không cụt!)
+  function canTay(a, b, cArg) {
+    const { ctx: c, t, opts } = giaiThamSoGoc(a, b, cArg);
+    const frame = taoKhungGoc(opts, 1);
+    const { W: fW, H: fH, isPortrait, safeBottom } = frame;
+    const cx = opts.cx ?? fW * 0.5;
+    const cy = opts.cy ?? (isPortrait ? fH * 0.44 : fH * 0.48);
+    const veCanTay = taoVeCanTayDai(c, frame);
+    const info = { W: fW, H: fH, isPortrait, safeBottom, t, cx, cy, matBanY: isPortrait ? fH * 0.50 : fH * 0.48, veCanTay, cam: frame.cam };
+    veGocTheoLop(c, t, frame, info, {
+      veNen: opts.veNen,
+      veDoVat: opts.veDoVat,
+      veNhanVat: typeof opts.veTay === "function" ? opts.veTay : opts.veNhanVat,
+      veTienCanh: opts.veTienCanh,
+    }, opts.thuTu || ["nen", "doVat", "nhanVat", "tienCanh"]);
+    return info;
+  }
+
+  // 5. tuTrenXuong: nhìn thẳng từ trên xuống (bàn học, vở, thước, tay vào từ mép ngoài)
+  function tuTrenXuong(a, b, cArg) {
+    const { ctx: c, t, opts } = giaiThamSoGoc(a, b, cArg);
+    const frame = taoKhungGoc(opts, 1);
+    const { W: fW, H: fH, isPortrait, safeBottom } = frame;
+    const cx = opts.cx ?? fW * 0.5;
+    const cy = opts.cy ?? (isPortrait ? fH * 0.42 : fH * 0.48);
+    const veCanTay = taoVeCanTayDai(c, frame);
+    const info = { W: fW, H: fH, isPortrait, safeBottom, t, cx, cy, vungBan: { x: 0, y: 0, w: fW, h: fH }, veCanTay, cam: frame.cam };
+    veGocTheoLop(c, t, frame, info, {
+      veNen: opts.veNen,
+      veDoVat: opts.veDoVat,
+      veNhanVat: typeof opts.veTay === "function" ? opts.veTay : opts.veNhanVat,
+      veTienCanh: opts.veTienCanh,
+    }, opts.thuTu || ["nen", "doVat", "nhanVat", "tienCanh"]);
+    return info;
+  }
+
+  // 6. satDat: góc thấp sát mặt đất (vật lăn dừng cạnh giày, đường chân trời cao, chừa chỗ phụ đề)
+  function satDat(a, b, cArg) {
+    const { ctx: c, t, opts } = giaiThamSoGoc(a, b, cArg);
+    const frame = taoKhungGoc(opts, 1);
+    const { W: fW, H: fH, isPortrait, safeBottom } = frame;
+    const horizonY = opts.horizonY ?? Math.round(isPortrait ? fH * 0.40 : fH * 0.38);
+    const groundY = opts.groundY ?? Math.round(isPortrait ? fH * 0.64 : fH * 0.72);
+    const s = opts.s ?? (isPortrait ? 5.6 : 4.2);
+    const info = { W: fW, H: fH, isPortrait, safeBottom, t, horizonY, groundY, s, cam: frame.cam };
+    veGocTheoLop(c, t, frame, info, opts, opts.thuTu || ["nen", "doVat", "nhanVat", "tienCanh"]);
+    return info;
+  }
+
   global.Shots = {
     W,
     H,
@@ -1081,6 +1403,13 @@
     drawSunMotes,
     drawCloseupHand,
     drawCloseupPortrait,
+    // 6 góc cận tổng quát mới
+    canNuaNguoi,
+    canHaiNguoi,
+    quaVai,
+    canTay,
+    tuTrenXuong,
+    satDat,
     lopHoc,
     duongDiHoc,
   };

@@ -1,0 +1,116 @@
+{
+  "title": "Mẹo đo thể tích viên sỏi bằng bình nước",
+  "targetDuration": 35,
+  "duration": 32.53,
+  "cues": [
+    {
+      "ma": "c1",
+      "maCuMay": "m1",
+      "speaker": "nam",
+      "text": "Này cậu, làm sao đo thể tích viên sỏi méo mó này nhỉ?",
+      "bubble": "Này cậu, làm sao đo thể tích viên sỏi méo mó này nhỉ?",
+      "gap": 0.34,
+      "start": 0.4,
+      "end": 3.205,
+      "voice": "omnivoice-nam",
+      "duration": 2.805
+    },
+    {
+      "ma": "c2",
+      "maCuMay": "m2",
+      "speaker": "nam",
+      "text": "Chỗ nào cũng lồi lõm, thước thẳng chẳng áp sát được.",
+      "bubble": "Chỗ nào cũng lồi lõm, thước thẳng chẳng áp sát được.",
+      "gap": 0.34,
+      "start": 3.765,
+      "end": 6.587,
+      "voice": "omnivoice-nam",
+      "duration": 2.822
+    },
+    {
+      "ma": "c3",
+      "maCuMay": "m3",
+      "speaker": "nu",
+      "text": "Không đo dài, rộng, cao được thì tính kiểu gì đây?",
+      "bubble": "Không đo dài, rộng, cao được thì tính kiểu gì đây?",
+      "gap": 0.34,
+      "start": 7.565,
+      "end": 10.18,
+      "voice": "omnivoice-nu",
+      "duration": 2.615
+    },
+    {
+      "ma": "c4",
+      "maCuMay": "m4",
+      "speaker": "nu",
+      "text": "Ơ, nhìn chiếc bình chia độ đựng hai trăm mi-li-lít nước kia!",
+      "bubble": "Ơ, nhìn chiếc bình chia độ đựng hai trăm mi-li-lít nước kia!",
+      "gap": 0.34,
+      "start": 11.165,
+      "end": 14.347,
+      "voice": "omnivoice-nu",
+      "duration": 3.182
+    },
+    {
+      "ma": "c5",
+      "maCuMay": "m5",
+      "speaker": "nam",
+      "text": "À! Mình nhớ ra mẹo đo bằng nước rồi!",
+      "bubble": "À! Mình nhớ ra mẹo đo bằng nước rồi!",
+      "gap": 0.34,
+      "start": 14.965,
+      "end": 16.766,
+      "voice": "omnivoice-nam",
+      "duration": 1.801
+    },
+    {
+      "ma": "c6",
+      "maCuMay": "m6",
+      "speaker": "nam",
+      "text": "Mình thả nhẹ viên sỏi chìm hẳn xuống đáy bình nhé.",
+      "bubble": "Mình thả nhẹ viên sỏi chìm hẳn xuống đáy bình nhé.",
+      "gap": 0.34,
+      "start": 17.965,
+      "end": 20.546,
+      "voice": "omnivoice-nam",
+      "duration": 2.581
+    },
+    {
+      "ma": "c7",
+      "maCuMay": "m7",
+      "speaker": "nu",
+      "text": "Ồ, nước dâng đúng vạch hai trăm năm mươi mi-li-lít!",
+      "bubble": "Ồ, nước dâng đúng vạch hai trăm năm mươi mi-li-lít!",
+      "gap": 0.34,
+      "start": 21.765,
+      "end": 24.469,
+      "voice": "omnivoice-nu",
+      "duration": 2.704
+    },
+    {
+      "ma": "c8",
+      "maCuMay": "m8",
+      "speaker": "nam",
+      "text": "Lấy hai trăm năm mươi trừ hai trăm, ra năm mươi mi-li-lít!",
+      "bubble": "Lấy hai trăm năm mươi trừ hai trăm, ra năm mươi mi-li-lít!",
+      "gap": 0.34,
+      "start": 25.565,
+      "end": 28.516,
+      "voice": "omnivoice-nam",
+      "duration": 2.951
+    },
+    {
+      "ma": "c9",
+      "maCuMay": "m8",
+      "speaker": "nu",
+      "text": "Đo gián tiếp hay quá! Cùng học cách đo thể tích nhé!",
+      "bubble": "Đo gián tiếp hay quá! Cùng học cách đo thể tích nhé!",
+      "gap": 0.34,
+      "start": 28.856,
+      "end": 31.678,
+      "voice": "omnivoice-nu",
+      "duration": 2.822
+    }
+  ],
+  "engine": "omnivoice-vulkan"
+}

@@ -11,7 +11,10 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const VALID_ANGLES = new Set(["toan", "trung", "can-mat", "can-do-vat"]);
+const VALID_ANGLES = new Set([
+  "toan", "trung", "can-mat", "can-do-vat",
+  "can-nua-nguoi", "can-hai-nguoi", "qua-vai", "can-tay", "tu-tren-xuong", "sat-dat",
+]);
 const VALID_VIDEO_TYPES = new Set(["khoi-dong", "ke-chuyen"]);
 const VALID_SPEAKERS = new Set(["nam", "nu"]);
 const VALID_ASPECTS = new Set(["16:9", "9:16"]);
@@ -79,6 +82,7 @@ export function validateKichBan(kb, { voiceMode = "doi-thoai" } = {}) {
   const shotIds = new Set();
   if (Array.isArray(kb.cuMay)) {
     let prevAngle = null;
+    let canMatCount = 0;
     kb.cuMay.forEach((m, i) => {
       if (!m || typeof m !== "object") {
         errors.push(`cuMay[${i}] không hợp lệ.`);
@@ -90,9 +94,12 @@ export function validateKichBan(kb, { voiceMode = "doi-thoai" } = {}) {
       else shotIds.add(ma);
 
       if (!VALID_ANGLES.has(m.gocMay)) {
-        errors.push(`cuMay[${i}] (\`${ma}\`): \`gocMay\` phải là toan | trung | can-mat | can-do-vat.`);
-      } else if (prevAngle && m.gocMay === prevAngle) {
-        errors.push(`Hai cú máy liền nhau (${kb.cuMay[i - 1].ma} và ${ma}) bị trùng góc máy \`${m.gocMay}\`.`);
+        errors.push(`cuMay[${i}] (\`${ma}\`): \`gocMay\` không hợp lệ (nhận: ${Array.from(VALID_ANGLES).join(" | ")}).`);
+      } else {
+        if (m.gocMay === "can-mat") canMatCount++;
+        if (prevAngle && m.gocMay === prevAngle) {
+          errors.push(`Hai cú máy liền nhau (${kb.cuMay[i - 1].ma} và ${ma}) bị trùng góc máy \`${m.gocMay}\`.`);
+        }
       }
       prevAngle = m.gocMay;
 
@@ -114,6 +121,9 @@ export function validateKichBan(kb, { voiceMode = "doi-thoai" } = {}) {
         });
       }
     });
+    if (canMatCount > 1) {
+      errors.push(`Góc \`can-mat\` chỉ dùng tối đa 1 lần mỗi video khi cảm xúc mạnh (hiện có ${canMatCount} lần).`);
+    }
   }
 
   for (const id of cueIds) {
@@ -390,8 +400,37 @@ function findChromeExecutable() {
   return candidates.find((p) => fs.existsSync(p)) || undefined;
 }
 
+export function normalizeEventsFile(eventsPath) {
+  if (!eventsPath || !fs.existsSync(eventsPath)) {
+    return { count: 0, convertedCount: 0, events: [] };
+  }
+  let raw;
+  try {
+    raw = JSON.parse(fs.readFileSync(eventsPath, "utf8").replace(/^\uFEFF/, ""));
+  } catch {
+    return { count: 0, convertedCount: 0, events: [], parseError: true };
+  }
+  const isWrapped = !Array.isArray(raw) && raw && typeof raw === "object" && Array.isArray(raw.events);
+  const arr = Array.isArray(raw) ? raw : (isWrapped ? raw.events : []);
+  let convertedCount = 0;
+  const normalized = arr.map((ev) => {
+    if (!ev || typeof ev !== "object") return ev;
+    if (ev.t === undefined && ev.time !== undefined) {
+      const next = { ...ev, t: Number(ev.time) || 0 };
+      delete next.time;
+      convertedCount++;
+      return next;
+    }
+    return ev;
+  });
+  if (convertedCount > 0) {
+    fs.writeFileSync(eventsPath, JSON.stringify(isWrapped ? { ...raw, events: normalized } : normalized, null, 2), "utf8");
+  }
+  return { count: normalized.length, convertedCount, events: normalized };
+}
+
 // Capture 2 frames per shot (start + 0.3s, midpoint) and stitch into readable sheet PNG(s).
-export async function captureShotSheets({ slug, aspect = "16:9", thoiGian, projDir, port }) {
+export async function captureShotSheets({ slug, aspect = "16:9", thoiGian, projDir, port, singleSheet = false }) {
   const { chromium } = require("playwright-core");
   const qaDir = path.join(projDir, "qa-sheets");
   fs.rmSync(qaDir, { recursive: true, force: true });
@@ -482,14 +521,19 @@ export async function captureShotSheets({ slug, aspect = "16:9", thoiGian, projD
       }
     }
 
-    // Group max 4 shots (8 frames) per sheet so AGY & users see crisp details clearly!
-    const shotsPerSheet = isPortrait ? 3 : 4;
-    const framesPerSheet = shotsPerSheet * 2;
+    // Single combined sheet (Mục 4) or multi-sheet fallback.
+    const framesPerSheet = singleSheet ? Math.max(1, frames.length) : (isPortrait ? 3 : 4) * 2;
     for (let sIdx = 0; sIdx * framesPerSheet < frames.length; sIdx++) {
       const chunk = frames.slice(sIdx * framesPerSheet, (sIdx + 1) * framesPerSheet);
-      const cols = isPortrait ? 3 : 2;
-      const tileW = isPortrait ? 340 : 640;
-      const tileH = isPortrait ? 604 : 360;
+      const cols = singleSheet
+        ? (isPortrait ? (chunk.length <= 8 ? 4 : 6) : (chunk.length <= 8 ? 2 : 4))
+        : (isPortrait ? 3 : 2);
+      const tileW = singleSheet
+        ? (isPortrait ? (cols >= 6 ? 250 : 300) : (cols >= 4 ? 460 : 600))
+        : (isPortrait ? 340 : 640);
+      const tileH = singleSheet
+        ? Math.round(isPortrait ? (tileW * 16 / 9) : (tileW * 9 / 16))
+        : (isPortrait ? 604 : 360);
       const sheetUrl = await page.evaluate(async ({ items, cols: colN, tw, th, title }) => {
         const rows = Math.ceil(items.length / colN);
         const pad = 16, gap = 14, lblH = 30, headH = 44;
@@ -525,7 +569,9 @@ export async function captureShotSheets({ slug, aspect = "16:9", thoiGian, projD
         cols,
         tw: tileW,
         th: tileH,
-        title: `Ảnh kiểm tra cú máy — ${slug} (${aspect}) · Tờ ${sIdx + 1}`,
+        title: singleSheet
+          ? `Ảnh ghép kiểm tra cú máy — ${slug} (${aspect} · ${shotList.length} cú máy)`
+          : `Ảnh kiểm tra cú máy — ${slug} (${aspect}) · Tờ ${sIdx + 1}`,
       });
       const fileName = `sheet-${sIdx + 1}.png`;
       const absPath = path.join(qaDir, fileName);
@@ -537,38 +583,4 @@ export async function captureShotSheets({ slug, aspect = "16:9", thoiGian, projD
   }
 
   return { ok: true, sheets, jsErrors, badResp };
-}
-
-export function validateChamDiem(cd, expectedShots = []) {
-  if (!cd || typeof cd !== "object" || !Array.isArray(cd.cuMay)) {
-    return { ok: false, error: "cham-diem.json thiếu mảng `cuMay`." };
-  }
-  const byMa = new Map();
-  for (const row of cd.cuMay) {
-    if (!row || !row.ma) continue;
-    byMa.set(String(row.ma), {
-      ma: String(row.ma),
-      dat: Boolean(row.dat),
-      loi: Array.isArray(row.loi) ? row.loi.map((x) => String(x || "").trim()).filter(Boolean) : [],
-    });
-  }
-  if (expectedShots.length > 0 && byMa.size === 0) {
-    return { ok: false, error: "cham-diem.json không chấm cú máy nào." };
-  }
-  const normalizedShots = expectedShots.length > 0
-    ? expectedShots.map((s) => byMa.get(s.ma) || { ma: s.ma, dat: false, loi: ["Chưa có kết quả chấm cho cú máy này."] })
-    : Array.from(byMa.values());
-  const datTatCa = normalizedShots.every((s) => s.dat && s.loi.length === 0);
-  return {
-    ok: true,
-    data: {
-      vong: Number(cd.vong || 1),
-      daKiemTra: true,
-      trangThai: datTatCa ? "dat" : "con-loi",
-      datTatCa,
-      nhanXet: String(cd.nhanXet || "").trim(),
-      anhDaXem: Array.isArray(cd.anhDaXem) ? cd.anhDaXem : [],
-      cuMay: normalizedShots,
-    },
-  };
 }

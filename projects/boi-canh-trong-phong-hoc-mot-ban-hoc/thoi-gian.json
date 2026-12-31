@@ -1,0 +1,201 @@
+{
+  "ten": "Mẹo đo thể tích viên sỏi bằng bình nước",
+  "loaiVideo": "khoi-dong",
+  "khungHinh": "16:9",
+  "tongThoiLuong": 32.53,
+  "cau": {
+    "c1": {
+      "ma": "c1",
+      "nguoiNoi": "nam",
+      "noiDung": "Này cậu, làm sao đo thể tích viên sỏi méo mó này nhỉ?",
+      "batDau": 0.4,
+      "ketThuc": 3.205,
+      "thoiLuong": 2.805,
+      "maCuMay": "m1"
+    },
+    "c2": {
+      "ma": "c2",
+      "nguoiNoi": "nam",
+      "noiDung": "Chỗ nào cũng lồi lõm, thước thẳng chẳng áp sát được.",
+      "batDau": 3.765,
+      "ketThuc": 6.587,
+      "thoiLuong": 2.822,
+      "maCuMay": "m2"
+    },
+    "c3": {
+      "ma": "c3",
+      "nguoiNoi": "nu",
+      "noiDung": "Không đo dài, rộng, cao được thì tính kiểu gì đây?",
+      "batDau": 7.565,
+      "ketThuc": 10.18,
+      "thoiLuong": 2.615,
+      "maCuMay": "m3"
+    },
+    "c4": {
+      "ma": "c4",
+      "nguoiNoi": "nu",
+      "noiDung": "Ơ, nhìn chiếc bình chia độ đựng hai trăm mi-li-lít nước kia!",
+      "batDau": 11.165,
+      "ketThuc": 14.347,
+      "thoiLuong": 3.182,
+      "maCuMay": "m4"
+    },
+    "c5": {
+      "ma": "c5",
+      "nguoiNoi": "nam",
+      "noiDung": "À! Mình nhớ ra mẹo đo bằng nước rồi!",
+      "batDau": 14.965,
+      "ketThuc": 16.766,
+      "thoiLuong": 1.801,
+      "maCuMay": "m5"
+    },
+    "c6": {
+      "ma": "c6",
+      "nguoiNoi": "nam",
+      "noiDung": "Mình thả nhẹ viên sỏi chìm hẳn xuống đáy bình nhé.",
+      "batDau": 17.965,
+      "ketThuc": 20.546,
+      "thoiLuong": 2.581,
+      "maCuMay": "m6"
+    },
+    "c7": {
+      "ma": "c7",
+      "nguoiNoi": "nu",
+      "noiDung": "Ồ, nước dâng đúng vạch hai trăm năm mươi mi-li-lít!",
+      "batDau": 21.765,
+      "ketThuc": 24.469,
+      "thoiLuong": 2.704,
+      "maCuMay": "m7"
+    },
+    "c8": {
+      "ma": "c8",
+      "nguoiNoi": "nam",
+      "noiDung": "Lấy hai trăm năm mươi trừ hai trăm, ra năm mươi mi-li-lít!",
+      "batDau": 25.565,
+      "ketThuc": 28.516,
+      "thoiLuong": 2.951,
+      "maCuMay": "m8"
+    },
+    "c9": {
+      "ma": "c9",
+      "nguoiNoi": "nu",
+      "noiDung": "Đo gián tiếp hay quá! Cùng học cách đo thể tích nhé!",
+      "batDau": 28.856,
+      "ketThuc": 31.678,
+      "thoiLuong": 2.822,
+      "maCuMay": "m8"
+    }
+  },
+  "cuMay": [
+    {
+      "ma": "m1",
+      "gocMay": "toan",
+      "diaDiem": "lopHoc",
+      "batDau": 0,
+      "ketThuc": 3.525,
+      "thoiLuong": 3.525,
+      "cauThoai": [
+        "c1"
+      ]
+    },
+    {
+      "ma": "m2",
+      "gocMay": "tu-tren-xuong",
+      "diaDiem": "lopHoc",
+      "batDau": 3.525,
+      "ketThuc": 7.325,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c2"
+      ]
+    },
+    {
+      "ma": "m3",
+      "gocMay": "can-hai-nguoi",
+      "diaDiem": "lopHoc",
+      "batDau": 7.325,
+      "ketThuc": 10.925,
+      "thoiLuong": 3.6,
+      "cauThoai": [
+        "c3"
+      ]
+    },
+    {
+      "ma": "m4",
+      "gocMay": "can-do-vat",
+      "diaDiem": "lopHoc",
+      "batDau": 10.925,
+      "ketThuc": 14.725,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c4"
+      ]
+    },
+    {
+      "ma": "m5",
+      "gocMay": "can-mat",
+      "diaDiem": "lopHoc",
+      "batDau": 14.725,
+      "ketThuc": 17.725,
+      "thoiLuong": 3,
+      "cauThoai": [
+        "c5"
+      ]
+    },
+    {
+      "ma": "m6",
+      "gocMay": "can-tay",
+      "diaDiem": "lopHoc",
+      "batDau": 17.725,
+      "ketThuc": 21.525,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c6"
+      ]
+    },
+    {
+      "ma": "m7",
+      "gocMay": "can-do-vat",
+      "diaDiem": "lopHoc",
+      "batDau": 21.525,
+      "ketThuc": 25.325,
+      "thoiLuong": 3.8,
+      "cauThoai": [
+        "c7"
+      ]
+    },
+    {
+      "ma": "m8",
+      "gocMay": "trung",
+      "diaDiem": "lopHoc",
+      "batDau": 25.325,
+      "ketThuc": 32.528,
+      "thoiLuong": 7.203,
+      "cauThoai": [
+        "c8",
+        "c9"
+      ]
+    }
+  ],
+  "thuTuCau": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9"
+  ],
+  "thuTuCuMay": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8"
+  ]
+}

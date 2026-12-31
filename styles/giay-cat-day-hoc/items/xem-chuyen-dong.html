@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xem chuyển động, góc cận & mặt cận — giay-cat-day-hoc</title>
+  <style>
+    :root {
+      --bg: #f4ebd2;
+      --card: #fff8e6;
+      --ink: #38282b;
+      --muted: #6f5f57;
+      --line: #7a665a;
+      --teal: #5fb7a5;
+      --teal-dark: #3f8d7c;
+      --gold: #f3af45;
+      --red: #c55551;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    h1 { margin: 0 0 4px; font-size: 21px; }
+    .sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .group-lbl { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+    button {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 6px 11px; border-radius: 9px; border: 1.5px solid var(--line);
+      background: #f2e2ba; color: var(--ink); cursor: pointer;
+    }
+    button:hover { background: #faeec9; }
+    button.active { background: var(--teal); color: #fffdf5; border-color: var(--teal-dark); }
+    button.play { background: var(--red); color: #fffdf5; border-color: #963b38; }
+    select, input[type="range"] { font-family: inherit; font-size: 13px; }
+    select { padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--line); background: #fffdf5; }
+    .stage-wrap {
+      display: flex; justify-content: center; align-items: center;
+      background: #2b2426; border: 2px solid var(--ink); border-radius: 14px;
+      padding: 10px; overflow: auto;
+    }
+    canvas {
+      display: block; max-width: 100%; height: auto;
+      background: #f7ecd0; border-radius: 6px;
+    }
+    .telemetry {
+      margin-top: 8px; font-size: 12.5px; font-family: Consolas, monospace;
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 8px 12px; white-space: pre-wrap;
+    }
+    .opts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+    label { display: inline-flex; gap: 5px; align-items: center; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Kiểm tra chuyển động, vật rơi, góc cận & mặt cận</h1>
+  <p class="sub">Mở trực tiếp bằng trình duyệt (không cần server). Thuần Canvas 2D theo <code>t</code> — không dùng <code>Math.random</code> hay <code>Date</code>.</p>
+
+  <div class="bar">
+    <span class="group-lbl">Động tác:</span>
+    <button data-mode="vapGuong" class="active">vapGuong</button>
+    <button data-mode="giatMinh">giatMinh</button>
+    <button data-mode="nhatDo">nhatDo</button>
+    <button data-mode="ngoiXuong">ngoiXuong</button>
+    <button data-mode="dungLen">dungLen</button>
+    <button data-mode="chayDung">chayDung</button>
+    <span class="group-lbl" style="margin-left:8px">Khác:</span>
+    <button data-mode="roiNay">Vật rơi (roiNay)</button>
+    <button data-mode="matCan">Mặt cận vs Thường</button>
+  </div>
+
+  <div class="bar">
+    <span class="group-lbl">6 góc cận mới:</span>
+    <button data-mode="canNuaNguoi">canNuaNguoi</button>
+    <button data-mode="canHaiNguoi">canHaiNguoi</button>
+    <button data-mode="quaVai">quaVai</button>
+    <button data-mode="canTay">canTay</button>
+    <button data-mode="tuTrenXuong">tuTrenXuong</button>
+    <button data-mode="satDat">satDat</button>
+  </div>
+
+  <div class="bar opts">
+    <button id="btnPlay" class="play">⏸ Dừng</button>
+    <button id="btnRestart">↻ Từ đầu</button>
+    <input id="scrub" type="range" min="0" max="3.4" step="0.01" value="0" style="width:240px" />
+    <span id="lblT" style="font-variant-numeric:tabular-nums;font-weight:800;min-width:86px">t = 0.00s</span>
+
+    <button id="btn16x9" class="active">16:9 (1200×675)</button>
+    <button id="btn9x16">9:16 (675×1200)</button>
+
+    <button id="btnDir">→ Hướng phải</button>
+    <label>Cỡ s:
+      <select id="selScale">
+        <option value="0.75">0.75</option>
+        <option value="1" selected>1.0</option>
+        <option value="1.3">1.3</option>
+      </select>
+    </label>
+    <label>Biểu cảm mặt cận:
+      <select id="selExpr">
+        <option value="suyNghi">suyNghi</option>
+        <option value="binhThuong">binhThuong</option>
+        <option value="vui">vui</option>
+        <option value="ngacNhien">ngacNhien</option>
+        <option value="tuHao">tuHao</option>
+        <option value="buon">buon</option>
+      </select>
+    </label>
+    <label>Tóc nữ:
+      <select id="selGirlHair">
+        <option value="haiBim">haiBim</option>
+        <option value="duoiNgua">duoiNgua</option>
+        <option value="tocDai">tocDai</option>
+      </select>
+    </label>
+    <label><input id="chkSpeak" type="checkbox" /> Đang nói</label>
+    <label><input id="chkGlasses" type="checkbox" /> Kính</label>
+    <label><input id="chkSafe" type="checkbox" checked /> Vạch phụ đề</label>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="cv" width="1200" height="675"></canvas>
+  </div>
+  <div id="info" class="telemetry">Sẵn sàng...</div>
+
+  <script src="item.js"></script>
+  <script src="chuan.js"></script>
+  <script src="chuyen-dong.js"></script>
+  <script src="shots.js"></script>
+  <script src="scenes.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const I = window.Items;
+      const K = I.kit;
+      const CD = window.ChuyenDong;
+      const C = window.Chuan;
+      const S = window.Shots;
+
+      const cv = document.getElementById("cv");
+      const ctx = cv.getContext("2d");
+      const infoEl = document.getElementById("info");
+      const scrub = document.getElementById("scrub");
+      const lblT = document.getElementById("lblT");
+
+      const MODE_DUR = {
+        vapGuong: 3.1,
+        giatMinh: 2.0,
+        nhatDo: 2.2,
+        ngoiXuong: 1.8,
+        dungLen: 1.8,
+        chayDung: 2.1,
+        roiNay: 3.0,
+        matCan: 4.0,
+        canNuaNguoi: 3.0,
+        canHaiNguoi: 3.0,
+        quaVai: 3.0,
+        canTay: 3.0,
+        tuTrenXuong: 3.0,
+        satDat: 3.0,
+      };
+
+      const state = {
+        mode: "vapGuong",
+        aspect: "16:9",
+        flip: false,
+        s: 1.0,
+        expr: "suyNghi",
+        girlHair: "haiBim",
+        speaking: false,
+        glasses: false,
+        showSafe: true,
+        t: 0,
+        playing: true,
+        lastPerf: 0,
+      };
+
+      function getSize() {
+        return state.aspect === "9:16" ? { W: 675, H: 1200, isPortrait: true } : { W: 1200, H: 675, isPortrait: false };
+      }
+
+      function setAspect(asp) {
+        state.aspect = asp;
+        const { W, H } = getSize();
+        cv.width = W;
+        cv.height = H;
+        document.getElementById("btn16x9").classList.toggle("active", asp === "16:9");
+        document.getElementById("btn9x16").classList.toggle("active", asp === "9:16");
+        draw(state.t);
+      }
+
+      function setMode(m) {
+        state.mode = m;
+        state.t = 0;
+        scrub.max = String(MODE_DUR[m] || 3.0);
+        scrub.value = "0";
+        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === m));
+        draw(state.t);
+      }
+
+      // Nền ngoài trời đơn giản có vạch thước mặt đất (để soi rõ chân trụ không trượt!)
+      function drawGroundBackdrop(W, H, groundY, scroll = 0) {
+        K.washBackdrop(0, 0, W, groundY, "#B5D2CC", "#E6E4CB", 0.35);
+        K.oval(W * 0.78, groundY * 0.28, 48, 48, "#F3CA71", null, 0);
+        K.drawSoftCloud(W * 0.28, groundY * 0.26, 0.75, "#FFFBE8");
+        K.drawSoftCloud(W * 0.64, groundY * 0.38, 0.56, "#FFFBE8");
+        // Đồi xa
+        K.shape(`M-40 ${groundY - 120}Q${W * 0.3} ${groundY - 210} ${W * 0.65} ${groundY - 135}T${W + 40} ${groundY - 150}L${W + 40} ${groundY}L-40 ${groundY}Z`, "#B2BC90", null, 0);
+        // Nền đất phẳng + vạch mốc mỗi 40px
+        K.washBackdrop(0, groundY, W, H - groundY, "#E7D9BC", "#CEBD98", 0.22);
+        K.strokeLine(0, groundY, W, groundY, "#8D795B", 2.4);
+        const off = ((scroll % 40) + 40) % 40;
+        for (let x = -40 - off; x <= W + 40; x += 40) {
+          K.strokeLine(x, groundY, x, groundY + 12, "rgba(85,66,60,0.45)", 1.6);
+          if (Math.round((x + off) / 40) % 2 === 0) {
+            K.oval(x + 18, groundY + 26, 7, 2.8, "rgba(110,92,62,0.22)", null, 0);
+          }
+        }
+      }
+
+      function drawChair(cx, groundY, s, flip) {
+        const dir = flip ? -1 : 1;
+        const seatY = groundY - 46 * s;
+        const backX = cx - dir * 56 * s;
+        const frontX = cx - dir * 16 * s;
+        const xL = Math.min(backX, frontX);
+        const wSeat = Math.abs(frontX - backX) + 8 * s;
+        K.oval((backX + frontX) * 0.5, groundY + 2, 34 * s, 6 * s, "rgba(56,40,43,0.18)", null, 0);
+        // Chân ghế
+        K.roundRect(backX - 3 * s, seatY, 6 * s, 46 * s, 2, "#6E4A32", K.INK.wood, 1.5);
+        K.roundRect(frontX - 3 * s, seatY, 6 * s, 46 * s, 2, "#6E4A32", K.INK.wood, 1.5);
+        // Tựa lưng
+        K.roundRect(backX - dir * 3 * s - 3 * s, seatY - 54 * s, 7 * s, 56 * s, 2, "#7A5033", K.INK.wood, 1.5);
+        K.roundRect(backX - dir * 6 * s - 5 * s, seatY - 52 * s, 10 * s, 18 * s, 3, "#C99666", K.INK.wood, 1.5);
+        // Mặt ghế
+        K.roundRect(xL - 4 * s, seatY - 4 * s, wSeat, 9 * s, 3, "#C99666", K.INK.wood, 1.6);
+      }
+
+      function drawSafeGuide(W, H, isPortrait) {
+        if (!state.showSafe) return;
+        const safeY = isPortrait ? H - 280 : H - 96;
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = "rgba(197,85,81,0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, safeY); ctx.lineTo(W, safeY); ctx.stroke();
+        ctx.fillStyle = "rgba(197,85,81,0.12)";
+        ctx.fillRect(0, safeY, W, H - safeY);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#82221e";
+        ctx.font = "700 13px Inter, 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(isPortrait ? "Vùng chừa phụ đề 9:16 (y ≥ 920)" : "Vùng chừa phụ đề 16:9 (y ≥ 579)", 14, safeY + 20);
+        ctx.restore();
+      }
+
+      // Hàm vẽ riêng bối cảnh trường / lớp dùng cho 6 góc cận (nhận từ bên ngoài!)
+      function classroomWash(cc, info) {
+        K.washBackdrop(-340, -180, info.W + 680, info.H + 360, "#F1E3C1", "#DFCCA0", 0.42);
+        const by = info.isPortrait ? info.H * 0.14 : info.H * 0.12;
+        K.roundRect(info.W * 0.14, by, info.W * 0.72, info.isPortrait ? 240 : 190, 10, "#83593E", K.INK.wood, 2.2);
+        K.roundRect(info.W * 0.16, by + 18, info.W * 0.68, info.isPortrait ? 204 : 154, 4, "#476050", K.INK.slate, 1.8);
+        K.drawText("BÀI HỌC MỚI", info.W * 0.5, by + (info.isPortrait ? 118 : 94), { size: info.isPortrait ? 38 : 34, weight: 800, color: "#FFF7E2" });
+        K.washBackdrop(-340, info.H * 0.72, info.W + 680, info.H * 0.5, "#D5C38A", "#C4B179", 0.25);
+      }
+
+      function deskTopBg(cc, info) {
+        K.washBackdrop(-340, -180, info.W + 680, info.H + 360, "#C99666", "#B07C50", 0.34);
+        K.drawWoodGrain(-100, -100, info.W + 200, info.H + 200, "rgba(86,52,30,0.22)", 42, 18);
+      }
+
+      let lastReport = {};
+
+      function draw(tRaw) {
+        const t = Math.max(0, Number(tRaw) || 0);
+        const { W, H, isPortrait } = getSize();
+        const groundY = isPortrait ? 780 : 515;
+        const s = state.s;
+        const flip = state.flip;
+        const dir = flip ? -1 : 1;
+        const tiLeCm = s * C.UNITS_PER_CM;
+
+        ctx.clearRect(0, 0, W, H);
+        I.begin(ctx, t, { strokeComp: true });
+        C.begin(ctx, t, { refScale: tiLeCm });
+        S.bind(ctx, t);
+
+        const m = state.mode;
+        let report = { mode: m, aspect: state.aspect, t: Number(t.toFixed(2)) };
+
+        if (["vapGuong", "giatMinh", "nhatDo", "ngoiXuong", "dungLen", "chayDung"].includes(m)) {
+          drawGroundBackdrop(W, H, groundY, 0);
+          const baseX = m === "vapGuong" ? (flip ? W * 0.78 : W * 0.22)
+            : m === "chayDung" ? (flip ? W * 0.80 : W * 0.20)
+            : m === "giatMinh" ? W * 0.52
+            : m === "ngoiXuong" || m === "dungLen" ? W * 0.50 + dir * 20 * s
+            : W * 0.48;
+
+          let res;
+          if (m === "vapGuong") {
+            res = CD.vapGuong(t, { s, flip });
+            // Hòn đá đặt đúng mũi chân khựng tại tVap
+            const atVap = CD.vapGuong(res.tVap, { s, flip });
+            const stoneX = baseX + atVap.dichX + dir * (atVap.pose.rFoot[0] > atVap.pose.lFoot[0] ? atVap.pose.rFoot[0] : atVap.pose.lFoot[0]) * s;
+            C.ve("honDa", stoneX, groundY, tiLeCm);
+            // Bút chì rơi đúng mốc tVap!
+            const startPen = [baseX + atVap.dichX + dir * 26 * s, groundY - 96 * s];
+            const pen = CD.roiNay("butChi", startPen, groundY, t, {
+              tBatDau: res.tVap, vx: dir * 180, vy: -140, tiLe: tiLeCm, banKinh: 11 * s, maSatLan: 220, soLanNayToiDa: 2,
+            });
+            if (t >= res.tVap) {
+              ctx.save();
+              ctx.translate(pen.x, pen.y);
+              ctx.rotate(pen.rot);
+              C.ve("butChi", 0, 0, tiLeCm);
+              ctx.restore();
+            }
+          } else if (m === "giatMinh") {
+            res = CD.giatMinh(t, { s, flip });
+          } else if (m === "nhatDo") {
+            const propPos = [baseX + dir * 34 * s, groundY - 2 * s];
+            res = CD.nhatDo("butChi", t, { s, flip, baseX, groundY, viTriVat: propPos });
+            // Chỉ 1 cây bút duy nhất: ở đất khi datTrenBan, trong tay khi oTrongTay!
+            if (res.datTrenBan) {
+              C.ve("butChi", res.viTriVat[0], groundY, tiLeCm);
+            }
+          } else if (m === "ngoiXuong") {
+            res = CD.ngoiXuong(t, { s, flip });
+            drawChair(baseX, groundY, s, flip);
+          } else if (m === "dungLen") {
+            res = CD.dungLen(t, { s, flip });
+            drawChair(baseX, groundY, s, flip);
+          } else if (m === "chayDung") {
+            res = CD.chayDung(t, { s, flip });
+          }
+
+          const charX = baseX + res.dichX;
+          const expr = res.bieuCam || (m === "vapGuong" && t >= res.tVap && t < res.tVung ? "ngacNhien" : "binhThuong");
+          const charOpts = {
+            s, flip, huong: "ngang", bieuCam: expr, pose: res.pose,
+            onAnchors: (a) => { report.anchors = a; },
+          };
+          if (m === "nhatDo" && res.oTrongTay) {
+            charOpts.cam = (cc, hx, hy) => C.ve("butChi", hx, hy, tiLeCm, { rot: -0.35 * dir });
+          }
+          I.banNam(charX, groundY, charOpts);
+          // Đánh dấu đường chân trụ để kiểm tra mắt
+          report.giaiDoan = res.giaiDoan;
+          report.chanTru = res.chanTru;
+          report.dichX = Number(res.dichX.toFixed(1));
+          report.tVap = res.tVap !== undefined ? Number(res.tVap.toFixed(2)) : undefined;
+          infoEl.textContent = `${m} | ${state.aspect} | s=${s} | hướng=${flip ? "trái" : "phải"} | t=${t.toFixed(2)}s | giaiDoan=${res.giaiDoan} | chanTru=${res.chanTru} | dichX=${res.dichX.toFixed(1)}px` +
+            (res.tVap !== undefined ? ` | tVap=${res.tVap.toFixed(2)}s` : "") +
+            (m === "nhatDo" ? ` | oTrongTay=${res.oTrongTay}` : "");
+        } else if (m === "roiNay") {
+          drawGroundBackdrop(W, H, groundY, 0);
+          const list = [
+            { ten: "butChi", x: isPortrait ? 130 : 190, vx: 135, vy: -190, banKinh: 9, opts: { theNam: undefined } },
+            { ten: "thuocKe", x: isPortrait ? 280 : 390, vx: 115, vy: -175, banKinh: 12, opts: { theNam: undefined } },
+            { ten: "hopBut", x: isPortrait ? 430 : 610, vx: 105, vy: -155, banKinh: 18, opts: { theNam: undefined } },
+            { ten: "tao", x: isPortrait ? 160 : 810, vx: 145, vy: -210, banKinh: 14, opts: { theNam: undefined } },
+            { ten: "vatLa", x: isPortrait ? 430 : 1000, vx: 95, vy: -170, banKinh: 14, opts: { theNam: undefined } },
+          ];
+          const dropY = isPortrait ? 420 : 250;
+          const rows = [];
+          list.forEach((it, idx) => {
+            const localDrop = isPortrait && idx >= 3 ? dropY + 140 : dropY;
+            const gY = isPortrait && idx >= 3 ? groundY : groundY - (isPortrait ? 180 : 0);
+            if (isPortrait && idx === 0) K.strokeLine(0, gY, W, gY, "#8D795B", 2);
+            const r = CD.roiNay(it.ten, [it.x, localDrop], gY, t, {
+              tBatDau: 0.15, vx: isPortrait ? it.vx * 0.45 : it.vx, vy: it.vy, banKinh: it.banKinh,
+              maSatLan: 220, gocDau: -0.9, soLanNayToiDa: 2,
+              tiLe: it.ten === "vatLa" ? undefined : tiLeCm,
+              theNam: it.opts.theNam,
+            });
+            // Bóng tiếp xúc
+            const hLift = Math.max(0, gY - r.y);
+            const sh = K.clamp(1 - hLift / 220, 0.3, 1);
+            K.oval(r.x, gY + 2, 26 * sh, 5 * sh, `rgba(56,40,43,${(0.22 * sh).toFixed(2)})`, null, 0);
+            ctx.save();
+            ctx.translate(r.x, r.y);
+            ctx.rotate(r.rot);
+            if (it.ten === "vatLa") {
+              K.roundRect(-22, -16, 44, 16, 4, "#86AEA2", K.INK.hero, 2);
+            } else {
+              C.ve(it.ten, 0, 0, tiLeCm);
+            }
+            ctx.restore();
+            const deg = ((r.rot * 180) / Math.PI);
+            const mod360 = ((deg % 360) + 360) % 360;
+            const mod180 = Math.min(mod360 % 180, 180 - (mod360 % 180));
+            const label = `${it.ten} (${r.theNam || "la"}) ${mod180.toFixed(1)}°${r.daDung ? " ✓" : ""}`;
+            K.drawText(label, r.x, gY + 26 + (idx % 3) * 18, { size: 12.5, weight: 800, color: "#38282B" });
+            rows.push({ ten: it.ten, theNam: r.theNam, deg: Number(deg.toFixed(2)), lechMatDat: Number(mod180.toFixed(2)), daDung: r.daDung, y: Number(r.y.toFixed(2)), gY, lechDay: Number((r.lechDay || 0).toFixed(2)) });
+          });
+          report.props = rows;
+          infoEl.textContent = rows.map((p) => `${p.ten}[${p.theNam || "lạ"}]: lệch=${p.lechMatDat}° y=${p.y}/${p.gY} dừng=${p.daDung}`).join("  |  ");
+        } else if (m === "matCan") {
+          K.washBackdrop(0, 0, W, H, "#E8ECD9", "#CBD6BF", 0.45);
+          if (isPortrait) {
+            K.drawText("Mặt cận vẽ lại (3/4, mắt nhỏ, không lông mi)", W * 0.5, 42, { size: 22, weight: 800 });
+            ctx.save();
+            ctx.beginPath(); ctx.rect(0, 62, W, 558); ctx.clip();
+            S.drawCloseupPortrait(ctx, t, { x: W * 0.27, y: 260, faceRx: 102, faceRy: 112, H: 620, expr: state.expr, speaking: state.speaking, kinh: state.glasses, gioiTinh: "nam" });
+            S.drawCloseupPortrait(ctx, t, { x: W * 0.73, y: 260, faceRx: 102, faceRy: 112, H: 620, expr: state.expr, speaking: state.speaking, kinh: state.glasses, gioiTinh: "nu", toc: state.girlHair });
+            ctx.restore();
+            K.washBackdrop(0, 620, W, 300, "#EFE3C8", "#DECDAA", 0.2);
+            K.drawText("Nhân vật thường (item.js) để so tỉ lệ:", W * 0.5, 650, { size: 18, weight: 800 });
+            I.banNam(W * 0.30, 880, { s: 1.05, huong: "cheo", bieuCam: state.expr, noi: state.speaking, kinh: state.glasses });
+            I.banNu(W * 0.70, 880, { s: 1.05, huong: "cheo", flip: true, toc: state.girlHair, bieuCam: state.expr, noi: state.speaking, kinh: state.glasses });
+          } else {
+            K.drawText("Mặt cận mới (3/4, tỉ lệ item.js) — đặt cạnh nhân vật thường để so sánh", W * 0.5, 34, { size: 21, weight: 800 });
+            S.drawCloseupPortrait(ctx, t, { x: 250, y: 270, faceRx: 118, faceRy: 128, H: 540, expr: state.expr, speaking: state.speaking, kinh: state.glasses, gioiTinh: "nam" });
+            S.drawCloseupPortrait(ctx, t, { x: 860, y: 270, faceRx: 118, faceRy: 128, H: 540, expr: state.expr, speaking: state.speaking, kinh: state.glasses, gioiTinh: "nu", toc: state.girlHair });
+            K.roundRect(450, 120, 220, 390, 12, "rgba(255,248,230,0.65)", "#8E7E66", 1.8);
+            K.drawText("item.js thường", 560, 148, { size: 16, weight: 800 });
+            I.banNam(512, 470, { s: 1.15, huong: "cheo", bieuCam: state.expr, noi: state.speaking, kinh: state.glasses });
+            I.banNu(608, 470, { s: 1.15, huong: "cheo", flip: true, toc: state.girlHair, bieuCam: state.expr, noi: state.speaking, kinh: state.glasses });
+          }
+          infoEl.textContent = `drawCloseupPortrait | biểu cảm=${state.expr} | tóc nữ=${state.girlHair} | đang nói=${state.speaking} | kính=${state.glasses}`;
+        } else if (m === "canNuaNguoi") {
+          const info = S.canNuaNguoi(ctx, t, {
+            W, H,
+            veNen: classroomWash,
+            veNhanVat: (cc, inf) => {
+              I.banNam(inf.x, inf.y, { s: inf.s, huong: "cheo", hanhDong: "gioiThieu", bieuCam: "vui", noi: state.speaking, kinh: state.glasses });
+            },
+          });
+          report.matChiemPct = info.matChiemPct;
+          infoEl.textContent = `canNuaNguoi (${W}×${H}) | s=${info.s} | mặt chiếm ~${info.matChiemPct}% chiều cao khung`;
+        } else if (m === "canHaiNguoi") {
+          const info = S.canHaiNguoi(ctx, t, {
+            W, H,
+            veNen: classroomWash,
+            veNhanVatA: (cc, a) => I.banNam(a.x, a.y, { s: a.s, huong: a.huong, flip: a.flip, hanhDong: "chiTay", bieuCam: "vui" }),
+            veNhanVatB: (cc, b) => I.banNu(b.x, b.y, { s: b.s, huong: b.huong, flip: b.flip, toc: state.girlHair, hanhDong: "suyNghi", bieuCam: "thacMac" }),
+          });
+          report.matChiemPct = info.matChiemPct;
+          infoEl.textContent = `canHaiNguoi (${W}×${H}) | s=${info.s} | mặt chiếm ~${info.matChiemPct}% chiều cao khung`;
+        } else if (m === "quaVai") {
+          const info = S.quaVai(ctx, t, {
+            W, H,
+            veNen: classroomWash,
+            veNhanVatChinh: (cc, ch) => I.banNu(ch.x, ch.y, { s: ch.s, huong: ch.huong, flip: ch.flip, toc: state.girlHair, hanhDong: "gioTay", bieuCam: "vui" }),
+            veNhanVatPhu: (cc, ph) => I.banNam(ph.x, ph.y, { s: ph.s, huong: ph.huong, flip: ph.flip, hanhDong: "dung", bieuCam: "binhThuong" }),
+          });
+          report.matChiemPct = info.matChiemPct;
+          infoEl.textContent = `quaVai (${W}×${H}) | mặt chính ~${info.matChiemPct}% H`;
+        } else if (m === "canTay") {
+          S.canTay(ctx, t, {
+            W, H,
+            veNen: deskTopBg,
+            veDoVat: (cc, inf) => {
+              C.ve("voGhi", inf.cx - 40, inf.cy + 140, isPortrait ? 13 : 15);
+              C.ve("tao", inf.cx - 20, inf.cy + 18, isPortrait ? 13 : 15);
+            },
+            veTay: (cc, inf) => {
+              inf.veCanTay(inf.cx + 12, inf.cy - 22, { rot: -0.32 + Math.sin(t * 2) * 0.08, s: isPortrait ? 1.15 : 1.05, pinch: 0.72 });
+            },
+          });
+          infoEl.textContent = `canTay (${W}×${H}) | tay áo kéo dài quá mép khung, không bị cụt`;
+        } else if (m === "tuTrenXuong") {
+          S.tuTrenXuong(ctx, t, {
+            W, H,
+            veNen: deskTopBg,
+            veDoVat: (cc, inf) => {
+              const sc = isPortrait ? 14 : 16;
+              C.ve("voGhi", inf.cx - 10, inf.cy + 150, sc);
+              C.ve("thuocKe", inf.cx, inf.cy + 20, sc, { rot: 0.04 });
+              const prog = (Math.sin(t * 1.6) + 1) * 0.5;
+              K.strokeLine(inf.cx - 10 * sc, inf.cy - 34, inf.cx - 10 * sc + prog * 18 * sc, inf.cy - 34, "#D44738", 4.5);
+            },
+            veTay: (cc, inf) => {
+              const sc = isPortrait ? 14 : 16;
+              const prog = (Math.sin(t * 1.6) + 1) * 0.5;
+              inf.veCanTay(inf.cx - 110, inf.cy + 40, { rot: Math.PI - 0.12, s: 0.9, pinch: 0.85 });
+              inf.veCanTay(inf.cx - 10 * sc + prog * 18 * sc, inf.cy - 36, { rot: 0.45, s: 0.92, pinch: 0.95 });
+            },
+          });
+          infoEl.textContent = `tuTrenXuong (${W}×${H}) | tay vào từ hai mép ngoài, phủ kín khung`;
+        } else if (m === "satDat") {
+          S.satDat(ctx, t, {
+            W, H,
+            veNen: (cc, inf) => drawGroundBackdrop(inf.W, inf.H, inf.groundY, 0),
+            veDoVat: (cc, inf) => {
+              const pen = CD.roiNay("butChi", [inf.W * 0.22, inf.groundY - 110], inf.groundY, t, {
+                tBatDau: 0.15, denDung: inf.W * 0.50, tiLe: inf.s * C.UNITS_PER_CM, banKinh: 12, maSatLan: 200,
+              });
+              ctx.save();
+              ctx.translate(pen.x, pen.y);
+              ctx.rotate(pen.rot);
+              C.ve("butChi", 0, 0, inf.s * C.UNITS_PER_CM);
+              ctx.restore();
+            },
+            veNhanVat: (cc, inf) => {
+              I.banNu(inf.W * 0.72, inf.groundY, { s: inf.s, huong: "ngang", flip: true, toc: state.girlHair, hanhDong: "dung" });
+            },
+            veTienCanh: (cc, inf) => {
+              K.shape(`M-20 ${inf.H + 10}Q34 ${inf.groundY + 12} 64 ${inf.groundY - 36}Q52 ${inf.groundY + 34} 84 ${inf.H + 10}Z`, "#3F5935", null, 0);
+            },
+          });
+          infoEl.textContent = `satDat (${W}×${H}) | góc thấp sát mặt đất, bút lăn dừng phẳng cạnh giày`;
+        }
+
+        drawSafeGuide(W, H, isPortrait);
+        K.withScreenOverlay(() => K.applyPaperGrain(ctx, W, H, 0.24, 0.06));
+        lblT.textContent = `t = ${t.toFixed(2)}s`;
+        scrub.value = String(Math.min(Number(scrub.max), t));
+        lastReport = report;
+      }
+
+      // Gắn sự kiện UI
+      document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+      document.getElementById("btn16x9").addEventListener("click", () => setAspect("16:9"));
+      document.getElementById("btn9x16").addEventListener("click", () => setAspect("9:16"));
+      document.getElementById("btnDir").addEventListener("click", (e) => {
+        state.flip = !state.flip;
+        e.target.textContent = state.flip ? "← Hướng trái" : "→ Hướng phải";
+        draw(state.t);
+      });
+      document.getElementById("selScale").addEventListener("change", (e) => { state.s = Number(e.target.value); draw(state.t); });
+      document.getElementById("selExpr").addEventListener("change", (e) => { state.expr = e.target.value; draw(state.t); });
+      document.getElementById("selGirlHair").addEventListener("change", (e) => { state.girlHair = e.target.value; draw(state.t); });
+      document.getElementById("chkSpeak").addEventListener("change", (e) => { state.speaking = e.target.checked; draw(state.t); });
+      document.getElementById("chkGlasses").addEventListener("change", (e) => { state.glasses = e.target.checked; draw(state.t); });
+      document.getElementById("chkSafe").addEventListener("change", (e) => { state.showSafe = e.target.checked; draw(state.t); });
+      document.getElementById("btnPlay").addEventListener("click", (e) => {
+        state.playing = !state.playing;
+        e.target.textContent = state.playing ? "⏸ Dừng" : "▶ Phát";
+        if (state.playing) state.lastPerf = performance.now();
+      });
+      document.getElementById("btnRestart").addEventListener("click", () => { state.t = 0; draw(0); });
+      scrub.addEventListener("input", () => { state.t = Number(scrub.value); draw(state.t); });
+
+      function tick(now) {
+        if (!state.lastPerf) state.lastPerf = now;
+        const dt = Math.min(0.05, (now - state.lastPerf) / 1000);
+        state.lastPerf = now;
+        if (state.playing) {
+          const dur = MODE_DUR[state.mode] || 3.0;
+          state.t = (state.t + dt) % dur;
+          draw(state.t);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Hook phục vụ QA tự động (không ảnh hưởng khi xem bình thường)
+      window.__TEST__ = {
+        setState(patch) {
+          Object.assign(state, patch || {});
+          if (patch && patch.aspect) {
+            const { W, H } = getSize();
+            cv.width = W; cv.height = H;
+          }
+          if (patch && patch.mode) scrub.max = String(MODE_DUR[patch.mode] || 3.0);
+          draw(state.t);
+          return lastReport;
+        },
+        getDur(m) { return MODE_DUR[m || state.mode] || 3.0; },
+        getReport() { return lastReport; },
+        pause() { state.playing = false; document.getElementById("btnPlay").textContent = "▶ Phát"; },
+      };
+
+      draw(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

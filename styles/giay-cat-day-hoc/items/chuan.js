@@ -60,6 +60,30 @@
   let _ctx = null;
   let _t = 0;
   let _refScale = 3.6; // px/cm tham chiếu (tương ứng cỡ trung-toàn trên 1920x1080)
+  // Chế độ ghi dữ liệu kiểm tra (chỉ bật khi QA kiểm tra vật lơ lửng)
+  let _auditOn = false;
+  let _audit = { items: [], surfaces: [], banHocCount: 0 };
+
+  function isAuditActive() {
+    return _auditOn || !!global.__CHUAN_AUDIT_ENABLED__;
+  }
+
+  function enableAudit(on = true) {
+    _auditOn = !!on;
+    if (_auditOn) resetAudit();
+  }
+
+  function resetAudit() {
+    _audit = { items: [], surfaces: [], banHocCount: 0 };
+  }
+
+  function getAudit() {
+    return {
+      items: _audit.items.slice(),
+      surfaces: _audit.surfaces.slice(),
+      banHocCount: _audit.banHocCount || 0,
+    };
+  }
 
   function ensureCtx() {
     if (!_ctx) throw new Error("Hãy gọi Chuan.begin(ctx, t) trước khi vẽ.");
@@ -2547,6 +2571,243 @@
         c.restore();
       },
     },
+
+    // 27. Viên sỏi nhỏ lồi lõm, hình dạng kỳ quái cầm vừa tay (5x4 cm, gốc (0,0) chạm mặt đặt)
+    vienSoi: {
+      ten: "vienSoi",
+      rong: 5,
+      cao: 4,
+      kieu: "dung",
+      diemCam: [0, -2.0],
+      ve(c, o = {}) {
+        const mau = o.mau || "#8F969A";
+        const toi = K.shadeHex(mau, -0.26);
+        const sang = K.shadeHex(mau, 0.22);
+        const dam = K.shadeHex(mau, -0.38);
+        // Đường bao lồi lõm kỳ quái bất đối xứng, nằm gọn trong x=[-2.5, 2.5], y=[-4.0, 0]
+        const soi =
+          "M-2.42 -1.25" +
+          "C-2.62 -2.35 -1.92 -3.48 -1.05 -3.18" +
+          "C-0.55 -3.02 -0.32 -2.72 -0.02 -3.28" +
+          "C0.38 -4.02 1.38 -4.10 1.98 -3.25" +
+          "C2.36 -2.70 1.92 -2.18 1.72 -1.86" +
+          "C1.96 -1.58 2.60 -1.30 2.38 -0.58" +
+          "C2.18 0.04 1.32 0.08 0.72 -0.22" +
+          "C0.24 -0.46 -0.22 -0.62 -0.62 -0.20" +
+          "C-1.08 0.12 -1.98 0.04 -2.28 -0.55" +
+          "C-2.42 -0.82 -2.38 -1.05 -2.42 -1.25Z";
+        hinh(soi, mau, "khong");
+        c.save();
+        c.clip(new Path2D(soi));
+        // Mảng tối cắt phẳng phía phải-dưới tạo cảm giác gồ ghề 3D
+        daGiac([[0.15, -4.3], [2.9, -4.3], [2.9, 0.4], [-0.45, 0.4], [-0.15, -1.65], [0.68, -2.5]], toi, "khong");
+        // Mảng sáng trên đỉnh u lồi trái và chóp phải
+        elip(-1.25, -2.55, 0.72, 0.44, sang, "khong", null, -0.35);
+        elip(0.88, -3.35, 0.56, 0.34, sang, "khong", null, 0.25);
+        // Đường lõm / rãnh đá & 3 chấm khoáng chất đặc trưng
+        hinh("M-0.95 -1.95Q-0.18 -1.55 0.58 -1.88", null, "ratManh", dam);
+        hinh("M-1.55 -0.95Q-1.05 -1.18 -0.58 -0.88", null, "ratManh", dam);
+        elip(-0.98, -2.18, 0.18, 0.13, "#D9D6CC", "khong");
+        elip(1.22, -1.22, 0.21, 0.14, dam, "khong");
+        elip(0.32, -0.88, 0.14, 0.11, "#E5E2D8", "khong");
+        c.restore();
+        hinh(soi, null, "chinh");
+      },
+    },
+
+    // 28. Bình chia độ thủy tinh trong suốt có vạch 200 ml & 250 ml (11x24 cm, gốc (0,0) chạm mặt đặt)
+    binhChiaDo: {
+      ten: "binhChiaDo",
+      rong: 11,
+      cao: 24,
+      kieu: "dung",
+      diemCam: [0, -11.5],
+      ve(c, o = {}) {
+        const lop = o.lop || "all";
+        const veSau = lop === "all" || lop === "sau";
+        const veNuoc = lop === "all" || lop === "nuoc";
+        const veTruoc = lop === "all" || lop === "truoc";
+
+        const mucMl = clamp(Number(o.mucMl ?? 200), 0, 300);
+        const songNuoc = Number(o.songNuoc ?? 0);
+        const phaSong = Number(o.phaSong ?? _t * 6.5);
+        const coSoi = !!o.coSoi;
+        const soiBay = o.soiBay || null; // { x, y, rot } tính theo cm trong hệ bình
+        const botKhi = clamp(Number(o.botKhi ?? 0), 0, 1);
+        const highlightTu = typeof o.highlightTu === "number" ? clamp(o.highlightTu, 0, 300) : null;
+        const highlightDen = typeof o.highlightDen === "number" ? clamp(o.highlightDen, 0, 300) : null;
+        const nhanMuc = typeof o.nhanMuc === "number" ? o.nhanMuc : null;
+        const hienSo = o.hienSo !== false;
+
+        // Tỉ lệ hình học chuẩn lòng bình: 0 ml ở y = -1.9, 300 ml ở y = -20.8 (0.063 cm / ml)
+        const xL = -3.6;
+        const xR = 3.6;
+        const wIn = xR - xL;
+        const y0 = -1.9;
+        const cmPerMl = 0.063;
+        const yOfMl = (ml) => y0 - clamp(ml, 0, 300) * cmPerMl;
+        const yTop = -23.1;
+        const yNuoc = yOfMl(mucMl);
+
+        if (veSau) {
+          // Chân đế thủy tinh dày (x = -5.5..+5.5, chạm đúng y = 0)
+          daGiac([[-5.5, 0], [5.5, 0], [4.9, -1.25], [-4.9, -1.25]], "#C9DEE2", "chinh", "#4C6A73");
+          hcn(-4.9, -1.6, 9.8, 0.5, 0.2, "#E4F1F3", "phu", "#4C6A73");
+          // Lòng ống thủy tinh trong suốt (nền rất nhẹ)
+          hcn(xL, yTop, wIn, y0 - yTop + 0.5, 0.35, "rgba(225,244,247,0.52)", "khong");
+          // Miếng kính dày ở đáy trong bình
+          hcn(xL, y0, wIn, 0.72, 0.25, "rgba(176,214,222,0.78)", "khong");
+          // Mép miệng sau hình elip nhẹ cho chiều sâu 3D
+          elip(0, yTop + 0.1, 3.85, 0.55, "rgba(195,226,232,0.68)", "phu", "#4C6A73");
+        }
+
+        // Clip toàn bộ phần nước, bọt khí & viên sỏi trong lòng ống
+        if (veNuoc) {
+          c.save();
+          const clipTube = new Path2D();
+          clipTube.rect(xL + 0.12, yTop + 0.15, wIn - 0.24, y0 - yTop - 0.05);
+          c.clip(clipTube);
+
+          // Vùng nước xanh trong suốt có gợn sóng nhẹ
+          if (mucMl > 0.5) {
+            const amp = Math.max(0, songNuoc);
+            const pW = new Path2D();
+            pW.moveTo(xL, y0 + 0.2);
+            pW.lineTo(xL, yNuoc + Math.sin(phaSong) * amp * 0.65);
+            const segs = 12;
+            for (let i = 1; i <= segs; i++) {
+              const u = i / segs;
+              const wx = lerp(xL, xR, u);
+              const wave = Math.sin(phaSong + u * PI * 2.4) * amp * Math.sin(u * PI);
+              pW.lineTo(wx, yNuoc + wave);
+            }
+            pW.lineTo(xR, y0 + 0.2);
+            pW.closePath();
+            c.fillStyle = "rgba(92,182,208,0.56)";
+            c.fill(pW);
+            // Mảng nước tối hơn bên phải cho khối trụ tròn
+            hcn(1.45, yNuoc - amp, xR - 1.45, y0 - yNuoc + amp + 0.2, 0, "rgba(56,126,154,0.28)", "khong");
+          }
+
+          // Dải nhấn khoảng chênh lệch (ví dụ 200 -> 250 ml = +50 ml)
+          if (highlightTu !== null && highlightDen !== null && highlightDen > highlightTu) {
+            const hyTop = yOfMl(highlightDen);
+            const hyBot = yOfMl(highlightTu);
+            hcn(xL, hyTop, wIn, hyBot - hyTop, 0, "rgba(243,175,69,0.34)", "khong");
+            net(xL + 0.1, hyTop, xR - 0.1, hyTop, "ratManh", "#D44738");
+            net(xL + 0.1, hyBot, xR - 0.1, hyBot, "ratManh", "#C87A20");
+          }
+
+          // Viên sỏi chìm dưới đáy (nằm rõ bên trong lớp nước!)
+          if (coSoi) {
+            c.save();
+            c.translate(0.15, y0 - 0.05);
+            c.rotate(-0.08);
+            c.scale(0.95, 0.92);
+            ITEMS.vienSoi.ve(c, { mau: "#7A8287" });
+            c.restore();
+            // Lớp màng nước phủ mỏng trước sỏi để nhìn thật sự đang nằm trong nước
+            hcn(xL, Math.max(yNuoc, y0 - 4.4), wIn, Math.min(4.4, y0 - yNuoc), 0, "rgba(95,186,214,0.28)", "khong");
+          }
+
+          // Viên sỏi đang rơi bên trong bình (tùy chọn `soiBay`)
+          if (soiBay) {
+            c.save();
+            c.translate(soiBay.x ?? 0, soiBay.y ?? -16);
+            c.rotate(soiBay.rot ?? 0);
+            c.scale(0.95, 0.95);
+            ITEMS.vienSoi.ve(c, { mau: soiBay.mau || "#8F969A" });
+            c.restore();
+            if (soiBay.y > yNuoc - 1.5) {
+              hcn(xL, Math.max(yNuoc, soiBay.y - 4.2), wIn, 4.8, 0, "rgba(95,186,214,0.24)", "khong");
+            }
+          }
+
+          // Bọt khí nhỏ nổi lên từ sỏi
+          if (botKhi > 0.02) {
+            const bubbles = [
+              { dx: -1.1, base: 1.6, spd: 8.5, r: 0.28 },
+              { dx: 0.9, base: 2.2, spd: 10.2, r: 0.34 },
+              { dx: -0.25, base: 3.1, spd: 11.4, r: 0.22 },
+              { dx: 1.55, base: 1.2, spd: 7.4, r: 0.24 },
+              { dx: -1.75, base: 2.6, spd: 9.2, r: 0.20 },
+              { dx: 0.35, base: 0.9, spd: 12.0, r: 0.30 },
+            ];
+            for (const b of bubbles) {
+              const by = y0 - 0.8 - b.base - ((_t * b.spd + b.base * 1.7) % Math.max(1.5, y0 - yNuoc - 0.8));
+              if (by <= yNuoc + 0.35) continue;
+              const bx = b.dx + Math.sin(_t * 7 + b.base * 4) * 0.22;
+              c.save();
+              c.globalAlpha = clamp(botKhi, 0, 1) * 0.85;
+              elip(bx, by, b.r, b.r, "rgba(255,253,245,0.78)", "ratManh", "#3E8CA4");
+              c.restore();
+            }
+          }
+
+          // Mặt thoáng meniscus (elip mảnh sáng ở đúng mực nước)
+          if (mucMl > 0.5) {
+            const ryM = 0.42;
+            elip(0, yNuoc + Math.sin(phaSong) * songNuoc * 0.25, wIn * 0.5, ryM, "rgba(182,235,246,0.78)", "phu", "#2F7B94");
+            // Đường vạch sáng sắc trên mặt nước
+            net(xL + 0.5, yNuoc - 0.08, xR - 0.5, yNuoc - 0.08, "ratManh", "rgba(255,255,255,0.72)");
+          }
+
+          c.restore();
+        }
+
+        if (veTruoc) {
+          // Dải phản quang kính dọc bên trái-trên & mảng bóng mờ kính phải
+          hcn(xL + 0.48, yTop + 0.9, 0.72, y0 - yTop - 1.2, 0.3, "rgba(255,255,255,0.44)", "khong");
+          hcn(xL + 1.55, yTop + 1.2, 0.26, y0 - yTop - 1.8, 0.1, "rgba(255,255,255,0.28)", "khong");
+          hcn(xR - 0.95, yTop + 0.9, 0.58, y0 - yTop - 1.2, 0.2, "rgba(86,128,142,0.16)", "khong");
+
+          // Vạch chia độ chính xác (10..300 ml; làm đậm & rõ mốc 200 và 250 ml!)
+          for (let ml = 10; ml <= 300; ml += 10) {
+            const ty = yOfMl(ml);
+            const laMocChinh = ml % 50 === 0;
+            const laMocNoiBat = ml === 200 || ml === 250;
+            const xTickR = laMocNoiBat ? xL + 2.35 : laMocChinh ? xL + 1.9 : xL + 0.95;
+            const mauTick = (nhanMuc === ml) ? "#D44738" : laMocNoiBat ? "#272849" : "#3E5863";
+            net(xL + 0.08, ty, xTickR, ty, laMocNoiBat ? "chinh" : laMocChinh ? "phu" : "ratManh", mauTick);
+            if (hienSo && laMocChinh && ml >= 50) {
+              const mauSo = (nhanMuc === ml) ? "#C83B2E" : laMocNoiBat ? "#272849" : "#3E5863";
+              const coSo = laMocNoiBat ? 1.52 : 1.08;
+              c.save();
+              c.font = `${laMocNoiBat ? 900 : 800} ${coSo}px ${K.FONT_SANS}`;
+              c.textAlign = "left";
+              c.textBaseline = "middle";
+              c.lineJoin = "round";
+              c.lineWidth = laMocNoiBat ? 0.42 : 0.30;
+              c.strokeStyle = "rgba(255,253,245,0.88)";
+              c.strokeText(String(ml), xTickR + 0.32, ty + 0.06);
+              c.fillStyle = mauSo;
+              c.fillText(String(ml), xTickR + 0.32, ty + 0.06);
+              c.restore();
+            }
+          }
+          // Đơn vị ml nhỏ gọn góc trên phải thân bình
+          if (hienSo) {
+            ghiChu("ml", xR - 0.45, yTop + 1.55, 1.15, { color: "#3E5863", weight: 900, align: "right" });
+          }
+
+          // Thành ngoài bình thủy tinh + vòi rót nhẹ bên trái (đỉnh chạm đúng y = -24.0 cm)
+          const outer =
+            `M${xL} ${y0 + 0.55}` +
+            `L${xL} ${yTop + 0.55}` +
+            `L${xL - 0.78} ${yTop - 0.55}` +
+            `Q${xL - 0.85} -24.0 ${xL - 0.2} -23.9` +
+            `L${xR + 0.35} -23.85` +
+            `Q${xR + 0.75} -23.5 ${xR + 0.38} ${yTop + 0.25}` +
+            `L${xR} ${yTop + 0.55}` +
+            `L${xR} ${y0 + 0.55}`;
+          hinh(outer, null, "chinh", "#38282B");
+          // Đường cong mép trước miệng bình
+          hinh(`M${xL - 0.2} ${yTop + 0.25}Q0 ${yTop + 0.9} ${xR + 0.22} ${yTop + 0.25}`, null, "phu", "#4C6A73");
+          // Gờ chân nối ống & đế
+          net(xL - 0.25, y0 + 0.65, xR + 0.25, y0 + 0.65, "phu", "#4C6A73");
+        }
+      },
+    },
   };
 
   // --- MẢNH LỚP HỌC BẰNG CM (Bước 5) ---
@@ -2742,7 +3003,19 @@
     const namFlat = trenXuong ? 1.0 : (opts.namFlat ?? 0.44);
     const frontTopY = trenXuong ? floorY : floorY - cao * tiLe;
     const depthPx = sau * matSauTiLe * tiLe;
-    return { cx, floorY, tiLe, rong, cao, sau, matSauTiLe, thuNhoSau, namFlat, frontTopY, depthPx, trenXuong };
+    const backTopY = trenXuong ? floorY - sau * 0.5 * tiLe : frontTopY - depthPx;
+    const ban = { cx, floorY, tiLe, rong, cao, sau, matSauTiLe, thuNhoSau, namFlat, frontTopY, backTopY, depthPx, trenXuong };
+    if (isAuditActive()) {
+      _audit.surfaces.push({
+        kind: trenXuong ? "matBanTrenXuong" : "ban",
+        cx,
+        floorY,
+        frontTopY,
+        backTopY,
+        halfW: rong * 0.5 * tiLe,
+      });
+    }
+    return ban;
   }
 
   function diemTrenBan(ban, xCm = 0, sauCm = 20, nhacCm = 0) {
@@ -2783,6 +3056,7 @@
       hcn(x - hwF + 2, topF + 3.8, rong - 4, 15.5, 1.0, K.shadeHex(CLASSROOM_PAL.deskTop, -0.16), "chinh");
       // Mặt bàn trên (hình thang phối cảnh nhẹ)
       daGiac([[x - hwB, topB], [x + hwB, topB], [x + hwF, topF], [x - hwF, topF]], CLASSROOM_PAL.deskTop, "chinh");
+      if (isAuditActive()) _audit.banHocCount = (_audit.banHocCount || 0) + 1;
       // Vệt sáng cạnh trước & vân gỗ
       daGiac([[x - hwF + 1.5, topF - 3.6], [x + hwF - 1.5, topF - 3.6], [x + hwF, topF], [x - hwF, topF]], CLASSROOM_PAL.deskTopLight, "khong");
       for (let i = 1; i <= 4; i++) {
@@ -2813,6 +3087,7 @@
     bongCham(0.8, 1.0, rong * 0.51, sau * 0.51, 0.16);
     // Mặt bàn gỗ phẳng (tâm (0, 0))
     hcn(-rong / 2, -sau / 2, rong, sau, 1.6, CLASSROOM_PAL.deskTop, "chinh");
+    if (isAuditActive()) _audit.banHocCount = (_audit.banHocCount || 0) + 1;
     // Vệt ánh sáng cửa sổ chiếu xéo từ trái-trên
     daGiac([[-rong / 2 + 2, -sau / 2 + 2], [-8, -sau / 2 + 2], [-22, sau / 2 - 2], [-rong / 2 + 2, sau / 2 - 2]], "rgba(255,248,220,0.14)", "khong");
     // Mép gỗ bo + vân gỗ dọc ngang
@@ -2918,6 +3193,19 @@
     spec.ve(c, opts);
     c.restore();
 
+    if (isAuditActive()) {
+      _audit.items.push({
+        ten,
+        kieu: "datLen",
+        x: pt.ax,
+        y: pt.objY,
+        groundY: pt.ay,
+        nhac,
+        dangBay: !!opts.dangBay,
+        banBackTopY: ban && typeof ban.backTopY === "number" ? ban.backTopY : null,
+      });
+    }
+
     // Tọa độ thế giới của điểm cầm để bàn tay có thể với đúng vào!
     const gx = spec.diemCam[0];
     const gy = spec.diemCam[1];
@@ -2959,6 +3247,9 @@
     c.translate(-gx, -gy);
     spec.ve(c, opts);
     c.restore();
+    if (isAuditActive()) {
+      _audit.items.push({ ten, kieu: "cam", x: tay[0], y: tay[1], dangBay: true });
+    }
   }
 
   // Vẽ 1 món tự do theo cm tại (x, y) — dùng cho bảng kiểm tra tỉ lệ & cận cảnh
@@ -2972,6 +3263,20 @@
     c.scale(opts.flip ? -tiLe : tiLe, tiLe);
     spec.ve(c, opts);
     c.restore();
+    if (isAuditActive()) {
+      _audit.items.push({
+        ten,
+        kieu: "ve",
+        x,
+        y,
+        tiLe,
+        kieuVat: spec.kieu,
+        cao: spec.cao,
+        rong: spec.rong,
+        dangBay: !!opts.dangBay,
+        matDat: typeof opts.matDat === "number" ? opts.matDat : null,
+      });
+    }
   }
 
   // 4. ngoiSauBan(nhanVat, ban, tuThe, danhSachDo)
@@ -2997,8 +3302,8 @@
     const rHandWorld = tuThe.rHandWorld
       || (tuThe.rHandOnDesk ? (() => { const p = diemTrenBan(ban, ...tuThe.rHandOnDesk); return [p.ax, p.objY]; })() : [defR.ax, defR.objY]);
 
-    // Trong item.js solveIK: huong "thang" cần elbowBendL = +1 & elbowBendR = -1 để khuỷu gập RA NGOÀI sườn
-    // (đảo ngược thành -1 / +1 sẽ làm hai tay gập chéo chữ X vào ngực!). huong "ngang"/"cheo" dùng 1 / 1.
+    // huong "thang": để item.js tự thu ngắn đùi hướng về phía người xem (không ép gập 2 gối cùng bên <<).
+    // huong "ngang"/"cheo": kneeBend = -1 để đầu gối gập về phía trước (+x), không gập ngược ra sau ghế!
     const huongChon = tuThe.huong || "thang";
     const isFront = huongChon === "thang";
     const charPose = Object.assign({
@@ -3007,7 +3312,7 @@
       torsoLean: 0.02,
       elbowBendL: 1,
       elbowBendR: isFront ? -1 : 1,
-      kneeBend: 1,
+      kneeBend: -1,
     }, tuThe.pose || {});
     const charOpts = Object.assign({}, tuThe, {
       s: charS,
@@ -3095,5 +3400,9 @@
     banHoc,
     lopHoc,
     matBanTrenXuong,
+    // API kiểm tra QA (chỉ ghi khi bật enableAudit hoặc __CHUAN_AUDIT_ENABLED__)
+    enableAudit,
+    resetAudit,
+    getAudit,
   };
 })(typeof window !== "undefined" ? window : globalThis);
